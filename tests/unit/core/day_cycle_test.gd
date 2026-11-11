@@ -232,6 +232,21 @@ func test_loss_during_last_day_ended_is_a_loss_not_a_win() -> void:
 	assert_bool(_cycle.is_running()).is_false()
 
 
+func test_day_cycle_stops_processing_once_the_run_has_ended() -> void:
+	# Arrange — in the tree, so _process is on; start() runs deferred
+	var cycle: DayCycle = auto_free(DayCycle.new())
+	add_child(cycle)
+	await get_tree().process_frame
+	assert_bool(cycle.is_processing()).is_true()
+
+	# Act — the colonists collapse, which ends the run
+	Events.colonists_collapsed.emit()
+
+	# Assert
+	assert_bool(cycle.is_running()).is_false()
+	assert_bool(cycle.is_processing()).is_false()
+
+
 func test_loss_after_win_does_not_emit_second_game_ended() -> void:
 	# Arrange
 	_cycle.start()
@@ -318,6 +333,32 @@ func test_startup_announces_integrity_once_after_the_first_frame() -> void:
 	assert_array(_integrity_values).is_equal([integrity.max_value])
 
 
+func test_apply_damage_of_zero_changes_nothing_and_sends_nothing() -> void:
+	# Arrange
+	_integrity.configure(INTEGRITY_MAX)
+
+	# Act
+	_integrity.apply_damage(0.0)
+
+	# Assert — only the configure announcement, current untouched
+	assert_float(_integrity.current).is_equal(INTEGRITY_MAX)
+	assert_array(_integrity_values).is_equal([INTEGRITY_MAX])
+
+
+func test_damage_after_integrity_reached_zero_is_ignored_and_not_announced_again() -> void:
+	# Arrange
+	_integrity.configure(INTEGRITY_MAX)
+	_integrity.apply_damage(INTEGRITY_MAX)
+
+	# Act — the station is already at 0; a crisis keeps billing damage
+	_integrity.apply_damage(5.0)
+	_integrity.apply_damage(5.0)
+
+	# Assert — 0 was announced once, nothing after it
+	assert_float(_integrity.current).is_equal(0.0)
+	assert_array(_integrity_values).is_equal([INTEGRITY_MAX, 0.0])
+
+
 # --- data file validation ---
 
 func test_validate_accepts_complete_settings() -> void:
@@ -355,6 +396,33 @@ func test_validate_rejects_fractional_total_days() -> void:
 func test_validate_rejects_non_dictionary() -> void:
 	# Act / Assert
 	assert_str(GameConfig.validate([1, 2])).is_not_empty()
+
+
+func test_validate_rejects_a_string_value() -> void:
+	# Arrange — "60" looks like a number but is not one
+	var data := {"day_length_seconds": "60", "total_days": 30, "integrity_max": 100}
+
+	# Act / Assert
+	assert_str(GameConfig.validate(data)).contains("day_length_seconds")
+	assert_str(GameConfig.validate(data)).contains("must be a number")
+
+
+func test_validate_rejects_a_boolean_value() -> void:
+	# Arrange — true would otherwise act like 1
+	var data := {"day_length_seconds": 60, "total_days": true, "integrity_max": 100}
+
+	# Act / Assert
+	assert_str(GameConfig.validate(data)).contains("total_days")
+	assert_str(GameConfig.validate(data)).contains("must be a number")
+
+
+func test_validate_rejects_a_negative_value() -> void:
+	# Arrange
+	var data := {"day_length_seconds": 60, "total_days": 30, "integrity_max": -100}
+
+	# Act / Assert
+	assert_str(GameConfig.validate(data)).contains("integrity_max")
+	assert_str(GameConfig.validate(data)).contains("greater than 0")
 
 
 func test_load_settings_returns_all_three_values_with_converted_types() -> void:
@@ -404,3 +472,62 @@ func test_shipped_config_file_loads_with_sane_values() -> void:
 	assert_float(settings["day_length_seconds"]).is_greater_equal(1.0)
 	assert_int(settings["total_days"]).is_greater_equal(1)
 	assert_float(settings["integrity_max"]).is_greater(0.0)
+
+
+func test_shipped_config_is_read_from_disk_only_once_however_often_it_is_asked_for() -> void:
+	# Arrange
+	GameConfig.clear_cache()
+	var reads_before := GameConfig.files_read
+
+	# Act — what DayCycle, StationIntegrity and Hud do at startup, and more
+	var first := GameConfig.load_settings()
+	var second := GameConfig.load_settings()
+	var third := GameConfig.load_settings()
+
+	# Assert
+	assert_int(GameConfig.files_read - reads_before).is_equal(1)
+	assert_dict(second).is_equal(first)
+	assert_dict(third).is_equal(first)
+
+
+func test_each_caller_gets_its_own_copy_of_the_shipped_settings() -> void:
+	# Arrange
+	GameConfig.clear_cache()
+	var first := GameConfig.load_settings()
+	var expected_days: int = first["total_days"]
+
+	# Act — one caller changes its copy
+	first["total_days"] = expected_days + 1000
+	var second := GameConfig.load_settings()
+
+	# Assert — the next caller still sees the file's value
+	assert_int(second["total_days"]).is_equal(expected_days)
+
+
+func test_other_paths_are_read_each_time_and_do_not_replace_the_shipped_settings() -> void:
+	# Arrange
+	GameConfig.clear_cache()
+	var shipped := GameConfig.load_settings()
+	var reads_before := GameConfig.files_read
+
+	# Act
+	var fixture := GameConfig.load_settings(FIXTURE_DIR + "valid.json")
+	GameConfig.load_settings(FIXTURE_DIR + "valid.json")
+
+	# Assert — two reads for the fixture, and the shipped values are untouched
+	assert_int(GameConfig.files_read - reads_before).is_equal(2)
+	assert_int(fixture["total_days"]).is_equal(7)
+	assert_dict(GameConfig.load_settings()).is_equal(shipped)
+
+
+func test_clear_cache_makes_the_next_call_read_the_file_again() -> void:
+	# Arrange
+	GameConfig.load_settings()
+	GameConfig.clear_cache()
+	var reads_before := GameConfig.files_read
+
+	# Act
+	GameConfig.load_settings()
+
+	# Assert
+	assert_int(GameConfig.files_read - reads_before).is_equal(1)
