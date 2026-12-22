@@ -1,90 +1,56 @@
-## Draws one colonist as a vector silhouette (story 008).
+## Shows one colonist as a prerendered 2D sprite (story 009).
 ##
-## The single place that turns "where, what status, which way" into pixels, so
-## story 009 (prerendered 3D colonists) only has to replace [method draw]. Pure
-## drawing: it reads no game state, only the arguments.
-## - standing (IDLE): upright, legs together;
-## - working (WORKING): upright, front arm raised;
-## - walking (MOVING): legs and arms swing with [param walk_phase];
-## - lying (RESTING, COLLAPSED): the body turned about 90 degrees on the floor.
+## The single place that turns "who, where, what status, which way" into a
+## picture. The sheets are 3D models rendered to flat images outside the game
+## (`tools/colonist_bake/`); the game itself has no 3D nodes. Reads no game
+## state, only the arguments.
 class_name ColonistFigure
 extends RefCounted
 
-const FILL_COLOR := Color(0.93, 0.93, 0.93)
-const OUTLINE_COLOR := Color.BLACK
-const OUTLINE_GROW := 2.5
-const HEAD_RADIUS := 9.0
-const HEAD_Y := -60.0
-const NECK_Y := -50.0
-const HIP_Y := -26.0
-const LEG_LENGTH := 26.0
-const ARM_LENGTH := 20.0
-const LIMB_WIDTH := 6.0
-const TORSO_WIDTH := 14.0
-## Swing of legs and arms while walking, radians.
-const WALK_SWING := 0.5
-## Half the body width: a lying body is lifted this much to rest on the floor.
-const LYING_LIFT := 8.0
-## Leg spread when not walking, radians.
-const STANDING_SPREAD := 0.12
-const LYING_ANGLE := PI / 2.0
+## One [SpriteFrames] per colonist, by index; more colonists reuse them in turn.
+const FRAMES: Array[SpriteFrames] = [
+	preload("res://assets/art/colonists/ava.tres"),
+	preload("res://assets/art/colonists/ben.tres"),
+	preload("res://assets/art/colonists/cleo.tres"),
+]
+## Animation per [enum ColonistStatus.Kind]; the status symbol tells apart the
+## kinds that share one.
+const ANIMATIONS := {
+	ColonistStatus.Kind.MOVING: &"walk",
+	ColonistStatus.Kind.WORKING: &"stand",
+	ColonistStatus.Kind.IDLE: &"stand",
+	ColonistStatus.Kind.RESTING: &"lie",
+	ColonistStatus.Kind.COLLAPSED: &"lie",
+}
+## Sheet layout, set by `tools/colonist_bake/` (bake.py and pack.py).
+const CELL_SIZE := 192.0
+const FLOOR_FROM_CELL_BOTTOM := 13.0
+## Sheet pixels to screen pixels: a colonist is about 120 px tall.
+const SPRITE_SCALE := 0.8
+## Heights above the feet on screen, for placing bars and labels.
+const STANDING_HEIGHT := 124.0
+const LYING_HEIGHT := 60.0
 
 
 ## Height of the figure above the feet, for placing bars and labels.
 static func height(kind: ColonistStatus.Kind) -> float:
-	if _is_lying(kind):
-		return LYING_LIFT * 2.0 + 4.0
-	return -HEAD_Y + HEAD_RADIUS
+	return LYING_HEIGHT if ANIMATIONS[kind] == &"lie" else STANDING_HEIGHT
 
 
-## Draws a colonist with feet at [param feet] on [param canvas].
-## [param facing] is -1.0 (left) or 1.0 (right); [param walk_phase] is in
-## cycles and only used while MOVING.
-static func draw(canvas: CanvasItem, feet: Vector2, kind: ColonistStatus.Kind, facing: float, walk_phase: float) -> void:
-	var side := -1.0 if facing < 0.0 else 1.0
-	var angle := 0.0
-	var origin := feet
-	if _is_lying(kind):
-		# Turned towards the facing side, so the head points the way they faced.
-		angle = LYING_ANGLE * side
-		origin = feet + Vector2(0.0, -LYING_LIFT)
-	canvas.draw_set_transform(origin, angle, Vector2(side, 1.0))
-	# Standing and working: legs slightly apart. Walking: swing with the phase.
-	var swing := STANDING_SPREAD
-	if kind == ColonistStatus.Kind.MOVING:
-		swing = sin(walk_phase * TAU) * WALK_SWING
-	_draw_body(canvas, OUTLINE_COLOR, OUTLINE_GROW, kind, swing)
-	_draw_body(canvas, FILL_COLOR, 0.0, kind, swing)
-	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+## New sprite for the colonist at [param index]; the caller adds it to the tree.
+static func create(index: int) -> AnimatedSprite2D:
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = FRAMES[index % FRAMES.size()]
+	sprite.centered = false
+	sprite.offset = Vector2(-CELL_SIZE / 2.0, FLOOR_FROM_CELL_BOTTOM - CELL_SIZE)
+	sprite.scale = Vector2.ONE * SPRITE_SCALE
+	return sprite
 
 
-static func _is_lying(kind: ColonistStatus.Kind) -> bool:
-	return kind == ColonistStatus.Kind.RESTING or kind == ColonistStatus.Kind.COLLAPSED
-
-
-# [param grow] widens every part, so a black pass under the light pass is an
-# outline. Lines are capped with circles at every joint and end, so the
-# unfeathered draw_line strokes leave no gaps at the joints.
-static func _draw_body(canvas: CanvasItem, color: Color, grow: float, kind: ColonistStatus.Kind, swing: float) -> void:
-	var hip := Vector2(0.0, HIP_Y)
-	var neck := Vector2(0.0, NECK_Y)
-	var shoulder := Vector2(0.0, NECK_Y + 4.0)
-	var limb_width := LIMB_WIDTH + grow * 2.0
-	var torso_width := TORSO_WIDTH + grow * 2.0
-	canvas.draw_circle(Vector2(0.0, HEAD_Y), HEAD_RADIUS + grow, color)
-	_limb(canvas, neck, hip, torso_width, color)
-	_limb(canvas, hip, hip + Vector2(sin(swing), cos(swing)) * LEG_LENGTH, limb_width, color)
-	_limb(canvas, hip, hip + Vector2(sin(-swing), cos(-swing)) * LEG_LENGTH, limb_width, color)
-	# Back arm swings with the legs, front arm against them; WORKING raises the front arm.
-	_limb(canvas, shoulder, shoulder + Vector2(sin(-swing), cos(-swing)) * ARM_LENGTH, limb_width, color)
-	var front := Vector2(sin(swing), cos(swing))
-	if kind == ColonistStatus.Kind.WORKING:
-		front = Vector2(0.9, -0.4).normalized()
-	_limb(canvas, shoulder, shoulder + front * ARM_LENGTH, limb_width, color)
-
-
-# One stroke with round ends.
-static func _limb(canvas: CanvasItem, from: Vector2, to: Vector2, width: float, color: Color) -> void:
-	canvas.draw_line(from, to, color, width)
-	canvas.draw_circle(from, width / 2.0, color)
-	canvas.draw_circle(to, width / 2.0, color)
+## Puts [param sprite]'s feet at [param feet] and plays the animation of
+## [param kind]. [param facing] is -1.0 (left) or 1.0 (right).
+static func update(sprite: AnimatedSprite2D, feet: Vector2, kind: ColonistStatus.Kind, facing: float) -> void:
+	sprite.position = feet
+	sprite.flip_h = facing < 0.0
+	# play() keeps the current frame when the animation is already playing.
+	sprite.play(ANIMATIONS[kind])
