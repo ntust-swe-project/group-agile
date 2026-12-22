@@ -17,7 +17,7 @@ const FRAMES: Array[SpriteFrames] = [
 ## kinds that share one.
 const ANIMATIONS := {
 	ColonistStatus.Kind.MOVING: &"walk",
-	ColonistStatus.Kind.WORKING: &"stand",
+	ColonistStatus.Kind.WORKING: &"work",
 	ColonistStatus.Kind.IDLE: &"stand",
 	ColonistStatus.Kind.RESTING: &"lie",
 	ColonistStatus.Kind.COLLAPSED: &"lie",

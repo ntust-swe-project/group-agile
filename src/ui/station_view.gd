@@ -49,6 +49,28 @@ const STAIRWELL_WIDTH := 48.0
 const STAIRWELL_OVERLAP := 6.0
 const STAIRWELL_COLOR := Color(0.06, 0.06, 0.08)
 const ROOM_DARKEN := 0.55
+## Room backgrounds by room id; a room without one keeps the plain fill.
+const ROOM_ART := {
+	&"dorm": preload("res://assets/art/rooms/dorm.webp"),
+	&"bridge": preload("res://assets/art/rooms/bridge.webp"),
+	&"engine": preload("res://assets/art/rooms/engine.webp"),
+	&"storage": preload("res://assets/art/rooms/storage.webp"),
+	&"lab": preload("res://assets/art/rooms/lab.webp"),
+	&"garden": preload("res://assets/art/rooms/garden.webp"),
+}
+## Dims the art so colonists and crisis markers stay the brightest things.
+const ROOM_ART_TINT := Color(0.8, 0.8, 0.84)
+## Priority room: white corner brackets and a text tag (no colour meaning).
+const FOCUS_INSET := 14.0
+const FOCUS_ARM := 44.0
+const FOCUS_WIDTH := 5.0
+const NOTE_FONT_SIZE := 18
+const SEAL_COLOR := Color(0.05, 0.07, 0.1, 0.72)
+const SEAL_STRIPE_COLOR := Color(0.75, 0.8, 0.88, 0.35)
+const SEAL_STRIPE_STEP := 50.0
+## "FIXED" floats up from a finished repair for this many seconds.
+const POPUP_SECONDS := 1.6
+const POPUP_RISE := 50.0
 
 ## Room graph to draw; set by Station.
 var map: StationMap:
@@ -57,6 +79,8 @@ var map: StationMap:
 		_update_backdrop()
 ## The Colonists node to read; set by Station once injected.
 var colonists: Node
+## The StationOps node (priority room, seals, room effects); set by Station.
+var ops: StationOps
 
 # Static background, drawn behind this node.
 var _backdrop: StationBackdrop
@@ -67,6 +91,8 @@ var _colonist_layer: Control
 var _facing: Dictionary = {}
 # One sprite per colonist, same order; children of the colonist layer.
 var _sprites: Array[AnimatedSprite2D] = []
+# Floating texts: {"at": Vector2, "age": float}.
+var _popups: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -84,8 +110,13 @@ func _ready() -> void:
 	add_child(_colonist_layer)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_sprites()
+	if ops != null and not ops.repaired.is_connected(_on_repaired):
+		ops.repaired.connect(_on_repaired)
+	for popup in _popups:
+		popup["age"] += delta
+	_popups = _popups.filter(func(popup: Dictionary) -> bool: return popup["age"] < POPUP_SECONDS)
 	queue_redraw()
 	_colonist_layer.queue_redraw()
 
@@ -103,7 +134,7 @@ func _draw() -> void:
 	for pair: Array in map.connections:
 		if not _same_floor(pair[0], pair[1]):
 			_draw_stairs(pair[0], pair[1])
-	if colonists == null:
+	if colonists == null or ops != null:  # The cards of StationOps replace the rows.
 		return
 	# Text rows stay on this base layer; only the colonists go above the crisis markers.
 	for i in colonists.colonists.size():
@@ -115,11 +146,53 @@ func _draw_room(font: Font, id: StringName) -> void:
 	var rect := Rect2(_center(id) - ROOM_SIZE / 2.0, ROOM_SIZE)
 	var base := Color(room["color"])
 	draw_rect(rect, base.darkened(ROOM_DARKEN))
+	if ROOM_ART.has(id):
+		draw_texture_rect(ROOM_ART[id], rect, false, ROOM_ART_TINT)
 	draw_rect(Rect2(rect.position.x, rect.end.y - FLOOR_THICKNESS, rect.size.x, FLOOR_THICKNESS), FLOOR_COLOR)
 	draw_rect(rect, base, false, 3.0)
 	var name_pos := rect.position + ROOM_NAME_OFFSET
 	draw_string_outline(font, name_pos, room["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
 	draw_string(font, name_pos, room["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+	if ops != null:
+		_draw_room_state(font, id, rect, name_pos, room["name"])
+
+
+# Under the room name: what is lost while it is down, the priority brackets, and
+# the shutter of a sealed room.
+func _draw_room_state(font: Font, id: StringName, rect: Rect2, name_pos: Vector2, name_text: String) -> void:
+	var notes: Array[String] = []
+	if ops.is_sealed(id):
+		draw_rect(rect, SEAL_COLOR)
+		var x := rect.position.x
+		while x < rect.end.x:
+			var run := minf(rect.size.y, rect.end.x - x)
+			draw_line(Vector2(x, rect.position.y), Vector2(x + run, rect.position.y + run), SEAL_STRIPE_COLOR, 6.0)
+			x += SEAL_STRIPE_STEP
+		notes.append("SEALED %d s" % ceili(ops.seal_left(id)))
+	if ops.focus_room == id:
+		_draw_brackets(rect.grow(-FOCUS_INSET))
+		var tag_pos := name_pos + Vector2(font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 12.0, 0)
+		draw_string_outline(font, tag_pos, "PRIORITY", HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
+		draw_string(font, tag_pos, "PRIORITY", HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT_SIZE, Color.WHITE)
+	if ops.is_down(id):
+		notes.append(ops.effect_text(id))
+	for i in notes.size():
+		var at := name_pos + Vector2(0, (i + 1) * (NOTE_FONT_SIZE + 6.0))
+		draw_string_outline(font, at, notes[i], HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
+		draw_string(font, at, notes[i], HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT_SIZE, Color.WHITE)
+
+
+func _draw_brackets(rect: Rect2) -> void:
+	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		var at := rect.position + rect.size * corner
+		var inward := Vector2.ONE - corner * 2.0
+		draw_line(at, at + Vector2(inward.x * FOCUS_ARM, 0), Color.WHITE, FOCUS_WIDTH)
+		draw_line(at, at + Vector2(0, inward.y * FOCUS_ARM), Color.WHITE, FOCUS_WIDTH)
+
+
+func _on_repaired(index: int, _room_id: StringName) -> void:
+	var at := _feet_position(index, colonists.colonists[index]) - Vector2(30, 160)
+	_popups.append({"at": at, "age": 0.0})
 
 
 func _same_floor(a: StringName, b: StringName) -> bool:
@@ -169,6 +242,11 @@ func _draw_colonists() -> void:
 	var font := ThemeDB.fallback_font
 	for i in colonists.colonists.size():
 		_draw_colonist(_colonist_layer, font, i, colonists.colonists[i])
+	for popup in _popups:
+		var share: float = popup["age"] / POPUP_SECONDS
+		var at: Vector2 = popup["at"] - Vector2(0, POPUP_RISE * share)
+		_colonist_layer.draw_string_outline(font, at, "FIXED", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color(0, 0, 0, 1.0 - share))
+		_colonist_layer.draw_string(font, at, "FIXED", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(1, 1, 1, 1.0 - share))
 
 
 # Adds missing sprites, then moves and animates every one.

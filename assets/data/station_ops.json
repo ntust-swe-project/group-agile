@@ -1,0 +1,140 @@
+{
+	"colonists": [
+		{
+			"title": "Hull engineer",
+			"perk": "Breach repair x1.75",
+			"specialty": "breach",
+			"specialty_speed": 1.75,
+			"move": 1.0,
+			"fatigue_rise": 1.0
+		},
+		{
+			"title": "Systems tech",
+			"perk": "Fault repair x1.75",
+			"specialty": "malfunction",
+			"specialty_speed": 1.75,
+			"move": 1.0,
+			"fatigue_rise": 1.0
+		},
+		{
+			"title": "Runner",
+			"perk": "Faster, tires slower",
+			"specialty": "",
+			"specialty_speed": 1.0,
+			"move": 1.4,
+			"fatigue_rise": 0.8
+		}
+	],
+	"room_effects": {
+		"engine": {
+			"stat": "move",
+			"scale": 0.6,
+			"text": "Everyone walks slower"
+		},
+		"lab": {
+			"stat": "repair",
+			"scale": 0.7,
+			"text": "Repairs are slower"
+		},
+		"garden": {
+			"stat": "fatigue_rise",
+			"scale": 1.35,
+			"text": "Everyone tires faster"
+		},
+		"dorm": {
+			"stat": "",
+			"scale": 1.0,
+			"text": "Nobody can start resting"
+		},
+		"bridge": {
+			"stat": "forecast",
+			"scale": 0.0,
+			"text": "Forecast offline"
+		},
+		"storage": {
+			"stat": "cooldown",
+			"scale": 0.0,
+			"text": "Orders do not recharge"
+		}
+	},
+	"orders": {
+		"overtime": {
+			"name": "Overtime",
+			"duration": 15.0,
+			"cooldown": 60.0,
+			"repair": 1.6,
+			"fatigue_rise": 2.0
+		},
+		"break": {
+			"name": "Take a break",
+			"duration": 0.0,
+			"cooldown": 45.0,
+			"min_fatigue": 30.0
+		},
+		"seal": {
+			"name": "Seal room",
+			"duration": 20,
+			"cooldown": 40
+		}
+	},
+	"forecast_seconds": 12.0,
+	"upgrade_every_days": 2,
+	"upgrade_choices": 3,
+	"upgrades": {
+		"tools": {
+			"name": "Better tools",
+			"text": "Repairs +20%",
+			"stat": "repair",
+			"per_level": 0.25,
+			"max_level": 3
+		},
+		"boots": {
+			"name": "Mag boots",
+			"text": "Walking +25%",
+			"stat": "move",
+			"per_level": 0.25,
+			"max_level": 3
+		},
+		"bunks": {
+			"name": "Soft bunks",
+			"text": "Rest is 30% faster",
+			"stat": "fatigue_fall",
+			"per_level": 0.3,
+			"max_level": 3
+		},
+		"coffee": {
+			"name": "Real coffee",
+			"text": "Tire 12% slower",
+			"stat": "fatigue_rise",
+			"per_level": -0.12,
+			"max_level": 3
+		},
+		"plating": {
+			"name": "Hull plating",
+			"text": "Crises hurt 12% less",
+			"stat": "damage",
+			"per_level": -0.15,
+			"max_level": 3
+		},
+		"relay": {
+			"name": "Command relay",
+			"text": "Orders recharge 25% faster",
+			"stat": "cooldown",
+			"per_level": 0.25,
+			"max_level": 2
+		},
+		"shutters": {
+			"name": "Blast shutters",
+			"text": "Seals last 40% longer",
+			"stat": "seal",
+			"per_level": 0.4,
+			"max_level": 2
+		}
+	},
+	"grades": {
+		"S": 80,
+		"A": 60,
+		"B": 45,
+		"C": 30
+	}
+}

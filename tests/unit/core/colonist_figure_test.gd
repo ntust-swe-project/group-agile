@@ -14,7 +14,7 @@ func test_every_colonist_sheet_has_every_animation_with_frames() -> void:
 
 func test_animation_matches_status() -> void:
 	assert_that(ColonistFigure.ANIMATIONS[ColonistStatus.Kind.MOVING]).is_equal(&"walk")
-	assert_that(ColonistFigure.ANIMATIONS[ColonistStatus.Kind.WORKING]).is_equal(&"stand")
+	assert_that(ColonistFigure.ANIMATIONS[ColonistStatus.Kind.WORKING]).is_equal(&"work")
 	assert_that(ColonistFigure.ANIMATIONS[ColonistStatus.Kind.IDLE]).is_equal(&"stand")
 	assert_that(ColonistFigure.ANIMATIONS[ColonistStatus.Kind.RESTING]).is_equal(&"lie")
 	assert_that(ColonistFigure.ANIMATIONS[ColonistStatus.Kind.COLLAPSED]).is_equal(&"lie")

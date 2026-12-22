@@ -45,6 +45,8 @@ var station_integrity: Node
 var day_cycle: Node
 ## Set by Main: the Station node; its `map` gives the markers the room geometry.
 var station: Node
+## Set by Main: the StationOps node; scales damage per room. Optional.
+var ops: Node
 
 var _room_ids: Array[StringName] = []
 var _seed_fixed: bool = false
@@ -108,6 +110,15 @@ func tick(delta: float) -> void:
 			_apply_damage_for(crisis)
 
 
+## The next crisis still to come today: kind, room_id and seconds until it
+## fires; {} when none is left. StationOps shows it as the forecast.
+func next_crisis() -> Dictionary:
+	if _pending.is_empty():
+		return {}
+	var crisis: Crisis = _pending[0][1]
+	return {"kind": crisis.kind, "room_id": crisis.room_id, "seconds": _pending[0][0] - _clock}
+
+
 func _fire(crisis: Crisis, fire_at: float) -> void:
 	active_crises[crisis.id] = crisis
 	_billed_until[crisis.id] = fire_at
@@ -118,6 +129,8 @@ func _apply_damage_for(crisis: Crisis) -> void:
 	var seconds: float = _clock - _billed_until[crisis.id]
 	_billed_until[crisis.id] = _clock
 	var amount := curve.damage_per_second(crisis.kind) * seconds
+	if ops != null:
+		amount *= ops.damage_scale(crisis.room_id)
 	if amount <= 0.0:
 		return
 	# Until story 001 lands, station_integrity is a plain Node without the method.

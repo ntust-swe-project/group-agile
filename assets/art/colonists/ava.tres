@@ -146,6 +146,54 @@ region = Rect2(1920, 384, 192, 192)
 atlas = ExtResource("sheet")
 region = Rect2(2112, 384, 192, 192)
 
+[sub_resource type="AtlasTexture" id="work_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_1"]
+atlas = ExtResource("sheet")
+region = Rect2(192, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_2"]
+atlas = ExtResource("sheet")
+region = Rect2(384, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_3"]
+atlas = ExtResource("sheet")
+region = Rect2(576, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_4"]
+atlas = ExtResource("sheet")
+region = Rect2(768, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_5"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_6"]
+atlas = ExtResource("sheet")
+region = Rect2(1152, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_7"]
+atlas = ExtResource("sheet")
+region = Rect2(1344, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_8"]
+atlas = ExtResource("sheet")
+region = Rect2(1536, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_9"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_10"]
+atlas = ExtResource("sheet")
+region = Rect2(1920, 576, 192, 192)
+
+[sub_resource type="AtlasTexture" id="work_11"]
+atlas = ExtResource("sheet")
+region = Rect2(2112, 576, 192, 192)
+
 [resource]
 animations = [{
 "frames": [{
@@ -270,4 +318,45 @@ animations = [{
 "loop": true,
 "name": &"lie",
 "speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("work_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("work_11")
+}],
+"loop": true,
+"name": &"work",
+"speed": 8.0
 }]

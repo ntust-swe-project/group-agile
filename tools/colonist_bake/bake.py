@@ -5,7 +5,7 @@ goes into the game. Run once per colonist and clip, then pack.py:
 
     blender -b --factory-startup -P bake.py -- <in.glb> <out_dir> <clip> <frames>
 
-clip: "stand" or "walk" (upright) or "lie" (turned so the head points right).
+clip: "stand", "walk" or "work" (upright) or "lie" (turned so the head points right).
 Every clip uses the same camera, so all frames share one scale and floor line.
 """
 import math

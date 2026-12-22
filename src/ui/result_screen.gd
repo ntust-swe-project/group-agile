@@ -32,6 +32,8 @@ var day_cycle: Node
 var station_integrity: Node
 ## The Colonists node; set by Main before the first frame.
 var colonists: Node
+## The StationOps node (grade and repairs); set by Main. Optional.
+var ops: Node
 
 @onready var _title: Label = %TitleLabel
 @onready var _body: Label = %BodyLabel
@@ -93,12 +95,28 @@ static func _colonist_lines(p_colonists: Node) -> PackedStringArray:
 	return lines
 
 
+# Grade and who repaired what, so two runs can be compared (VISION 4.4).
+func _ops_lines(won: bool) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if ops == null or day_cycle == null or station_integrity == null:
+		return lines
+	var survived: int = day_cycle.total_days if won else day_cycle.current_day - 1
+	var points := StationOps.score(won, survived, day_cycle.total_days, station_integrity.current / station_integrity.max_value)
+	lines.append("Grade: %s  (%d / 100)" % [ops.grade(points), points])
+	var total := 0
+	for index: int in ops.repairs:
+		total += ops.repairs[index]
+	lines.append("Crises fixed: %d" % total)
+	return lines
+
+
 # The first result is final: DayCycle emits game_ended once, and a stray later
 # emit must not rewrite the screen the player is reading.
 func _on_game_ended(won: bool, reason: StringName) -> void:
 	if visible:
 		return
 	var lines := summary_lines(won, reason, day_cycle, station_integrity, colonists)
+	lines.append_array(_ops_lines(won))
 	_title.text = lines[0]
 	_body.text = "\n".join(lines.slice(1))
 	visible = true

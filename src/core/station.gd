@@ -11,6 +11,8 @@ const STATION_VIEW := preload("res://src/ui/station_view.tscn")
 var map: StationMap
 ## Set by Main before the first frame.
 var colonists: Node
+## Set by Main before the first frame: the StationOps node.
+var ops: Node
 
 var _view: Control
 
@@ -25,3 +27,4 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_view.colonists = colonists
+	_view.ops = ops

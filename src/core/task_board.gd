@@ -27,6 +27,8 @@ const PRIORITY_PANEL := preload("res://src/ui/priority_panel.tscn")
 
 ## The Colonists node; set by Main before the first frame.
 var colonists: Node
+## The StationOps node (priority room, specialties, speeds); set by Main. Optional.
+var ops: Node
 ## When true the node ticks itself in _process.
 var auto_tick: bool = true
 ## Open tasks, claimed or not.
@@ -153,11 +155,13 @@ func _do_work(delta: float) -> void:
 			task.in_place = false
 			continue
 		if task.in_place:
-			task.progress += delta
+			task.progress += delta * (ops.repair_speed(task.claimed_by, task.kind) if ops != null else 1.0)
 		task.in_place = true
 		if task.progress >= task_work_seconds:
 			tasks.erase(task)
 			colonist.clear_work()
+			if ops != null:
+				ops.record_repair(task.claimed_by, task.room_id)
 			Events.task_completed.emit(task.id, task.crisis_id)
 
 
@@ -168,11 +172,23 @@ func _assign_idle() -> void:
 			continue
 		if task_of(index) != null:
 			continue
-		var task := TaskPicker.pick(tasks, priority_order, colonist.mover.room_id, map)
+		var task := _pick_for(index, colonist)
 		if task == null:
 			continue
 		task.claimed_by = index
 		colonists.command_go_to(index, task.room_id)
+
+
+func _pick_for(index: int, colonist: Colonist) -> WorkTask:
+	if ops == null:
+		return TaskPicker.pick(tasks, priority_order, colonist.mover.room_id, map)
+	var order := priority_order
+	var best_at: StringName = ops.specialty(index)
+	if ops.by_specialty and order.has(best_at):
+		order = order.duplicate()
+		order.erase(best_at)
+		order.push_front(best_at)
+	return TaskPicker.pick(tasks, order, colonist.mover.room_id, map, ops.focus_room, ops.is_sealed)
 
 
 func _on_crisis_started(crisis_id: int, kind: StringName, room_id: StringName) -> void:
