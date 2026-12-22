@@ -1,0 +1,5 @@
+Reviewed-Content-Hash: src/ui/station_view.gd 41c6203c2e224b1763a685ff334da672e75d2810
+Reviewed-Content-Hash: src/ui/colonist_figure.gd 29dfefda043b469738b9c68f5ad6cb44efc4e20f
+Reviewed-Content-Hash: assets/art/colonists/ava.png dc73ccd1780c79c9785efb2290c70badec185cb4
+Reviewed-Content-Hash: assets/art/colonists/ben.png 13b549fc3e7845594188934ec6c99b43f6e23ae4
+Reviewed-Content-Hash: assets/art/colonists/cleo.png c25cb6d8a23f8f05fa2a9166f3f0144f8c7e4c8f
