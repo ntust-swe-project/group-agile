@@ -77,5 +77,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/orbit-shift/story-010-room-backgrounds.md`, `production/epics/orbit-shift/story-012-start-menu.md`, `production/epics/orbit-shift/story-013-language.md`, `production/epics/orbit-shift/story-014-colony-economy.md`, `production/epics/orbit-shift/story-015-colony-crew-and-contact.md`, `production/epics/orbit-shift/story-016-meteor-defence.md`
+- Depends on: `production/epics/orbit-shift/story-010-room-backgrounds.md`, `production/epics/orbit-shift/story-011-simple-mode.md`, `production/epics/orbit-shift/story-012-start-menu.md`, `production/epics/orbit-shift/story-013-language.md`, `production/epics/orbit-shift/story-014-colony-economy.md`, `production/epics/orbit-shift/story-015-colony-crew-and-contact.md`, `production/epics/orbit-shift/story-016-meteor-defence.md`
 - Unlocks: None

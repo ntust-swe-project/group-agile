@@ -42,7 +42,7 @@
 ## Implementation Notes
 
 - 原型在 `chore/52-playable-prototype`（commit `c4c37c9`）：`assets/art/rooms/` 與 `src/ui/station_view.gd` 的 `ROOM_ART`。該 commit 混有其他提案的功能，請從最新 main 開 `feat/` branch，只取背景圖需要的部分，不要 merge 整個原型 branch
-- 房間顏色的規則見 `EPIC.md`「房間狀態標示」
+- 房間顏色的規則見 `EPIC.md`「房間狀態標示」；原型的機房反應爐太彩、花園燈光太亮，要調低彩度與高光
 
 ---
 
