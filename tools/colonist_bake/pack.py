@@ -15,7 +15,10 @@ from PIL import Image, ImageFilter
 CELL = 192
 OUTLINE = (18, 20, 28)
 # Clip name -> playback speed, frames per second.
-CLIPS = {"stand": 3.0, "walk": 18.0, "lie": 4.0, "work": 8.0}
+CLIPS = {
+    "stand": 3.0, "walk": 18.0, "lie": 4.0, "work": 8.0,
+    "carry": 14.0, "eat": 5.0, "stress": 5.0, "cheer": 10.0, "run": 20.0,
+}
 
 
 def outlined(frame):

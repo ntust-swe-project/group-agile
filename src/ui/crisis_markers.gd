@@ -9,10 +9,10 @@
 ## - colour is only a secondary cue (colour-blind-safe Okabe-Ito orange / blue);
 ## - nothing flashes or animates;
 ## - the label is 24 px and keeps clear of the top-left HUD area (x < 400, y < 140).
-## Side view layout: the outline hugs the inside of the room's cutaway (one more
-## ring per extra crisis), and the label plates stack downward in the room's
-## top-right corner, above the colonist row on the floor, so two crises in one
-## room overlap neither each other nor the colonists.
+## Side view layout: the outline hugs the inside of the room's cutaway. The label plates stand side by side in the room's top-right corner,
+## on the line of the room name, so they cover neither the machines nor the
+## colonists (issue #52). Several crises of one kind share a plate: "BREACH x3".
+class_name CrisisMarkers
 extends Control
 
 const ROOM_SIZE: Vector2 = preload("res://src/ui/station_view.gd").ROOM_SIZE
@@ -32,12 +32,15 @@ const BREACH_OUTLINE_WIDTH := 8.0
 ## Malfunction: thinner dashed outline.
 const MALFUNCTION_OUTLINE_WIDTH := 5.0
 const DASH_LENGTH := 12.0
-## Outline ring k sits this far inside the room edge (centre line of the stroke).
+## The outline sits this far inside the room edge (centre line of the stroke).
 const OUTLINE_INSET := 6.0
-## Plates start this far from the room's top and right edges, clear of the outline rings.
-const PLATE_MARGIN := Vector2(36.0, 36.0)
-const LABEL_PADDING := 4.0
-const LABEL_STACK_SPACING := 4.0
+## Plates start this far from the room's top and right edges, clear of the outline ring.
+const PLATE_MARGIN := Vector2(18.0, 11.0)
+## Labels are capitals and digits only, so the plate needs no room below the line.
+const PLATE_HEIGHT := 26.0
+const PLATE_BASELINE := 22.0
+const LABEL_PADDING := 6.0
+const LABEL_SPACING := 4.0
 const PLATE_COLOR := Color(0.0, 0.0, 0.0, 0.85)
 
 ## The CrisisDirector to read; set by the director.
@@ -60,45 +63,47 @@ func _draw() -> void:
 	if station == null or not "map" in station or station.map == null:
 		return
 	var map: StationMap = station.map
-	var shown_in_room := {}
-	var ids: Array = director.active_crises.keys()
-	ids.sort()
-	for id: int in ids:
-		var crisis: Crisis = director.active_crises[id]
-		if not map.has_room(crisis.room_id):
+	# Room id -> kind -> how many.
+	var counts := {}
+	for crisis: Crisis in director.active_crises.values():
+		if map.has_room(crisis.room_id):
+			var of_room: Dictionary = counts.get_or_add(crisis.room_id, {})
+			of_room[crisis.kind] = of_room.get(crisis.kind, 0) + 1
+	for room_id: StringName in counts:
+		_draw_room_markers(_room_center(map, room_id), counts[room_id])
+
+
+# One plate per kind, breach rightmost. A room with both kinds has the dashes of
+# the fault on top of the ring of the breach, so the name stays readable.
+func _draw_room_markers(center: Vector2, kinds: Dictionary) -> void:
+	var right := center.x + ROOM_SIZE.x / 2.0 - PLATE_MARGIN.x
+	for kind: StringName in LABELS:
+		if not kinds.has(kind):
 			continue
-		var slot: int = shown_in_room.get(crisis.room_id, 0)
-		shown_in_room[crisis.room_id] = slot + 1
-		_draw_marker(_room_center(map, crisis.room_id), crisis.kind, slot)
+		_draw_outline(center, kind)
+		var text: String = LABELS[kind]
+		if kinds[kind] > 1:
+			text += " x%d" % kinds[kind]
+		right = _draw_label(Vector2(right, center.y - ROOM_SIZE.y / 2.0 + PLATE_MARGIN.y), text, COLORS[kind]) - LABEL_SPACING
 
 
-func _draw_marker(center: Vector2, kind: StringName, slot: int) -> void:
-	var color: Color = COLORS.get(kind, Color.WHITE)
-	var width := MALFUNCTION_OUTLINE_WIDTH if kind == CrisisKind.MALFUNCTION else BREACH_OUTLINE_WIDTH
-	# Several crises in one room get nested outlines, each ring inside the last.
-	var inset := OUTLINE_INSET + slot * (BREACH_OUTLINE_WIDTH + OUTLINE_INSET)
-	var rect := Rect2(center - ROOM_SIZE / 2.0, ROOM_SIZE).grow(-inset)
+func _draw_outline(center: Vector2, kind: StringName) -> void:
+	var rect := Rect2(center - ROOM_SIZE / 2.0, ROOM_SIZE).grow(-OUTLINE_INSET)
 	if kind == CrisisKind.MALFUNCTION:
-		_draw_dashed_rect(rect, color, width)
+		_draw_dashed_rect(rect, COLORS[kind], MALFUNCTION_OUTLINE_WIDTH)
 	else:
-		draw_rect(rect, color, false, width)
-	_draw_label(center, kind, slot, color)
+		draw_rect(rect, COLORS[kind], false, BREACH_OUTLINE_WIDTH)
 
 
-# Plate [param slot] counts down from the room's top-right corner.
-func _draw_label(center: Vector2, kind: StringName, slot: int, color: Color) -> void:
+# Draws a plate that ends at [param top_right]; returns the x of its left edge.
+func _draw_label(top_right: Vector2, text: String, color: Color) -> float:
 	var font := ThemeDB.fallback_font
-	var text: String = LABELS.get(kind, "?")
-	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE)
-	var plate_size := Vector2(text_size.x + LABEL_PADDING * 2.0, font.get_height(LABEL_FONT_SIZE) + LABEL_PADDING * 2.0)
-	var room_top_right := center + Vector2(ROOM_SIZE.x / 2.0, -ROOM_SIZE.y / 2.0)
-	var plate := Rect2(
-		Vector2(room_top_right.x - PLATE_MARGIN.x - plate_size.x, room_top_right.y + PLATE_MARGIN.y + slot * (plate_size.y + LABEL_STACK_SPACING)),
-		plate_size,
-	)
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x + LABEL_PADDING * 2.0
+	var plate := Rect2(top_right - Vector2(width, 0), Vector2(width, PLATE_HEIGHT))
 	draw_rect(plate, PLATE_COLOR)
 	draw_rect(plate, color, false, 2.0)
-	draw_string(font, Vector2(plate.position.x + LABEL_PADDING, plate.position.y + LABEL_PADDING + font.get_ascent(LABEL_FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, Color.WHITE)
+	draw_string(font, plate.position + Vector2(LABEL_PADDING, PLATE_BASELINE), text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, Color.WHITE)
+	return plate.position.x
 
 
 func _draw_dashed_rect(rect: Rect2, color: Color, width: float) -> void:

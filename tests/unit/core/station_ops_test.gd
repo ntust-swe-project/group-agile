@@ -222,6 +222,15 @@ func test_maxed_upgrades_are_not_offered() -> void:
 	assert_array(_ops.offer).is_empty()
 
 
+func test_a_card_may_have_a_second_effect() -> void:
+	# Act
+	_ops.upgrades[&"shutters"] = 2
+	# Assert: longer seals, and less damage everywhere
+	var also: Dictionary = _ops.config["upgrades"]["shutters"]["also"]
+	assert_str(also["stat"]).is_equal("damage")
+	assert_float(_ops.damage_scale(&"bridge")).is_equal_approx(1.0 + 2.0 * also["per_level"], 0.001)
+
+
 func test_plating_lowers_damage() -> void:
 	_ops.upgrades[&"plating"] = 2
 	assert_float(_ops.damage_scale(&"lab")).is_less(1.0)

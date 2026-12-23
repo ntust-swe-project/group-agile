@@ -13,6 +13,8 @@ var map: StationMap
 var colonists: Node
 ## Set by Main before the first frame: the StationOps node.
 var ops: Node
+## Set by Main before the first frame: the Colony node.
+var colony: Node
 
 var _view: Control
 
@@ -28,3 +30,5 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_view.colonists = colonists
 	_view.ops = ops
+	if "colony" in _view:
+		_view.colony = colony

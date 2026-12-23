@@ -44,7 +44,7 @@
 		"dorm": {
 			"stat": "",
 			"scale": 1.0,
-			"text": "Nobody can start resting"
+			"text": "Sleep is much slower"
 		},
 		"bridge": {
 			"stat": "forecast",
@@ -69,65 +69,70 @@
 			"name": "Take a break",
 			"duration": 0.0,
 			"cooldown": 45.0,
-			"min_fatigue": 30.0
+			"min_fatigue": 30.0,
+			"mood": 30.0
 		},
 		"seal": {
 			"name": "Seal room",
-			"duration": 20,
-			"cooldown": 40
+			"duration": 12,
+			"cooldown": 50
 		}
 	},
+	"priority_room_speed": 1.2,
 	"forecast_seconds": 12.0,
-	"upgrade_every_days": 2,
+	"upgrade_every_days": 3,
 	"upgrade_choices": 3,
 	"upgrades": {
 		"tools": {
 			"name": "Better tools",
-			"text": "Repairs +20%",
+			"text": "Repairs +15%",
 			"stat": "repair",
-			"per_level": 0.25,
+			"per_level": 0.15,
 			"max_level": 3
 		},
 		"boots": {
 			"name": "Mag boots",
-			"text": "Walking +25%",
+			"text": "Walking +15%",
 			"stat": "move",
-			"per_level": 0.25,
+			"per_level": 0.15,
 			"max_level": 3
 		},
 		"bunks": {
 			"name": "Soft bunks",
-			"text": "Rest is 30% faster",
+			"text": "Rest is 50% faster, repairs +7%",
 			"stat": "fatigue_fall",
-			"per_level": 0.3,
+			"per_level": 0.5,
+			"also": {"stat": "repair", "per_level": 0.07},
 			"max_level": 3
 		},
 		"coffee": {
 			"name": "Real coffee",
-			"text": "Tire 12% slower",
+			"text": "Tire 20% slower",
 			"stat": "fatigue_rise",
-			"per_level": -0.12,
+			"per_level": -0.2,
 			"max_level": 3
 		},
 		"plating": {
 			"name": "Hull plating",
-			"text": "Crises hurt 12% less",
+			"text": "Crises hurt 7% less",
 			"stat": "damage",
-			"per_level": -0.15,
+			"per_level": -0.07,
 			"max_level": 3
 		},
 		"relay": {
 			"name": "Command relay",
-			"text": "Orders recharge 25% faster",
+			"text": "Orders recharge 50% faster, priority room +10%",
 			"stat": "cooldown",
-			"per_level": 0.25,
+			"per_level": 0.5,
+			"also": {"stat": "focus", "per_level": 0.1},
 			"max_level": 2
 		},
 		"shutters": {
 			"name": "Blast shutters",
-			"text": "Seals last 40% longer",
+			"text": "Seals last 50% longer, crises hurt 9% less",
 			"stat": "seal",
-			"per_level": 0.4,
+			"per_level": 0.5,
+			"also": {"stat": "damage", "per_level": -0.09},
 			"max_level": 2
 		}
 	},

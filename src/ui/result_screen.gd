@@ -24,6 +24,7 @@ const TITLE_LOST := "STATION LOST"
 const REASON_TEXT := {
 	DayCycle.REASON_INTEGRITY: "Integrity depleted",
 	DayCycle.REASON_COLONISTS: "All colonists collapsed",
+	DayCycle.REASON_CONTACT: "Contact with Earth lost for too long",
 }
 
 ## The DayCycle node; set by Main before the first frame.
@@ -34,6 +35,8 @@ var station_integrity: Node
 var colonists: Node
 ## The StationOps node (grade and repairs); set by Main. Optional.
 var ops: Node
+## The Colony node (score and cause of a loss); set by Main. Optional.
+var colony: Node
 
 @onready var _title: Label = %TitleLabel
 @onready var _body: Label = %BodyLabel
@@ -42,6 +45,8 @@ var ops: Node
 
 func _ready() -> void:
 	visible = false
+	# Nothing may ever stop this screen from starting the next run.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.game_ended.connect(_on_game_ended)
 	_play_again.pressed.connect(restart)
 
@@ -101,12 +106,44 @@ func _ops_lines(won: bool) -> PackedStringArray:
 	if ops == null or day_cycle == null or station_integrity == null:
 		return lines
 	var survived: int = day_cycle.total_days if won else day_cycle.current_day - 1
-	var points := StationOps.score(won, survived, day_cycle.total_days, station_integrity.current / station_integrity.max_value)
+	var points: int = colony.final_score(won, survived) if colony != null \
+			else StationOps.score(won, survived, day_cycle.total_days, station_integrity.current / station_integrity.max_value)
 	lines.append("Grade: %s  (%d / 100)" % [ops.grade(points), points])
-	var total := 0
-	for index: int in ops.repairs:
-		total += ops.repairs[index]
+	var total: int = colony.crises_fixed if colony != null else 0
+	if colony == null:
+		for index: int in ops.repairs:
+			total += ops.repairs[index]
 	lines.append("Crises fixed: %d" % total)
+	return lines
+
+
+# What the colony was worth at the end.
+func _colony_lines() -> PackedStringArray:
+	var lines := PackedStringArray()
+	if colony == null or colony.stocks.is_empty():
+		return lines
+	lines.append("Average mood: %d   Contact: %d   Crew: %d of %d" % [
+		roundi(colony.crew.average_mood()), int(colony.stocks[&"signal"]),
+		colony.crew.members.size(), int(colony.config["crew"]["max"])])
+	lines.append("Machines: %d   Hull patches: %d" % [
+		colony.machines.filter(func(machine: Machine) -> bool: return machine.is_built()).size(), colony.patches_done])
+	return lines
+
+
+# With a colony: why it ended, how good it was, and what decided it. Who was
+# doing what in the last second says nothing about the run, so it is left out.
+func _run_lines(won: bool, reason: StringName) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if not won:
+		lines.append("Reason: " + String(REASON_TEXT.get(reason, String(reason))))
+		# The reason already says that the hull is gone.
+		lines.append("Cause: " + colony.headline().trim_prefix("Hull at 0 <- "))
+	lines.append_array(_ops_lines(won))
+	lines.append("Days survived: " + _days_text(won, day_cycle))
+	if won:
+		lines.append("Integrity: " + _integrity_text(station_integrity))
+	lines.append_array(_colony_lines())
+	lines.append_array(ColonyReport.lessons(colony, won))
 	return lines
 
 
@@ -116,8 +153,11 @@ func _on_game_ended(won: bool, reason: StringName) -> void:
 	if visible:
 		return
 	var lines := summary_lines(won, reason, day_cycle, station_integrity, colonists)
-	lines.append_array(_ops_lines(won))
 	_title.text = lines[0]
-	_body.text = "\n".join(lines.slice(1))
+	if colony != null and not colony.stocks.is_empty():
+		_body.text = "\n".join(_run_lines(won, reason))
+	else:
+		var top := lines.slice(1, 1 if won else 2)
+		_body.text = "\n".join(top + _ops_lines(won) + lines.slice(1 if won else 2))
 	visible = true
 	_play_again.grab_focus()

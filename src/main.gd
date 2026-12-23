@@ -33,6 +33,16 @@ const INJECTIONS := [
 	[^"StationOps", "day_cycle", ^"DayCycle"],
 	[^"StationOps", "station_integrity", ^"StationIntegrity"],
 	[^"StationOps", "task_board", ^"TaskBoard"],
+	[^"Colony", "colonists", ^"Colonists"],
+	[^"Colony", "task_board", ^"TaskBoard"],
+	[^"Colony", "crisis_director", ^"CrisisDirector"],
+	[^"Colony", "day_cycle", ^"DayCycle"],
+	[^"Colony", "station_integrity", ^"StationIntegrity"],
+	[^"Colony", "ops", ^"StationOps"],
+	[^"TaskBoard", "colony", ^"Colony"],
+	[^"StationOps", "colony", ^"Colony"],
+	[^"Station", "colony", ^"Colony"],
+	[^"ResultScreen", "colony", ^"Colony"],
 ]
 
 

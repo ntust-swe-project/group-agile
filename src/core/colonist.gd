@@ -7,6 +7,8 @@
 ## fatigue falls below the threshold, then the colonist returns to work.
 ## "Collapsed" = at max fatigue, in the dorm, unable to start resting because
 ## of a dorm crisis for more than the collapse seconds (counted from arrival).
+## With [member crisis_rest_scale] above 0 a dorm crisis does not block sleep: it
+## slows it down, and the sleeper gets up early to go and fix the dorm.
 class_name Colonist
 extends RefCounted
 
@@ -33,6 +35,13 @@ var fall_per_sec: float
 var rest_threshold: float
 ## Seconds a blocked, exhausted colonist waits in the dorm before collapsing.
 var collapse_seconds: float
+## Share of the normal rest speed during a dorm crisis; 0 = no rest at all.
+var crisis_rest_scale: float
+## Fatigue below which a sleeper gets up during a dorm crisis. Used only with
+## [member crisis_rest_scale] above 0.
+var crisis_rest_wake: float
+## Keeps the colonist in bed whatever its fatigue (a breakdown). Set by [Colony].
+var must_rest: bool = false
 ## Multipliers set by StationOps each tick; 1.0 = the data file values.
 var move_scale: float = 1.0
 ## Multiplies [member rise_per_sec].
@@ -57,6 +66,8 @@ func _init(p_name: String, p_mover: Mover, dorm_id: StringName, settings: Dictio
 	fall_per_sec = settings["fatigue_fall_per_sec"]
 	rest_threshold = settings["rest_threshold"]
 	collapse_seconds = settings["collapse_seconds"]
+	crisis_rest_scale = settings.get("crisis_rest_scale", 0.0)
+	crisis_rest_wake = settings.get("crisis_rest_wake", 0.0)
 
 
 ## Orders the colonist to work in [param room_id]. While exhausted or resting
@@ -94,6 +105,11 @@ func is_collapsed() -> bool:
 			and fatigue >= fatigue_max and _blocked_seconds > collapse_seconds
 
 
+## True when it cannot help anyone: collapsed, or in bed with a breakdown.
+func is_down() -> bool:
+	return must_rest or is_collapsed()
+
+
 ## Advances the colonist by [param delta] seconds. [param dorm_has_crisis] is
 ## whether the dorm has an unresolved crisis right now.
 func tick(delta: float, dorm_has_crisis: bool) -> void:
@@ -105,19 +121,23 @@ func tick(delta: float, dorm_has_crisis: bool) -> void:
 		if fatigue >= fatigue_max:
 			_begin_rest()
 	elif state == State.RESTING:
+		var slow_rest := dorm_has_crisis and crisis_rest_scale > 0.0
 		if not _rest_started:
-			if dorm_has_crisis and fatigue < fatigue_max:
+			if slow_rest:
+				pass
+			elif dorm_has_crisis and fatigue < fatigue_max:
 				# Not exhausted, so free to go and fix the dorm instead of waiting.
 				work_room = &""
 				state = State.IDLE
 				return
-			if dorm_has_crisis:
+			elif dorm_has_crisis:
 				_blocked_seconds += left
 				return
 			_blocked_seconds = 0.0
 			_rest_started = true
-		fatigue = maxf(0.0, fatigue - fall_per_sec * fall_scale * left)
-		if fatigue < rest_threshold:
+		var scale := fall_scale * (crisis_rest_scale if slow_rest else 1.0)
+		fatigue = maxf(0.0, fatigue - fall_per_sec * scale * left)
+		if not must_rest and fatigue < (crisis_rest_wake if slow_rest else rest_threshold):
 			_end_rest()
 
 

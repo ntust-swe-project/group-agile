@@ -1,6 +1,6 @@
-# Story 007 (production/epics/orbit-shift/story-007-colonist-status.md): the
-# Colonists column of the S04 priority panel uses ColonistStatus words and adds a
-# task line only for a colonist on a task. Built like task_board_test.gd: real
+# Story 007 (production/epics/orbit-shift/story-007-colonist-status.md), moved by
+# issue #52 from the priority panel to the crew rows: the task line of a colonist,
+# empty for anybody not on a task. Also the priority rows without a Colony. Built like task_board_test.gd: real
 # Colonists and TaskBoard nodes, driven with explicit deltas, no file I/O.
 extends GdUnitTestSuite
 
@@ -31,7 +31,7 @@ const DATA := {
 
 var _colonists: Node
 var _board: Node
-var _panel: Control
+var _panel: PriorityPanel
 
 
 func before_test() -> void:
@@ -63,7 +63,7 @@ func _ann() -> Colonist:
 
 func test_task_detail_is_empty_for_a_colonist_without_a_task() -> void:
 	# Assert: nothing on the board yet
-	assert_str(_panel._task_detail(0, _ann())).is_empty()
+	assert_str(CrewPanel.task_detail(_board, 0)).is_empty()
 
 
 func test_task_detail_shows_the_destination_while_walking_to_the_task() -> void:
@@ -73,7 +73,7 @@ func test_task_detail_shows_the_destination_while_walking_to_the_task() -> void:
 	_step(0.5)
 	# Assert
 	assert_int(ColonistStatus.of(_ann())).is_equal(ColonistStatus.Kind.MOVING)
-	assert_str(_panel._task_detail(0, _ann())).is_equal("to B (Breach)")
+	assert_str(CrewPanel.task_detail(_board, 0)).is_equal("to B (Breach)")
 
 
 func test_task_detail_shows_the_percent_done_while_working_in_place() -> void:
@@ -85,7 +85,7 @@ func test_task_detail_shows_the_percent_done_while_working_in_place() -> void:
 	_step(1.0)
 	# Assert
 	assert_int(ColonistStatus.of(_ann())).is_equal(ColonistStatus.Kind.WORKING)
-	assert_str(_panel._task_detail(0, _ann())).is_equal("B (Breach) 25%")
+	assert_str(CrewPanel.task_detail(_board, 0)).is_equal("B (Breach) 25%")
 
 
 func test_task_detail_is_empty_once_an_exhausted_colonist_heads_to_rest() -> void:
@@ -97,14 +97,27 @@ func test_task_detail_is_empty_once_an_exhausted_colonist_heads_to_rest() -> voi
 	_step(1.0)
 	# Assert: walking to the dorm, no task line under her status
 	assert_int(ColonistStatus.of(_ann())).is_equal(ColonistStatus.Kind.MOVING)
-	assert_str(_panel._task_detail(0, _ann())).is_empty()
+	assert_str(CrewPanel.task_detail(_board, 0)).is_empty()
 
 
-func test_colonist_lines_use_colonist_status_words_and_indent_the_task_line() -> void:
-	# Arrange
+func test_rows_without_a_colony_are_the_two_crisis_kinds_with_what_waits() -> void:
+	# Arrange: one breach for Ann, one that nobody is free to take
 	_board.add_task(CrisisKind.BREACH, &"b")
-	# Act
+	_board.add_task(CrisisKind.MALFUNCTION, &"c")
 	_step(0.5)
-	# Assert: Ann has a task line, the idle colonists have none
-	assert_str(_panel._colonist_lines()).is_equal(
-			"Ann: MOVING\n   to B (Breach)\nBob: IDLE\nCat: IDLE")
+	# Act
+	_panel._process(0.1)
+	# Assert
+	assert_int(_panel._rows.size()).is_equal(2)
+	assert_str(_panel.row_text(0)).is_equal("1. Breach | 1 at work")
+	assert_str(_panel.row_text(1)).is_equal("2. Malfunction | 1 waiting")
+
+
+func test_moving_a_row_down_changes_the_order() -> void:
+	# Act
+	_panel._process(0.1)
+	_panel._rows[0]["down"].pressed.emit()
+	_panel._process(0.1)
+	# Assert
+	assert_array(_board.priority_order).is_equal([CrisisKind.MALFUNCTION, CrisisKind.BREACH])
+	assert_str(_panel.row_text(0)).starts_with("1. Malfunction")

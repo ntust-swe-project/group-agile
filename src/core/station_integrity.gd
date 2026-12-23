@@ -1,6 +1,7 @@
-## Station integrity: a capped value that can only go down.
+## Station integrity: a capped value that crises lower and hull patches raise.
 ##
-## Repairing a crisis just stops the damage; nothing ever restores integrity.
+## Repairing a crisis just stops the damage. Only [method repair] gives integrity
+## back, and it cannot revive a station that already reached 0.
 ## Emits [signal Events.integrity_changed]; DayCycle turns 0 into a loss.
 ## [codeblock]
 ## var integrity := StationIntegrity.new()
@@ -37,12 +38,21 @@ func configure(new_max_value: float) -> void:
 
 
 ## Subtracts [param amount] (clamped at 0) and emits
-## [signal Events.integrity_changed]. Amounts of 0 or less are ignored:
-## integrity is damage-only. Example: [code]integrity.apply_damage(2.5)[/code]
+## [signal Events.integrity_changed]. Amounts of 0 or less are ignored; to raise
+## integrity use [method repair]. Example: [code]integrity.apply_damage(2.5)[/code]
 func apply_damage(amount: float) -> void:
 	if amount <= 0.0:
 		return
 	current = maxf(current - amount, 0.0)
+	Events.integrity_changed.emit(current, max_value)
+
+
+## Adds [param amount], up to the cap, and emits [signal Events.integrity_changed].
+## Ignored for amounts of 0 or less and once integrity is 0: the run is lost.
+func repair(amount: float) -> void:
+	if amount <= 0.0 or current <= 0.0:
+		return
+	current = minf(current + amount, max_value)
 	Events.integrity_changed.emit(current, max_value)
 
 

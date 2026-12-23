@@ -1,91 +1,197 @@
-## Priority and task panel (story 003): reorder task kinds, see the task list
-## and what every colonist is doing.
+## Priority list (story 003, extended for issue #52): one order for every kind of
+## work, with how much of it is waiting.
 ##
 ## The player can only change priorities. There is deliberately no control that
-## sends a given colonist to a given task. Colonist status words come from
-## [ColonistStatus], the same as in the station view. Everything here reads
-## [member board] each frame.
+## sends a given colonist to a given task. With a Colony the same list also
+## decides which machines get power, and the panel adds the stepper for the parts
+## saved for building ([member Colony.keep_parts]) and the labour bar. Runs while the game is paused, so the order can be
+## changed then too. Everything here reads [member board] each frame.
+class_name PriorityPanel
 extends Control
 
-## Most task lines shown before the rest are summed up.
-const MAX_TASK_LINES := 7
+const SIZE := Vector2(320, 356)
+const ROWS_TOP := 29.0
+const ROW_HEIGHT := 29.0
+const PULSE_SECONDS := 0.5
+const ROW_COLOR := Color(0.1, 0.135, 0.2)
 
 ## The TaskBoard to show; set by TaskBoard before this node enters the tree.
 var board: Node
 
-var _priority_labels: Array[Label] = []
-
-@onready var _priority_rows: VBoxContainer = %PriorityRows
-@onready var _task_title: Label = %TaskTitle
-@onready var _task_list: Label = %TaskList
-@onready var _colonist_list: Label = %ColonistList
+# Holds the rows; thrown away when the length of the list changes.
+var _list: Control
+var _rows: Array[Dictionary] = []
+var _keep: Label
+var _keep_down: Button
+var _keep_up: Button
+var _labour_text: Label
+var _labour_bar: UiMeter
 
 
 func _ready() -> void:
-	for rank in CrisisKind.ALL.size():
-		var row := HBoxContainer.new()
-		var label := Label.new()
-		label.custom_minimum_size.x = 180
-		row.add_child(label)
-		var up := Button.new()
-		up.text = "Up"
-		up.pressed.connect(func() -> void: board.move_kind_up(board.priority_order[rank]))
-		row.add_child(up)
-		var down := Button.new()
-		down.text = "Down"
-		down.pressed.connect(func() -> void: board.move_kind_down(board.priority_order[rank]))
-		row.add_child(down)
-		_priority_rows.add_child(row)
-		_priority_labels.append(label)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	size = SIZE
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", UiKit.style(UiKit.PANEL_COLOR, UiKit.LINE_COLOR, 2, 8, 0.0))
+	frame.size = SIZE
+	add_child(frame)
+	var title := UiKit.label_at(self, Rect2(14, 5, 292, 22), 16, UiKit.DIM_COLOR)
+	title.text = "Priorities: top goes first"
+	Events.game_ended.connect(func(_won: bool, _reason: StringName) -> void: visible = false)
 
 
-func _process(_delta: float) -> void:
-	for rank in _priority_labels.size():
-		_priority_labels[rank].text = "%d. %s" % [rank + 1, _kind_name(board.priority_order[rank])]
-	_task_title.text = "Tasks (%d)" % board.tasks.size()
-	_task_list.text = _task_lines()
-	_colonist_list.text = _colonist_lines()
+func _process(delta: float) -> void:
+	# The Colony brings a longer list when the run starts.
+	if _rows.size() != board.priority_order.size():
+		_build_rows()
+	for rank in _rows.size():
+		_refresh_row(rank, delta)
+	var colony: Colony = board.colony
+	if colony == null or colony.config.is_empty():
+		return
+	if _keep == null:
+		_build_colony_rows()
+	_refresh_colony_rows(colony)
 
 
-func _task_lines() -> String:
-	var lines: Array[String] = []
-	for task: WorkTask in board.tasks:
-		if lines.size() == MAX_TASK_LINES:
-			lines.append("... +%d more" % (board.tasks.size() - MAX_TASK_LINES))
-			break
-		var who := "waiting"
-		if task.is_claimed():
-			who = board.colonists.colonists[task.claimed_by].display_name
-		lines.append("%s @ %s: %s" % [_kind_name(task.kind), _room_name(task.room_id), who])
-	return "\n".join(lines)
-
-
-func _colonist_lines() -> String:
-	var lines: Array[String] = []
-	for index in board.colonists.colonists.size():
-		var colonist: Colonist = board.colonists.colonists[index]
-		lines.append("%s: %s" % [colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist))])
-		var detail := _task_detail(index, colonist)
-		if detail != "":
-			lines.append("   " + detail)
-	return "\n".join(lines)
-
-
-# Task line under a colonist's status: where it is going or what it is working
-# on. Empty for anyone not on a task (a resting colonist shows only the status).
-func _task_detail(index: int, colonist: Colonist) -> String:
-	var task: WorkTask = board.task_of(index)
-	if task == null or colonist.state != Colonist.State.WORKING:
-		return ""
-	var where := "%s (%s)" % [_room_name(task.room_id), _kind_name(task.kind)]
-	if colonist.mover.is_moving() or colonist.mover.room_id != task.room_id:
-		return "to " + where
-	return "%s %d%%" % [where, 100.0 * task.progress / board.task_work_seconds]
-
-
-func _kind_name(kind: StringName) -> String:
+## Name of a job [param kind] as the player reads it.
+static func kind_name(p_board: Node, kind: StringName) -> String:
+	if p_board.colony != null:
+		var job: Dictionary = p_board.colony.config.get("jobs", {}).get(String(kind), {})
+		if job.has("name"):
+			return job["name"]
 	return String(kind).capitalize()
 
 
-func _room_name(room_id: StringName) -> String:
-	return board.map.get_room(room_id)["name"]
+## Text of the row at [param rank] (0 = top), for tests.
+func row_text(rank: int) -> String:
+	return "%s | %s" % [_rows[rank]["name"].text, _rows[rank]["count"].text]
+
+
+func _build_rows() -> void:
+	if _list != null:
+		_list.queue_free()
+	_list = Control.new()
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_list)
+	_rows.clear()
+	_keep = null
+	for rank: int in board.priority_order.size():
+		_rows.append(_build_row(rank))
+
+
+func _build_row(rank: int) -> Dictionary:
+	var at := Vector2(8, ROWS_TOP + rank * ROW_HEIGHT)
+	var back := ColorRect.new()
+	back.color = ROW_COLOR
+	back.position = at
+	back.size = Vector2(SIZE.x - 16.0, ROW_HEIGHT - 2.0)
+	_list.add_child(back)
+	var up := UiKit.arrow_button(-1.0, Vector2(32, 26))
+	up.position = at + Vector2(236, 1)
+	up.tooltip_text = "Do this kind of work earlier"
+	up.disabled = rank == 0
+	up.pressed.connect(_move.bind(rank, -1))
+	_list.add_child(up)
+	var down := UiKit.arrow_button(1.0, Vector2(32, 26))
+	down.position = at + Vector2(270, 1)
+	down.tooltip_text = "Do this kind of work later"
+	down.disabled = rank == board.priority_order.size() - 1
+	down.pressed.connect(_move.bind(rank, 1))
+	_list.add_child(down)
+	return {
+		"back": back,
+		"pulse": 0.0,
+		"up": up,
+		"down": down,
+		"name": UiKit.label_at(_list, Rect2(at + Vector2(8, 0), Vector2(116, ROW_HEIGHT - 2.0)), 17),
+		"count": UiKit.label_at(_list, Rect2(at + Vector2(124, 0), Vector2(106, ROW_HEIGHT - 2.0)), 15, UiKit.DIM_COLOR, HORIZONTAL_ALIGNMENT_RIGHT),
+	}
+
+
+func _refresh_row(rank: int, delta: float) -> void:
+	var row := _rows[rank]
+	var kind: StringName = board.priority_order[rank]
+	var waiting := 0
+	var active := 0
+	var by_arm := 0
+	var is_tired := true
+	for task: WorkTask in board.tasks:
+		if task.kind != kind:
+			continue
+		if task.is_claimed():
+			active += 1
+		elif board.colony != null and board.colony.is_arm_job(task):
+			by_arm += 1
+		else:
+			waiting += 1
+			is_tired = is_tired and board.colony != null and board.colony.is_crew_too_tired(task)
+	UiKit.write(row["name"], "%d. %s" % [rank + 1, kind_name(board, kind)])
+	if waiting > 0 and is_tired:
+		# Says why the top of the list stands still. Salvage always waits for fresh
+		# hands, so there it is no warning.
+		UiKit.write(row["count"], "crew too tired", UiKit.DIM_COLOR if kind == JobKind.SALVAGE else UiKit.WARN_COLOR)
+	elif waiting > 0:
+		UiKit.write(row["count"], "%d waiting" % waiting, UiKit.WARN_COLOR)
+	elif by_arm > 0:
+		UiKit.write(row["count"], "arm at work", UiKit.GOOD_COLOR)
+	elif active > 0:
+		UiKit.write(row["count"], "%d at work" % active, UiKit.GOOD_COLOR)
+	else:
+		UiKit.write(row["count"], "none", UiKit.DIM_COLOR)
+	row["pulse"] = maxf(0.0, row["pulse"] - delta / PULSE_SECONDS)
+	row["back"].color = ROW_COLOR.lerp(UiKit.ACCENT_COLOR, 0.6 * row["pulse"])
+
+
+# The row that moved lights up at its new place, so the eye can follow it.
+func _move(rank: int, step: int) -> void:
+	var kind: StringName = board.priority_order[rank]
+	if step < 0:
+		board.move_kind_up(kind)
+	else:
+		board.move_kind_down(kind)
+	_rows[board.priority_order.find(kind)]["pulse"] = 1.0
+
+
+func _build_colony_rows() -> void:
+	var top := ROWS_TOP + _rows.size() * ROW_HEIGHT + 2.0
+	var caption := UiKit.label_at(_list, Rect2(14, top, 160, 28), 17)
+	caption.text = "Save for building"
+	caption.mouse_filter = Control.MOUSE_FILTER_STOP
+	caption.tooltip_text = "Hull patches never use these parts.\nRaise it to save up for a machine. Lower it only when the hull is in danger:\nfewer parts are left for new machines and for sealing breaches."
+	var effect := UiKit.label_at(_list, Rect2(14, top + 28.0, 292, 18), 14, UiKit.DIM_COLOR)
+	effect.text = "Parts above this patch the hull"
+	_keep_down = UiKit.button("-", 20, 0.0)
+	_keep_down.position = Vector2(176, top + 1.0)
+	_keep_up = UiKit.button("+", 20, 0.0)
+	_keep_up.position = Vector2(278, top + 1.0)
+	for button: Button in [_keep_down, _keep_up]:
+		button.custom_minimum_size = Vector2(32, 28)
+		button.size = Vector2(32, 28)
+		button.tooltip_text = caption.tooltip_text
+		_list.add_child(button)
+	_keep_down.pressed.connect(_step_keep.bind(-1))
+	_keep_up.pressed.connect(_step_keep.bind(1))
+	_keep = UiKit.label_at(_list, Rect2(210, top, 66, 30), 20, UiKit.TEXT_COLOR, HORIZONTAL_ALIGNMENT_CENTER)
+	_labour_text = UiKit.label_at(_list, Rect2(14, top + 48.0, 296, 22), 15)
+	_labour_text.mouse_filter = Control.MOUSE_FILTER_STOP
+	_labour_text.tooltip_text = "Work the station asks for each day, against what the crew can do.\nMore than full: some of the list is never reached."
+	_labour_bar = UiMeter.add_to(_list, Rect2(14, top + 73.0, 292, 9))
+
+
+func _refresh_colony_rows(colony: Colony) -> void:
+	var rules: Dictionary = colony.config["patch"]
+	UiKit.write(_keep, str(colony.keep_parts))
+	_keep_down.disabled = colony.keep_parts <= 0
+	_keep_up.disabled = colony.keep_parts >= int(rules["reserve_max"])
+	var labour := colony.labour()
+	var share := labour.x / labour.y if labour.y > 0.0 else 1.0
+	var verdict := "too much" if share > 1.0 else ("busy" if share > 0.8 else "hands free")
+	var color := UiKit.WARN_COLOR if share > 1.0 else UiKit.GOOD_COLOR
+	UiKit.write(_labour_text, "Crew work: %d%% of the day, %s" % [roundi(100.0 * share), verdict], color if share > 1.0 else UiKit.TEXT_COLOR)
+	_labour_bar.ratio = share
+	_labour_bar.fill = color
+
+
+func _step_keep(direction: int) -> void:
+	board.colony.set_keep_parts(board.colony.keep_parts + direction * int(board.colony.config["patch"]["reserve_step"]))

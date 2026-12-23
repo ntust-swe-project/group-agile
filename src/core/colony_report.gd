@@ -1,0 +1,416 @@
+## Texts about the state of a [Colony]: the cause line and the build preview.
+##
+## Pure reading, no rules. A cause line names the problem first and then why,
+## from effect to root: "Food gone in 1.4 days <- Grow bed NO POWER <- Engine is
+## down". Arrows are ASCII because the default font has no arrow glyphs.
+## [method lines] gives everything worth saying, most urgent first.
+class_name ColonyReport
+extends RefCounted
+
+## Tags of [method lines].
+const PROBLEM := "PROBLEM"
+const GOAL := "GOAL"
+const NEXT := "NEXT"
+const _WHY := " <- "
+const _STOCK_NAMES := {&"signal": "contact"}
+
+
+## Name of a stock for the player.
+static func stock_name(stock: StringName) -> String:
+	return _STOCK_NAMES.get(stock, String(stock))
+
+
+## "+2 food", "-3 waste", "+1 part".
+static func amount_text(amount: float, stock: StringName) -> String:
+	return ("+" if amount > 0.0 else "") + _count(amount, stock)
+
+
+## What a [param type] would do in [param room_id]: result per cycle, home
+## bonus, power afterwards and the downside.
+static func preview(colony: Colony, type: StringName, room_id: StringName) -> String:
+	var def := colony.definition(type)
+	var home := colony.is_home(type, room_id)
+	var lines := PackedStringArray()
+	lines.append("%s in %s%s" % [def["name"], colony.room_name(room_id), "  (HOME)" if home else ""])
+	lines.append(_result_text(colony, type, home))
+	if def.has("home") and not home:
+		var bonus := _bonus_text(def)
+		if bonus != "":
+			lines.append("Better in %s: %s" % [colony.room_name(StringName(def["home"])), bonus])
+	lines.append(_power_text(colony, colony.power_in(type, room_id)))
+	lines.append("But: %s" % def["bad"])
+	return "\n".join(lines)
+
+
+## The most urgent line of [method lines].
+static func headline(colony: Colony) -> String:
+	return lines(colony, 1)[0]["text"] if not colony.stocks.is_empty() else ""
+
+
+## Up to [param count] lines as {tag, text}, most urgent first: every problem with
+## its causes, then what to do next. Never empty once the colony has begun, and
+## never "All systems steady" while a crisis is open or the hull is damaged.
+static func lines(colony: Colony, count: int) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if colony.stocks.is_empty():
+		return found
+	for problem: Callable in [_contact_lost, _hull, _starving, _breakdown, _crisis, _filth, _food, _power, _contact_low]:
+		_add_line(found, PROBLEM, problem.call(colony))
+	var wave := colony.next_wave()
+	var is_near: bool = not wave.is_empty() and wave["day"] - _today(colony) <= int(colony.config["headline"]["wave_days"])
+	if is_near:
+		_add_line(found, NEXT, _wave_text(colony, wave))
+	_add_line(found, GOAL, goal(colony).get("text", ""))
+	if not wave.is_empty() and not is_near:
+		_add_line(found, NEXT, _wave_text(colony, wave))
+	_add_line(found, PROBLEM, _worn_hull(colony))
+	if found.is_empty():
+		_add_line(found, NEXT, "All systems steady")
+	return found.slice(0, count)
+
+
+static func _add_line(found: Array[Dictionary], tag: String, text: String) -> void:
+	if text != "":
+		found.append({"tag": tag, "text": text})
+
+
+# --- problems, worst first ---------------------------------------------------
+
+static func _contact_lost(colony: Colony) -> String:
+	if colony.contact_lost_for <= 0.0:
+		return ""
+	var left := maxf(0.0, colony.config["signal"]["lost_seconds"] - colony.contact_lost_for)
+	return "No contact: Earth gives up in %d s" % ceili(left) + _why_no(colony, &"signal")
+
+
+static func _hull(colony: Colony) -> String:
+	if colony.station_integrity == null or colony.station_integrity.current >= colony.config["headline"]["hull_below"]:
+		return ""
+	var text := "Hull at %d" % ceili(colony.station_integrity.current)
+	var open := _open_crises(colony)
+	if open.is_empty():
+		return text + (_WHY + _why_no_patch(colony) if colony.station_integrity.current > 0.0 else "")
+	text += _WHY + (open[0] if open.size() == 1 else "%d open crises" % open.size())
+	# A power cut feeds everything else that goes wrong, so it belongs in this line.
+	var dark := colony.machines.filter(func(machine: Machine) -> bool: return machine.reason == "NO POWER").size()
+	if dark > 0:
+		text += _WHY + "%d machine%s without power" % [dark, "" if dark == 1 else "s"] + _why_no_power(colony)
+	return text + (_WHY + "filth gets into the wiring" if colony.is_filthy() else "")
+
+
+# Between "low" and "whole": said only when nothing else needs saying.
+static func _worn_hull(colony: Colony) -> String:
+	if colony.station_integrity == null or colony.station_integrity.current >= colony.config["headline"]["worn_below"]:
+		return ""
+	return "Hull at %d" % ceili(colony.station_integrity.current) + _WHY + _why_no_patch(colony)
+
+
+static func _why_no_patch(colony: Colony) -> String:
+	if colony.stocks["parts"] < colony.keep_parts + colony.config["patch"]["parts"]:
+		return "no spare parts to patch it: you save %d for building" % colony.keep_parts
+	return "the crew is patching it"
+
+
+# The worst open crisis: what it costs, who comes, and one thing the player can
+# do. A breach before a fault, and one that nobody comes for before the others.
+static func _crisis(colony: Colony) -> String:
+	if colony.crisis_director == null or colony.task_board == null:
+		return ""
+	var worst: Crisis = null
+	var worst_task: WorkTask = null
+	var worst_rank := 0
+	for crisis: Crisis in colony.crisis_director.active_crises.values():
+		var task: WorkTask = null
+		for each: WorkTask in colony.task_board.tasks:
+			if each.crisis_id == crisis.id:
+				task = each
+		var rank := (0 if crisis.kind == CrisisKind.BREACH else 2) + int(task != null and task.is_claimed())
+		if worst == null or rank < worst_rank:
+			worst = crisis
+			worst_task = task
+			worst_rank = rank
+	if worst == null:
+		return ""
+	var text := "%s in %s" % [colony.config["jobs"][String(worst.kind)]["name"], colony.room_name(worst.room_id)]
+	var effect: String = colony.ops.effect_text(worst.room_id) if colony.ops != null else ""
+	if effect != "":
+		text += ": " + effect.to_lower()
+	var others: int = colony.crisis_director.active_crises.size() - 1
+	if others > 0:
+		text += ", and %d more" % others
+	text += _WHY + _who_comes(colony, worst_task)
+	var tip := _order_tip(colony, worst, worst_task)
+	return text + (".  TIP: " + tip if tip != "" else "")
+
+
+static func _who_comes(colony: Colony, task: WorkTask) -> String:
+	if task == null:
+		return "being repaired"
+	if task.is_claimed():
+		var person: Colonist = colony.colonists.colonists[task.claimed_by]
+		var is_there: bool = person.mover.room_id == task.room_id and not person.mover.is_moving()
+		return "%s %s" % [person.display_name, "is on it" if is_there else "is on the way"]
+	if colony.ops != null and colony.ops.is_sealed(task.room_id):
+		return "sealed, nobody goes in"
+	if colony.is_arm_job(task):
+		return "the service arm is on it"
+	return "everyone is asleep or too tired" if colony.is_crew_too_tired(task) else "nobody is free"
+
+
+# Teaches each order at the moment it helps, until the player has used it once.
+static func _order_tip(colony: Colony, crisis: Crisis, task: WorkTask) -> String:
+	var ops: StationOps = colony.ops
+	if ops == null:
+		return ""
+	if not ops.given.has(StationOps.FOCUS):
+		return "click the room, work there is first and faster"
+	if not ops.given.has(StationOps.SEAL) and crisis.kind == CrisisKind.BREACH and ops.can_order(StationOps.SEAL) \
+			and task != null and task.is_claimed():
+		return "right click the room to seal it, no hull is lost meanwhile"
+	if not ops.given.has(StationOps.OVERTIME) and colony.crisis_director.active_crises.size() > 1 \
+			and ops.can_order(StationOps.OVERTIME):
+		return "press Q for overtime, everyone works faster"
+	return ""
+
+
+static func _starving(colony: Colony) -> String:
+	var hungry := 0
+	for member in colony.crew.members:
+		hungry += int(member.hungry)
+	if hungry == 0:
+		return ""
+	return "%d of %d crew are hungry" % [hungry, colony.crew.members.size()] + _why_no(colony, &"food")
+
+
+static func _breakdown(colony: Colony) -> String:
+	for i in colony.crew.members.size():
+		if colony.crew.members[i].breakdown_left <= 0.0:
+			continue
+		var worst := {"text": "bad mood", "amount": 0.0}
+		for cause in colony.crew.mood_causes(i, colony):
+			if cause["amount"] < worst["amount"]:
+				worst = cause
+		return "%s broke down%s%s" % [colony.colonists.colonists[i].display_name, _WHY, String(worst["text"]).to_lower()]
+	return ""
+
+
+static func _filth(colony: Colony) -> String:
+	if not colony.is_filthy():
+		return ""
+	var rule: Dictionary = colony.config["waste"]
+	var every: float = rule["foul_fault_every"] if colony.stocks["waste"] > rule["foul_above"] else rule["fault_every"]
+	var text := "Filthy: an extra fault every %d s%s%d waste" % [int(every), _WHY, int(colony.stocks["waste"])]
+	# A recycler that stopped because there are enough parts is a cause here.
+	return text + _machine_trouble(colony, func(def: Dictionary) -> bool: return def.get("in", {}).has("waste"),
+			"Recycler", true)
+
+
+static func _food(colony: Colony) -> String:
+	# Rates mean little before a full day of meals and harvests.
+	if colony.elapsed() < colony.config["headline"]["quiet_seconds"]:
+		return ""
+	var left := colony.days_left(&"food")
+	if left >= colony.config["headline"]["food_days"]:
+		return ""
+	var why := _why_no(colony, &"food")
+	return "Food gone in %.1f days" % left + (why if why != "" else _WHY + "the crew eats more than you grow")
+
+
+static func _power(colony: Colony) -> String:
+	if colony.power_demand <= colony.power_supply:
+		return ""
+	for machine in colony.machines:
+		if machine.reason == "NO POWER":
+			return _machine_text(colony, machine) + _why_no_power(colony)
+	return ""
+
+
+static func _contact_low(colony: Colony) -> String:
+	if colony.supply_ok():
+		return ""
+	return "Contact %d: no supply drop" % int(colony.stocks["signal"]) + _why_no(colony, &"signal")
+
+
+# --- goals --------------------------------------------------------------------
+
+## See [method Colony.current_goal]. Keys of a goal in the data file: `built` =
+## one of these machines was finished once, or `count` of them stand; `patched` =
+## hull patches done; `machines` = machines standing. `when: power_tight` skips
+## the goal while power is no problem.
+static func goal(colony: Colony) -> Dictionary:
+	for entry: Dictionary in colony.config["goals"]:
+		if _is_met(colony, entry):
+			continue
+		if entry.get("when", "") == "power_tight" \
+				and colony.power_supply - colony.installed_use() > colony.config["headline"]["power_tight"]:
+			continue
+		for machine in colony.machines:
+			if not machine.is_built() and entry.get("built", []).has(String(machine.type)):
+				# Paid already: asking for it again would sell the player a second one.
+				return {"text": "The crew is building the %s: watch it rise" % colony.definition(machine.type)["name"], "built": []}
+		return {"text": entry["text"], "built": entry.get("built", [])}
+	return {}
+
+
+static func _is_met(colony: Colony, entry: Dictionary) -> bool:
+	if entry.has("patched"):
+		return colony.patches_done >= int(entry["patched"])
+	if entry.has("machines"):
+		return colony.count_built() >= int(entry["machines"])
+	if entry.has("count"):
+		return colony.count_built(entry["built"]) >= int(entry["count"])
+	return colony.has_built(entry["built"])
+
+
+# An announced wave with what the player can do about it.
+static func _wave_text(colony: Colony, wave: Dictionary) -> String:
+	var text := "%s on day %d%s" % [wave["name"], wave["day"], ": " + wave["floor"] if wave["floor"] != "" else ""]
+	if wave["type"] == &"debris":
+		return text + ".  Save some parts, and rest the crew just before it"
+	for machine in colony.machines:
+		if machine.type == &"antenna" and machine.is_built() and machine.mode != Machine.Mode.OFF:
+			return text + ".  Switch the ANTENNA OFF for it, or lose %d contact" % int(colony.config["waves"]["antenna_on_loss"])
+	return text + ".  The antenna is off, so it is safe"
+
+
+static func _today(colony: Colony) -> int:
+	return colony.day_cycle.current_day if colony.day_cycle != null else 1
+
+
+# --- after the run --------------------------------------------------------------
+
+## What decided the run, for the result screen: where the hull went, what the
+## player used and, after a loss, one thing to try next time.
+static func lessons(colony: Colony, won: bool) -> PackedStringArray:
+	var told := PackedStringArray()
+	if colony.crisis_director != null and not colony.crisis_director.damage_by_room.is_empty():
+		var damage: Dictionary = colony.crisis_director.damage_by_room
+		var rooms := damage.keys()
+		rooms.sort_custom(func(a: StringName, b: StringName) -> bool: return damage[a] > damage[b])
+		var worst := PackedStringArray()
+		for room_id: StringName in rooms.slice(0, 2):
+			worst.append("%s %d" % [colony.room_name(room_id), roundi(damage[room_id])])
+		told.append("Most hull lost in: %s" % ",  ".join(worst))
+	if colony.ops != null:
+		var given: Dictionary = colony.ops.given
+		told.append("Orders: %d priority rooms, %d seals, %d overtime, %d breaks" % [
+			given.get(StationOps.FOCUS, 0), given.get(StationOps.SEAL, 0),
+			given.get(StationOps.OVERTIME, 0), given.get(StationOps.BREAK, 0)])
+	if not won:
+		told.append("Parts left unused: %d" % int(colony.stocks["parts"]))
+		told.append("Next time: " + _advice(colony))
+	return told
+
+
+# The first thing that was missing, most important first.
+static func _advice(colony: Colony) -> String:
+	var given: Dictionary = colony.ops.given if colony.ops != null else {}
+	if colony.contact_lost_for > 0.0:
+		return "keep an ANTENNA running and Uplink high enough in the list"
+	if not colony.has_built(["recycler"]):
+		return "build a RECYCLER first, it turns waste into parts"
+	if not colony.has_built(["arm"]):
+		return "build a SERVICE ARM early, it works while the crew sleep"
+	if given.get(StationOps.SEAL, 0) < 3:
+		return "right click a breached room to SEAL it while help is on the way"
+	if given.get(StationOps.FOCUS, 0) < 3:
+		return "click a damaged room, work there is first and faster"
+	if colony.stocks["parts"] >= 8.0:
+		return "spend the parts: build more, or save fewer so that they patch the hull"
+	if colony.count_built() < 10:
+		return "fill more slots, every arm frees somebody for repairs"
+	if given.get(StationOps.OVERTIME, 0) < 3:
+		return "press Q for OVERTIME when several rooms are damaged at once"
+	return "rest the crew right before an announced wave"
+
+
+# --- causes -------------------------------------------------------------------
+
+# Why too little of a stock is made.
+static func _why_no(colony: Colony, stock: StringName) -> String:
+	var makes := func(def: Dictionary) -> bool: return def.get("out", {}).has(String(stock)) and def.has("job")
+	return _machine_trouble(colony, makes, "Grow bed" if stock == &"food" else "Antenna")
+
+
+# The first machine picked by `makes` that is stuck, and why; "" when all work.
+# A full stock only counts as stuck with `full_counts`.
+static func _machine_trouble(colony: Colony, makes: Callable, missing_name: String, full_counts: bool = false) -> String:
+	var found := false
+	for machine in colony.machines:
+		if not makes.call(colony.definition(machine.type)):
+			continue
+		found = true
+		if machine.reason == "" or (machine.reason == "STOCK FULL" and not full_counts):
+			continue
+		var text := _WHY + _machine_text(colony, machine)
+		match machine.reason:
+			"NO POWER":
+				text += _why_no_power(colony)
+			"ROOM DOWN":
+				text += _WHY + "%s is down" % colony.room_name(machine.room_id)
+		return text
+	return "" if found else _WHY + "no %s" % missing_name
+
+
+static func _why_no_power(colony: Colony) -> String:
+	var core: Dictionary = colony.config["core"]
+	if colony.is_room_down(StringName(core["room"])):
+		return _WHY + "%s is down" % colony.room_name(StringName(core["room"]))
+	if colony.storm_left > 0.0:
+		return _WHY + "solar storm"
+	return _WHY + "power %d of %d needed" % [int(colony.power_supply), int(colony.power_demand)]
+
+
+static func _machine_text(colony: Colony, machine: Machine) -> String:
+	return "%s %s" % [colony.definition(machine.type)["name"], machine.reason]
+
+
+static func _open_crises(colony: Colony) -> PackedStringArray:
+	var names := PackedStringArray()
+	if colony.crisis_director != null:
+		for crisis: Crisis in colony.crisis_director.active_crises.values():
+			names.append("%s in %s" % [colony.config["jobs"][String(crisis.kind)]["name"], colony.room_name(crisis.room_id)])
+	return names
+
+
+# --- preview parts -----------------------------------------------------------
+
+static func _result_text(colony: Colony, type: StringName, home: bool) -> String:
+	var def := colony.definition(type)
+	var out := colony.output_of(type, home)
+	if out.is_empty():
+		return def["good"]
+	var gives := PackedStringArray()
+	for stock: String in out:
+		gives.append(_count(out[stock], StringName(stock)))
+	var takes := PackedStringArray()
+	for stock: String in def.get("in", {}):
+		takes.append(_count(def["in"][stock], StringName(stock)))
+	return ("%s -> " % ", ".join(takes) if not takes.is_empty() else "") + ", ".join(gives)
+
+
+static func _bonus_text(def: Dictionary) -> String:
+	if def.has("home_power"):
+		return "+%d power" % int(def["home_power"])
+	for stock: String in def.get("home_out", {}):
+		return amount_text(def["home_out"][stock], StringName(stock))
+	return ""
+
+
+# Counts what is switched on, not what draws power this second, because machines
+# that wait for crew will draw again.
+static func _power_text(colony: Colony, power: float) -> String:
+	if power == 0.0:
+		return "Needs no power"
+	var used := colony.installed_use()
+	var supply := colony.power_supply
+	if power > 0.0:
+		return "Power %d -> %d, %d used" % [int(supply), int(supply + power), int(used)]
+	var after := used - power
+	var text := "Uses %d power: %d -> %d of %d" % [int(-power), int(used), int(after), int(supply)]
+	return text + ("  TOO MUCH: the lowest priority goes dark" if after > supply else "")
+
+
+static func _count(amount: float, stock: StringName) -> String:
+	var name := stock_name(stock)
+	return "%d %s" % [int(amount), "part" if name == "parts" and absf(amount) == 1.0 else name]

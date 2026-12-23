@@ -53,3 +53,14 @@ func test_update_keeps_the_frame_while_the_status_stays() -> void:
 	sprite.frame = 5
 	ColonistFigure.update(sprite, Vector2(10, 0), ColonistStatus.Kind.MOVING, 1.0)
 	assert_int(sprite.frame).is_equal(5)
+
+
+func test_override_clip_exists_for_every_colonist_and_wins_over_the_status() -> void:
+	for index in ColonistFigure.FRAMES.size():
+		var sprite: AnimatedSprite2D = auto_free(ColonistFigure.create(index))
+		for clip: StringName in [&"run", &"carry", &"eat", &"stress", &"cheer"]:
+			assert_bool(sprite.sprite_frames.has_animation(clip)).is_true()
+			ColonistFigure.update(sprite, Vector2.ZERO, ColonistStatus.Kind.IDLE, 1.0, clip)
+			assert_that(sprite.animation).is_equal(clip)
+		ColonistFigure.update(sprite, Vector2.ZERO, ColonistStatus.Kind.IDLE, 1.0)
+		assert_that(sprite.animation).is_equal(&"stand")

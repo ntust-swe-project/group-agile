@@ -21,6 +21,8 @@ const REASON_SURVIVED := &"survived"
 const REASON_INTEGRITY := &"integrity_depleted"
 ## Reason when all colonists collapsed.
 const REASON_COLONISTS := &"colonists_collapsed"
+## Reason when Earth gave up on a station that stayed silent too long.
+const REASON_CONTACT := &"contact_lost"
 
 ## Seconds per day.
 var day_length: float = 60.0
@@ -76,6 +78,12 @@ func advance(delta: float) -> void:
 	while _running and _elapsed >= day_length:
 		_elapsed -= day_length
 		_finish_day()
+
+
+## Ends the run as a loss for [param reason]. For losses judged elsewhere, such as
+## [constant REASON_CONTACT]. Does nothing once the run has ended.
+func lose(reason: StringName) -> void:
+	_end(false, reason)
 
 
 ## True while the clock is running (started and not yet ended).

@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_curve")
 base_crises = 2.0
-growth_per_day = 0.15
+growth_per_day = 0.35
 min_crises_per_day = 2
-max_crises_per_day = 8
+max_crises_per_day = 11
 breach_weight = 1.0
 malfunction_weight = 1.0
 breach_damage_per_second = 0.5

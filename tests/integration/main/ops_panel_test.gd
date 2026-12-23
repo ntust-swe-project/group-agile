@@ -91,3 +91,44 @@ func test_leaving_the_scene_restores_speed_and_pause() -> void:
 	_main.free()
 	assert_float(Engine.time_scale).is_equal(1.0)
 	assert_bool(get_tree().paused).is_false()
+
+
+# --- after the run ---
+
+func test_space_and_speed_keys_do_nothing_once_the_run_is_over() -> void:
+	# Arrange: the player had paused when the run ended
+	await _close_intro()
+	_press(KEY_SPACE)
+	assert_bool(get_tree().paused).is_true()
+	# Act
+	Events.game_ended.emit(false, DayCycle.REASON_INTEGRITY)
+	# Assert
+	assert_bool(get_tree().paused).is_false()
+	_press(KEY_SPACE)
+	assert_bool(get_tree().paused).is_false()
+	_press(KEY_3)
+	assert_float(Engine.time_scale).is_equal(1.0)
+
+
+# --- every input is answered ---
+
+func test_refused_order_makes_a_sound_and_says_why() -> void:
+	# Arrange
+	await _close_intro()
+	_click(Vector2(960, 530), MOUSE_BUTTON_RIGHT)
+	assert_bool(_ops.is_sealed(&"lab")).is_true()
+	var whys := []
+	_ops.refused.connect(func(why: String) -> void: whys.append(why))
+	# Act
+	_click(Vector2(1540, 290), MOUSE_BUTTON_RIGHT)
+	# Assert
+	assert_bool(_ops.is_sealed(&"engine")).is_false()
+	assert_array(whys).has_size(1)
+	assert_str(whys[0]).contains("ready in")
+	assert_that(_panel()._sound.last).is_equal(&"refused")
+
+
+func test_repair_by_an_arm_makes_the_fixed_sound_too() -> void:
+	await _close_intro()
+	Events.crisis_resolved.emit(12345)
+	assert_that(_panel()._sound.last).is_equal(&"fixed")

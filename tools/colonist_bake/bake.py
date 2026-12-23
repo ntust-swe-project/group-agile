@@ -3,9 +3,10 @@
 Story 009 (#29). The 3D files stay outside the repo; only the packed 2D sheet
 goes into the game. Run once per colonist and clip, then pack.py:
 
-    blender -b --factory-startup -P bake.py -- <in.glb> <out_dir> <clip> <frames>
+    blender -b --factory-startup -P bake.py -- <in.glb> <out_dir> <clip> <frames> [share]
 
-clip: "stand", "walk" or "work" (upright) or "lie" (turned so the head points right).
+share: part of the clip to use, for a clip that holds several loops (default 1).
+clip: any name (upright) or "lie" (turned so the head points right).
 Every clip uses the same camera, so all frames share one scale and floor line.
 """
 import math
@@ -89,7 +90,7 @@ def make_toon(material):
 
 
 def main():
-    source, out_dir, clip, count = sys.argv[sys.argv.index("--") + 1:]
+    source, out_dir, clip, count, *share = sys.argv[sys.argv.index("--") + 1:]
     count = int(count)
     os.makedirs(out_dir, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -105,6 +106,7 @@ def main():
         make_toon(material)
 
     first, last = armature.animation_data.action.frame_range
+    last = first + (last - first) * float(share[0] if share else 1.0)
     hips = find_bone(armature, "hips", "pelvis")
     head = find_bone(armature, "head")
 

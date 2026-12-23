@@ -630,3 +630,35 @@ func test_shipped_curve_and_station_data_run_a_day_end_to_end() -> void:
 	# Assert
 	assert_int(_started.size()).is_greater_equal(1)
 	assert_bool(map.has_room(_started[0][2])).is_true()
+
+
+func test_hold_until_moves_early_crises_back_and_loses_none() -> void:
+	# Arrange
+	var curve := _curve()
+	var director := _director(curve)
+	Events.day_started.emit(LATE_DAY)
+	var planned: Array = director._pending.map(func(entry: Array) -> int: return entry[1].id)
+	assert_int(planned.size()).is_equal(6)
+	# Act
+	director.hold_until(30.0)
+	# Assert
+	var held: Array = director._pending.map(func(entry: Array) -> int: return entry[1].id)
+	held.sort()
+	planned.sort()
+	assert_array(held).is_equal(planned)
+	director.tick(29.9)
+	assert_array(_started).is_empty()
+	director.tick(DAY_LENGTH)
+	assert_int(_started.size()).is_equal(6)
+
+
+func test_damage_is_counted_per_room() -> void:
+	# Arrange
+	var director := _director(_breach_only_curve(), _fake_integrity())
+	director.add_crisis(CrisisKind.BREACH, &"lab")
+	director.tick(0.001)
+	# Act
+	director.tick(3.0)
+	# Assert
+	assert_array(director.damage_by_room.keys()).is_equal([&"lab"])
+	assert_float(director.damage_by_room[&"lab"]).is_equal_approx(3.0 * BREACH_RATE, 0.01)

@@ -1,7 +1,7 @@
 ## The `Colonists` node of Main (story 002): owns the colonists and ticks them.
 ##
-## Emits [signal Events.colonists_collapsed] once when all colonists are
-## collapsed at the same time. Tracks whether the dorm has an unresolved crisis
+## Emits [signal Events.colonists_collapsed] once when all colonists are down at
+## the same time ([method Colonist.is_down]). Tracks whether the dorm has an unresolved crisis
 ## from [signal Events.crisis_started] / [signal Events.crisis_resolved].
 ## Tests set [member auto_tick] to false and call [method tick] themselves.
 extends Node
@@ -12,6 +12,7 @@ var colonists: Array[Colonist] = []
 var auto_tick: bool = true
 
 var _map: StationMap
+var _data: Dictionary
 var _dorm_crisis_ids := {}
 var _collapse_emitted: bool = false
 var _ended: bool = false
@@ -20,11 +21,19 @@ var _ended: bool = false
 ## Builds the map and colonists from [param data] (station data file shape).
 ## Called by _ready with the data file unless a test already called it.
 func setup(data: Dictionary) -> void:
+	_data = data
 	_map = StationMap.new()
 	_map.setup(data)
 	for colonist_name: String in data["colonists"]:
-		var mover := Mover.new(_map, StringName(data["start_room"]), data["move_seconds"])
-		colonists.append(Colonist.new(colonist_name, mover, _map.dorm_id, data))
+		add_colonist(colonist_name)
+
+
+## Adds an idle colonist called [param display_name] in the start room and
+## returns its index.
+func add_colonist(display_name: String) -> int:
+	var mover := Mover.new(_map, StringName(_data["start_room"]), _data["move_seconds"])
+	colonists.append(Colonist.new(display_name, mover, _map.dorm_id, _data))
+	return colonists.size() - 1
 
 
 func _ready() -> void:
@@ -67,7 +76,7 @@ func tick(delta: float) -> void:
 	var all_collapsed := not colonists.is_empty()
 	for colonist in colonists:
 		colonist.tick(delta, dorm_crisis)
-		all_collapsed = all_collapsed and colonist.is_collapsed()
+		all_collapsed = all_collapsed and colonist.is_down()
 	if all_collapsed and not _collapse_emitted:
 		_collapse_emitted = true
 		Events.colonists_collapsed.emit()

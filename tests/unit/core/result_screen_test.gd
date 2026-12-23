@@ -244,3 +244,40 @@ func test_main_injects_day_cycle_integrity_and_colonists_into_the_result_screen(
 	assert_object(screen.day_cycle).is_same(main.get_node("DayCycle"))
 	assert_object(screen.station_integrity).is_same(main.get_node("StationIntegrity"))
 	assert_object(screen.colonists).is_same(main.get_node("Colonists"))
+
+
+# --- colony (issue #52) ---
+
+func test_contact_loss_has_its_own_reason_text() -> void:
+	var lines := RESULT_SCREEN.summary_lines(false, DayCycle.REASON_CONTACT, _cycle(9), null, null)
+	assert_str(lines[1]).is_equal("Reason: Contact with Earth lost for too long")
+
+
+func test_result_screen_works_while_the_tree_is_paused() -> void:
+	assert_int(_screen().process_mode).is_equal(Node.PROCESS_MODE_ALWAYS)
+
+
+func test_loss_with_a_colony_shows_cause_and_colony_score() -> void:
+	# Arrange: a colony that has begun, with a hull at zero
+	var screen := _screen()
+	var colony: Colony = auto_free(Colony.new())
+	colony.auto_tick = false
+	add_child(colony)
+	colony.colonists = _colonists()
+	colony.station_integrity = _integrity(0.0)
+	colony.day_cycle = _cycle(11)
+	colony.begin()
+	var ops: StationOps = auto_free(StationOps.new())
+	ops.auto_tick = false
+	add_child(ops)
+	screen.colony = colony
+	screen.ops = ops
+	screen.day_cycle = colony.day_cycle
+	screen.station_integrity = colony.station_integrity
+	# Act
+	Events.game_ended.emit(false, DayCycle.REASON_INTEGRITY)
+	# Assert: 10 of 30 days are worth a third of the 45 points for a loss
+	var text: String = screen.get_node("%BodyLabel").text
+	assert_str(text).contains("Cause: Hull at 0")
+	assert_str(text).contains("(15 / 100)")
+	assert_str(text).contains("Crew: 2 of 5")

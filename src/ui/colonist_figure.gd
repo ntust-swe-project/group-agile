@@ -48,9 +48,11 @@ static func create(index: int) -> AnimatedSprite2D:
 
 
 ## Puts [param sprite]'s feet at [param feet] and plays the animation of
-## [param kind]. [param facing] is -1.0 (left) or 1.0 (right).
-static func update(sprite: AnimatedSprite2D, feet: Vector2, kind: ColonistStatus.Kind, facing: float) -> void:
+## [param kind]. [param facing] is -1.0 (left) or 1.0 (right). A non-empty
+## [param override] plays that clip instead: "run", "carry", "eat", "stress" or
+## "cheer".
+static func update(sprite: AnimatedSprite2D, feet: Vector2, kind: ColonistStatus.Kind, facing: float, override: StringName = &"") -> void:
 	sprite.position = feet
 	sprite.flip_h = facing < 0.0
 	# play() keeps the current frame when the animation is already playing.
-	sprite.play(ANIMATIONS[kind])
+	sprite.play(override if override != &"" else ANIMATIONS[kind])

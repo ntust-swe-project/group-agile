@@ -5,37 +5,49 @@
 ## colonists choose for themselves with [TaskPicker] (indirect control).
 ##
 ## Each [method tick]:
-## 1. a colonist who went to rest (fatigue) drops its task back to the list,
-##    progress reset to zero, and forgets its work room so it is idle after rest;
+## 1. a colonist who went to rest (fatigue) drops its task back to the list and
+##    forgets its work room so it is idle after rest. Crisis progress resets to
+##    zero, routine progress ([member WorkTask.keep_progress]) stays;
 ## 2. a colonist standing in its task room, working and not moving, adds [param delta]
 ##    work seconds (starting the tick after it was first seen there); at
-##    [member task_work_seconds] the task is removed and
-##    [signal Events.task_completed] is emitted;
-## 3. every idle colonist below max fatigue without a task claims one.
+##    [member WorkTask.work_seconds] the task is removed, [signal job_finished] is
+##    emitted and, for a crisis, [signal Events.task_completed];
+## 3. every idle colonist below max fatigue without a task claims one;
+## 4. with a colony, a crisis nobody took calls the nearest worker off a
+##    lower-ranked routine job. Crisis work is never interrupted;
+## 5. with a colony, somebody on salvage leaves it for any waiting job the player
+##    ranks higher. Salvage only fills spare time and keeps its progress.
+##
+## Without [member colony] there is only crisis work and rules 1 to 3.
 ##
 ## When a crisis is resolved by someone else (story 005 AutoRepair emits
 ## [signal Events.task_completed] itself), [signal Events.crisis_resolved]
 ## removes the task for that crisis and frees its colonist.
 ##
-## Changing [member priority_order] applies from the next pick. A task already
-## claimed is never taken away from its colonist. Tests set [member auto_tick]
+## Changing [member priority_order] applies from the next pick. Tests set [member auto_tick]
 ## to false and call [method tick] themselves. [member colonists] is injected by
 ## Main (main.gd INJECTIONS), so it is not usable inside [method Node._ready].
 extends Node
 
 const PRIORITY_PANEL := preload("res://src/ui/priority_panel.tscn")
 
+## A task of any kind is done and already off the list. [param machine_id] is -1
+## for work without a machine, [param worker] is -1 for a service arm.
+signal job_finished(kind: StringName, room_id: StringName, machine_id: int, worker: int)
+
 ## The Colonists node; set by Main before the first frame.
 var colonists: Node
 ## The StationOps node (priority room, specialties, speeds); set by Main. Optional.
 var ops: Node
+## The Colony node (who may take what, work speed); set by Main. Optional.
+var colony: Node
 ## When true the node ticks itself in _process.
 var auto_tick: bool = true
 ## Open tasks, claimed or not.
 var tasks: Array[WorkTask] = []
 ## Task kinds, highest priority first.
 var priority_order: Array[StringName] = []
-## Work seconds a colonist needs in the room to finish a task.
+## Work seconds a task takes when [method add_task] is not told otherwise.
 var task_work_seconds: float
 ## Room graph, used for distances and room names.
 var map: StationMap
@@ -74,20 +86,64 @@ func _process(delta: float) -> void:
 	tick(delta)
 
 
-## Adds an unclaimed task and returns its id. [param crisis_id] is the crisis it
-## answers, or -1 for a hand-made task. Returns -1 and reports with push_error
-## when [param kind] or [param room_id] is unknown.
-func add_task(kind: StringName, room_id: StringName, crisis_id: int = -1) -> int:
-	if not CrisisKind.ALL.has(kind):
+## Adds an unclaimed task and returns its id. [param kind] is any [JobKind].
+## [param crisis_id] is the crisis it answers, or -1. [param work_seconds] 0
+## means [member task_work_seconds]. [param machine_id] is the colony machine it
+## belongs to, or -1. Returns -1 and reports with push_error when [param kind] or
+## [param room_id] is unknown.
+func add_task(kind: StringName, room_id: StringName, crisis_id: int = -1, work_seconds: float = 0.0,
+		machine_id: int = -1) -> int:
+	if not JobKind.ALL.has(kind):
 		push_error("add_task: unknown kind %s" % kind)
 		return -1
 	if not map.has_room(room_id):
 		push_error("add_task: unknown room %s" % room_id)
 		return -1
-	var task := WorkTask.new(_next_id, kind, room_id, crisis_id)
+	var seconds := work_seconds if work_seconds > 0.0 else task_work_seconds
+	var task := WorkTask.new(_next_id, kind, room_id, crisis_id, seconds, machine_id)
 	_next_id += 1
 	tasks.append(task)
 	return task.id
+
+
+## Takes a task off the list without finishing it; its colonist becomes idle.
+func cancel_task(task_id: int) -> void:
+	var task := find_task(task_id)
+	if task == null:
+		return
+	if task.is_claimed():
+		_colonist(task.claimed_by).clear_work()
+	tasks.erase(task)
+
+
+## Adds [param seconds] of work by a service arm. True when that finished it.
+func apply_work(task_id: int, seconds: float) -> bool:
+	var task := find_task(task_id)
+	if task == null or _ended:
+		return false
+	task.progress += seconds
+	if task.progress < task.work_seconds:
+		return false
+	_finish(task)
+	return true
+
+
+## The open task with that id, or null.
+func find_task(task_id: int) -> WorkTask:
+	for task: WorkTask in tasks:
+		if task.id == task_id:
+			return task
+	return null
+
+
+## Place of [param task] in the queue, priority room included; lowest first.
+func rank_of(task: WorkTask) -> int:
+	return TaskPicker.rank_of(task, priority_order, ops.focus_room if ops != null else &"")
+
+
+## Replaces the whole priority list, highest first.
+func set_priority(order: Array[StringName]) -> void:
+	priority_order = order.duplicate()
 
 
 ## The task colonist [param colonist_index] holds, or null.
@@ -119,12 +175,18 @@ func tick(delta: float) -> void:
 	_release_resting()
 	_do_work(delta)
 	_assign_idle()
+	if colony != null:
+		_call_to_crises()
+		_leave_salvage()
 
 
 func _swap_priority(a: int, b: int) -> void:
 	var kind := priority_order[a]
 	priority_order[a] = priority_order[b]
 	priority_order[b] = kind
+	if colony != null:
+		# The list also hands out the power; show that while paused too.
+		colony.refresh()
 
 
 func _colonist(index: int) -> Colonist:
@@ -138,7 +200,8 @@ func _release_resting() -> void:
 		var colonist := _colonist(task.claimed_by)
 		if colonist.state == Colonist.State.RESTING:
 			task.claimed_by = -1
-			task.progress = 0.0
+			if not task.keep_progress:
+				task.progress = 0.0
 			task.in_place = false
 			colonist.clear_work()
 
@@ -155,40 +218,115 @@ func _do_work(delta: float) -> void:
 			task.in_place = false
 			continue
 		if task.in_place:
-			task.progress += delta * (ops.repair_speed(task.claimed_by, task.kind) if ops != null else 1.0)
+			task.progress += delta * _work_speed(task)
 		task.in_place = true
-		if task.progress >= task_work_seconds:
-			tasks.erase(task)
-			colonist.clear_work()
-			if ops != null:
-				ops.record_repair(task.claimed_by, task.room_id)
-			Events.task_completed.emit(task.id, task.crisis_id)
+		if task.progress >= task.work_seconds:
+			_finish(task)
+
+
+func _work_speed(task: WorkTask) -> float:
+	var speed := 1.0
+	if ops != null:
+		speed *= ops.repair_speed(task.claimed_by, task.kind, task.room_id)
+	if colony != null:
+		speed *= colony.work_scale(task.claimed_by, task.kind)
+	return speed
+
+
+func _finish(task: WorkTask) -> void:
+	tasks.erase(task)
+	if task.is_claimed():
+		_colonist(task.claimed_by).clear_work()
+	if JobKind.is_crisis(task.kind):
+		if ops != null and task.is_claimed():
+			ops.record_repair(task.claimed_by, task.room_id)
+		Events.task_completed.emit(task.id, task.crisis_id)
+	job_finished.emit(task.kind, task.room_id, task.machine_id, task.claimed_by)
 
 
 func _assign_idle() -> void:
 	for index in colonists.colonists.size():
 		var colonist := _colonist(index)
-		if colonist.state != Colonist.State.IDLE or colonist.fatigue >= colonist.fatigue_max:
+		if colonist.state != Colonist.State.IDLE or task_of(index) != null:
 			continue
-		if task_of(index) != null:
+		var task: WorkTask = null
+		if colonist.fatigue < colonist.fatigue_max:
+			task = _pick_for(index, colonist)
+		if task != null:
+			_claim(task, index)
+		elif colony != null and colonist.fatigue >= colony.idle_rest_from():
+			# Nothing to do anyway, so sleep now and be fresh for the next crisis.
+			colonist.rest_now()
+
+
+func _claim(task: WorkTask, index: int) -> void:
+	task.claimed_by = index
+	colonists.command_go_to(index, task.room_id)
+
+
+# The most urgent crisis first, each taking the nearest routine worker.
+func _call_to_crises() -> void:
+	var waiting := tasks.filter(func(task: WorkTask) -> bool:
+		return JobKind.is_crisis(task.kind) and not task.is_claimed() and not _is_sealed(task.room_id))
+	waiting.sort_custom(func(a: WorkTask, b: WorkTask) -> bool:
+		return rank_of(a) < rank_of(b) or (rank_of(a) == rank_of(b) and a.id < b.id))
+	for crisis: WorkTask in waiting:
+		var left: WorkTask = null
+		var best_hops := 0
+		for task: WorkTask in tasks:
+			if not task.is_claimed() or JobKind.is_crisis(task.kind) or rank_of(task) <= rank_of(crisis):
+				continue
+			var colonist := _colonist(task.claimed_by)
+			var hops := TaskPicker.distance(map, colonist.mover.room_id, crisis.room_id)
+			if colonist.state != Colonist.State.WORKING or hops < 0:
+				continue
+			if left == null or hops < best_hops:
+				left = task
+				best_hops = hops
+		if left == null:
 			continue
-		var task := _pick_for(index, colonist)
-		if task == null:
+		_switch(left, crisis)
+
+
+# Without this the list looks broken: the lowest job goes on for 18 seconds while
+# a higher one waits next to it.
+func _leave_salvage() -> void:
+	for task: WorkTask in tasks.duplicate():
+		if task.kind != JobKind.SALVAGE or not task.is_claimed():
 			continue
-		task.claimed_by = index
-		colonists.command_go_to(index, task.room_id)
+		var colonist := _colonist(task.claimed_by)
+		if colonist.state != Colonist.State.WORKING:
+			continue
+		var better := _pick_for(task.claimed_by, colonist)
+		if better != null and rank_of(better) < rank_of(task):
+			_switch(task, better)
+
+
+# Hands the worker of one job to another.
+func _switch(from: WorkTask, to: WorkTask) -> void:
+	var worker := from.claimed_by
+	from.claimed_by = -1
+	from.in_place = false
+	_claim(to, worker)
+
+
+func _is_sealed(room_id: StringName) -> bool:
+	return ops != null and ops.is_sealed(room_id)
 
 
 func _pick_for(index: int, colonist: Colonist) -> WorkTask:
+	var open: Array = tasks
+	if colony != null:
+		open = tasks.filter(func(task: WorkTask) -> bool: return colony.may_claim(index, task))
 	if ops == null:
-		return TaskPicker.pick(tasks, priority_order, colonist.mover.room_id, map)
+		return TaskPicker.pick(open, priority_order, colonist.mover.room_id, map)
 	var order := priority_order
 	var best_at: StringName = ops.specialty(index)
 	if ops.by_specialty and order.has(best_at):
 		order = order.duplicate()
 		order.erase(best_at)
 		order.push_front(best_at)
-	return TaskPicker.pick(tasks, order, colonist.mover.room_id, map, ops.focus_room, ops.is_sealed)
+	return TaskPicker.pick(open, order, colonist.mover.room_id, map, ops.focus_room, ops.is_sealed)
 
 
 func _on_crisis_started(crisis_id: int, kind: StringName, room_id: StringName) -> void:

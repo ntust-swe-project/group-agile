@@ -17,6 +17,11 @@
 extends Node
 
 const CURVE_PATH := "res://assets/data/crisis_curve.tres"
+## Ids of crises from [method add_crisis] start here, far above any
+## [method CrisisScheduler.make_id].
+const EXTRA_ID_BASE := 100000
+## Seconds between two crises that [method hold_until] moved.
+const HOLD_GAP := 6.0
 const MARKERS := preload("res://src/ui/crisis_markers.gd")
 
 ## Tunables (curve, damage rates, timing); loaded from [member curve_path]
@@ -37,6 +42,8 @@ var run_seed: int:
 		_seed_fixed = true
 ## Crises that are active right now, crisis id -> [Crisis]. Read-only for others.
 var active_crises: Dictionary = {}
+## Room id -> integrity lost to crises there in this run. For the result screen.
+var damage_by_room: Dictionary = {}
 ## Set by Main (see main.gd INJECTIONS): has `apply_damage(amount: float)`.
 ## Unusable inside _ready, and may be a node without that method until story 001 lands.
 var station_integrity: Node
@@ -56,6 +63,7 @@ var _pending: Array = []
 # Crisis id -> clock time up to which damage has been applied.
 var _billed_until: Dictionary = {}
 var _scheduled_days := {}
+var _next_extra_id: int = EXTRA_ID_BASE
 var _ended: bool = false
 
 
@@ -119,6 +127,41 @@ func next_crisis() -> Dictionary:
 	return {"kind": crisis.kind, "room_id": crisis.room_id, "seconds": _pending[0][0] - _clock}
 
 
+## Adds a crisis outside the daily curve (waves, wear, filth) that fires
+## [param delay] seconds from now, on the next [method tick] at the earliest. The
+## forecast sees it like any other. Returns its id, or -1 once the run has ended.
+func add_crisis(kind: StringName, room_id: StringName, delay: float = 0.0) -> int:
+	if _ended:
+		return -1
+	var id := _next_extra_id
+	_next_extra_id += 1
+	_queue(_clock + maxf(delay, 0.0), Crisis.new(id, kind, room_id, 0, delay))
+	return id
+
+
+## Moves every crisis that is due within [param seconds] back to that moment, in
+## the same order and [constant HOLD_GAP] seconds apart, so a run can open calmly.
+func hold_until(seconds: float) -> void:
+	var earliest := _clock + seconds
+	for entry: Array in _pending:
+		if entry[0] >= earliest:
+			break
+		entry[0] = earliest
+		earliest += HOLD_GAP
+	# Held crises may now fall behind one that was due just after the moment.
+	_pending.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] or (a[0] == b[0] and a[1].id < b[1].id))
+
+
+# Behind everything due at the same moment, so the order never depends on an
+# unstable sort.
+func _queue(fire_at: float, crisis: Crisis) -> void:
+	var index := _pending.size()
+	while index > 0 and _pending[index - 1][0] > fire_at:
+		index -= 1
+	_pending.insert(index, [fire_at, crisis])
+
+
 func _fire(crisis: Crisis, fire_at: float) -> void:
 	active_crises[crisis.id] = crisis
 	_billed_until[crisis.id] = fire_at
@@ -133,6 +176,7 @@ func _apply_damage_for(crisis: Crisis) -> void:
 		amount *= ops.damage_scale(crisis.room_id)
 	if amount <= 0.0:
 		return
+	damage_by_room[crisis.room_id] = damage_by_room.get(crisis.room_id, 0.0) + amount
 	# Until story 001 lands, station_integrity is a plain Node without the method.
 	if station_integrity != null and station_integrity.has_method("apply_damage"):
 		station_integrity.apply_damage(amount)
@@ -145,8 +189,7 @@ func _on_day_started(day: int) -> void:
 	if day_cycle != null and "day_length" in day_cycle and float(day_cycle.day_length) > 0.0:
 		day_length = float(day_cycle.day_length)
 	for crisis in CrisisScheduler.schedule(day, run_seed, _room_ids, curve, day_length):
-		_pending.append([_clock + crisis.start_seconds, crisis])
-	_pending.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		_queue(_clock + crisis.start_seconds, crisis)
 
 
 func _on_task_completed(_task_id: int, crisis_id: int) -> void:
