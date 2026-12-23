@@ -1,7 +1,7 @@
 # Story 010: 六間房的側視背景
 
 > **Epic**: Orbit Shift（軌道值班）MVP
-> **Status**: Ready
+> **Status**: In Progress
 > **Issue**: #60
 > **Layer**: Presentation
 > **Type**: Visual/Feel
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Visual/Feel: 改版前後、有危機標示時、灰階三種截圖，保留於 `production/qa/evidence/`，並由負責人簽核；簽核前要實際開遊戲看過
 
-**Status**: [ ] Not yet created
+**Status**: [ ] `production/qa/evidence/story-010-room-backgrounds-evidence.md`（待簽核）
 
 ---
 
