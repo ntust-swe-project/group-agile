@@ -4,6 +4,11 @@
 [ext_resource type="Theme" path="res://src/ui/menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://src/ui/start_menu_backdrop.gd" id="3_backdrop"]
 [ext_resource type="FontFile" path="res://assets/fonts/saira_condensed_semibold.ttf" id="4_font"]
+[ext_resource type="Script" path="res://src/ui/key_hint.gd" id="k_hint"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/arrow_up.svg" id="k_up"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/arrow_down.svg" id="k_down"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/enter.svg" id="k_enter"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/escape.svg" id="k_esc"]
 
 [node name="StartMenu" type="Control"]
 layout_mode = 3
@@ -66,10 +71,23 @@ theme_override_constants/separation = 32
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
+size_flags_vertical = 4
 text = "Quit"
 
-[node name="Hint" type="Label" parent="Column/Footer"]
+[node name="ChooseHint" type="HBoxContainer" parent="Column/Footer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.74, 0.8, 0.88, 1)
-theme_override_font_sizes/font_size = 24
-text = "Arrow keys: choose    Enter: start    Esc: quit"
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_up"), ExtResource("k_down")])
+text = "Choose"
+
+[node name="StartHint" type="HBoxContainer" parent="Column/Footer"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_enter")])
+text = "Start"
+
+[node name="QuitHint" type="HBoxContainer" parent="Column/Footer"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_esc")])
+text = "Quit"

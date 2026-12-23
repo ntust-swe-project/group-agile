@@ -2,8 +2,8 @@
 
 ## External assets
 
-No downloaded third-party art, audio or code assets, and one downloaded font.
-The font and the AI-generated art are listed here.
+Downloaded assets: one font and one set of key icons. No downloaded audio or
+code. AI-generated art is listed here too.
 
 - Story 009 (colonists, `assets/art/colonists/`): generated with Meshy (paid
   plan): concept images (gpt-image-2 through Meshy), 3D models (meshy-7.1),
@@ -13,6 +13,10 @@ The font and the AI-generated art are listed here.
 - Story 012 (start menu background): station hull and rocks
   (`assets/art/defence/`) generated with gpt-image-2 through Meshy, taken from
   prototype #58.
+- Story 012 (key hints): key caps in `assets/art/keys/` are the outline keys of
+  Input Prompts 1.1a by Kenney, CC0 1.0 (`assets/art/keys/LICENSE.txt`), from
+  https://kenney.nl/assets/input-prompts, copied from the unchanged files in
+  https://github.com/NodotProject/nodot.
 - Story 012 (start menu title): Saira Condensed SemiBold
   (`assets/fonts/saira_condensed_semibold.ttf`) by The Saira Project Authors,
   SIL OFL 1.1 (`assets/fonts/saira_condensed_OFL.txt`), from

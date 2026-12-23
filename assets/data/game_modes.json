@@ -10,7 +10,7 @@
 		{
 			"id": "colony",
 			"name": "Colony",
-			"description": "Adds power, food and machines, and you aim the gun at the meteors.",
+			"description": "Adds power, food and machines. You fire the gun at meteors.",
 			"scene": "",
 			"available": false
 		}

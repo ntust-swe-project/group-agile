@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://src/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/ui/key_hint.gd" id="k_hint"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/arrow_up.svg" id="k_up"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/arrow_down.svg" id="k_down"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/enter.svg" id="k_enter"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/escape.svg" id="k_esc"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -76,3 +81,25 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "Back to menu"
+
+[node name="Hints" type="HBoxContainer" parent="Overlay/Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="ChooseHint" type="HBoxContainer" parent="Overlay/Center/Panel/Column/Hints"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_up"), ExtResource("k_down")])
+text = "Choose"
+
+[node name="SelectHint" type="HBoxContainer" parent="Overlay/Center/Panel/Column/Hints"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_enter")])
+text = "Select"
+
+[node name="ContinueHint" type="HBoxContainer" parent="Overlay/Center/Panel/Column/Hints"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_esc")])
+text = "Continue"
