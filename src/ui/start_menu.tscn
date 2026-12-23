@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/start_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://src/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/ui/start_menu_backdrop.gd" id="3_backdrop"]
+[ext_resource type="FontFile" path="res://assets/fonts/saira_condensed_semibold.ttf" id="4_font"]
+[ext_resource type="Script" path="res://src/ui/key_hint.gd" id="k_hint"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/arrow_up.svg" id="k_up"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/arrow_down.svg" id="k_down"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/enter.svg" id="k_enter"]
+[ext_resource type="Texture2D" path="res://assets/art/keys/escape.svg" id="k_esc"]
+
+[node name="StartMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_backdrop")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 116.0
+offset_top = 44.0
+offset_right = 980.0
+offset_bottom = 250.0
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 168
+text = "ORBIT SHIFT"
+
+[node name="Tagline" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 256.0
+offset_right = 980.0
+offset_bottom = 306.0
+theme_override_colors/font_color = Color(0.42, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "Keep the station alive for 30 days."
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 350.0
+offset_right = 980.0
+offset_bottom = 700.0
+theme_override_constants/separation = 18
+
+[node name="ModeList" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Footer" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="QuitButton" type="Button" parent="Column/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Quit"
+
+[node name="ChooseHint" type="HBoxContainer" parent="Column/Footer"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_up"), ExtResource("k_down")])
+text = "Choose"
+
+[node name="StartHint" type="HBoxContainer" parent="Column/Footer"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_enter")])
+text = "Start"
+
+[node name="QuitHint" type="HBoxContainer" parent="Column/Footer"]
+layout_mode = 2
+script = ExtResource("k_hint")
+keys = Array[Texture2D]([ExtResource("k_esc")])
+text = "Quit"

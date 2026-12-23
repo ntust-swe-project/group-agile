@@ -1,0 +1,18 @@
+{
+	"modes": [
+		{
+			"id": "simple",
+			"name": "Simple",
+			"description": "Set the work order and look after three colonists and the station.",
+			"scene": "res://src/main.tscn",
+			"available": true
+		},
+		{
+			"id": "colony",
+			"name": "Colony",
+			"description": "Adds power, food and machines. You fire the gun at meteors.",
+			"scene": "",
+			"available": false
+		}
+	]
+}
