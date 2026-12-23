@@ -1,0 +1,273 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/colonists/cleo.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="stand_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_1"]
+atlas = ExtResource("sheet")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_2"]
+atlas = ExtResource("sheet")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_3"]
+atlas = ExtResource("sheet")
+region = Rect2(576, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_4"]
+atlas = ExtResource("sheet")
+region = Rect2(768, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_5"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_6"]
+atlas = ExtResource("sheet")
+region = Rect2(1152, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_7"]
+atlas = ExtResource("sheet")
+region = Rect2(1344, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_8"]
+atlas = ExtResource("sheet")
+region = Rect2(1536, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_9"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_10"]
+atlas = ExtResource("sheet")
+region = Rect2(1920, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="stand_11"]
+atlas = ExtResource("sheet")
+region = Rect2(2112, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_1"]
+atlas = ExtResource("sheet")
+region = Rect2(192, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_2"]
+atlas = ExtResource("sheet")
+region = Rect2(384, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_3"]
+atlas = ExtResource("sheet")
+region = Rect2(576, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_4"]
+atlas = ExtResource("sheet")
+region = Rect2(768, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_5"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_6"]
+atlas = ExtResource("sheet")
+region = Rect2(1152, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_7"]
+atlas = ExtResource("sheet")
+region = Rect2(1344, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_8"]
+atlas = ExtResource("sheet")
+region = Rect2(1536, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_9"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_10"]
+atlas = ExtResource("sheet")
+region = Rect2(1920, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="walk_11"]
+atlas = ExtResource("sheet")
+region = Rect2(2112, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_1"]
+atlas = ExtResource("sheet")
+region = Rect2(192, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_2"]
+atlas = ExtResource("sheet")
+region = Rect2(384, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_3"]
+atlas = ExtResource("sheet")
+region = Rect2(576, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_4"]
+atlas = ExtResource("sheet")
+region = Rect2(768, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_5"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_6"]
+atlas = ExtResource("sheet")
+region = Rect2(1152, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_7"]
+atlas = ExtResource("sheet")
+region = Rect2(1344, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_8"]
+atlas = ExtResource("sheet")
+region = Rect2(1536, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_9"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_10"]
+atlas = ExtResource("sheet")
+region = Rect2(1920, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="lie_11"]
+atlas = ExtResource("sheet")
+region = Rect2(2112, 384, 192, 192)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stand_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_11")
+}],
+"loop": true,
+"name": &"stand",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_11")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lie_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("lie_11")
+}],
+"loop": true,
+"name": &"lie",
+"speed": 4.0
+}]
