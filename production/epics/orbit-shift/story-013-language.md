@@ -1,0 +1,80 @@
+# Story 013: 介面支援中文與英文切換
+
+> **Epic**: Orbit Shift（軌道值班）MVP
+> **Status**: Ready
+> **Issue**: #63
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: N/A (minimal — no control manifest)
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/game-brief.md`
+**Requirement**: Proposal #57（PO 判定：收）
+
+**ADR Governing Implementation**: N/A (minimal — no ADRs)
+**ADR Decision Summary**: N/A (minimal — no ADRs)
+**ADR Version**: N/A (minimal — no ADRs)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: none (no ADR engine-compatibility analysis at minimal)
+
+**Control Manifest Rules (this layer)**: N/A (minimal — no control manifest)
+
+---
+
+## Acceptance Criteria
+
+*From Issue #57:*
+
+- [ ] 預設繁體中文，選單與遊戲中都能切換英文；切換後不用重開局，並記住選擇
+- [ ] 中文字型內建，不靠玩家電腦的字型；來源與授權寫進 `CREDITS.md`
+- [ ] 人名維持英文（Ava、Ben、Cleo）
+- [ ] 有測試檢查每一句顯示文字都有對應翻譯
+- [ ] 只改顯示文字，不改規則與數值
+- [ ] 兩種語言都沒有文字被切掉或超出面板
+
+---
+
+## Implementation Notes
+
+- 原型在 `chore/52-playable-prototype`，只拿這張需要的部分，從最新 main 開 `feat/` branch；不要 merge 整個原型 branch，它也還沒有 S05 的程式；參考 `src/ui/language.gd`、`tests/unit/core/translation_test.gd`、`tools/font/subset.py`
+- 新增中文字後要重跑字型子集
+
+---
+
+## Out of Scope
+
+- 第三種語言
+- 重新設計版面（S17）
+
+---
+
+## Files
+
+- `src/ui/language.gd`
+- `assets/fonts/`、`CREDITS.md`
+- `tests/unit/core/translation_test.gd`
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**:
+- UI: 兩種語言的畫面截圖，保留於 `production/qa/evidence/`，並由負責人簽核
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/orbit-shift/story-011-simple-mode.md`, `production/epics/orbit-shift/story-012-start-menu.md`
+- Unlocks: `production/epics/orbit-shift/story-017-formal-ui.md`

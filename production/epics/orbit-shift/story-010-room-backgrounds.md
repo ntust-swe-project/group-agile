@@ -78,4 +78,4 @@
 ## Dependencies
 
 - Depends on: `production/epics/orbit-shift/story-008-side-view-station.md`, `production/epics/orbit-shift/story-009-prerendered-colonists.md`
-- Unlocks: None
+- Unlocks: `production/epics/orbit-shift/story-017-formal-ui.md`
