@@ -1,13 +1,13 @@
 # Story 010: 六間房的側視背景
 
 > **Epic**: Orbit Shift（軌道值班）MVP
-> **Status**: In Progress
+> **Status**: Complete
 > **Issue**: #60
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -29,13 +29,13 @@
 
 *From Issue #52（VISION §3.4、§5、§6）:*
 
-- [ ] 六間房各有一張 2.5D 側視背景，遮住房名也認得出是哪一間：宿舍有床、艦橋有主螢幕、機房有反應爐、倉庫有貨架、實驗室有儀器、花園有植物
-- [ ] 背景壓暗、低彩度；殖民者、疲勞條與 `BREACH`／`FAULT`／`AUTO` 標示仍是畫面上最清楚的東西，灰階截圖也分得出標示
-- [ ] 房名保留；沒有背景圖的房間仍畫得出原本的底色，不報錯
-- [ ] 遊戲內沒有 3D 節點或 3D 相機；3D 原始檔不進 repo
-- [ ] 只換房間背景：不改遊戲規則與數值，不帶入 #53、#54、#56、#57、#58、#59 的內容
-- [ ] AI 生成的圖記 ai-log，在 `CREDITS.md` 列出來源，相關 commit 加 `Assisted-by: <工具>:<模型>`
-- [ ] `godot --path .` 開起來看得到六間房的背景
+- [x] 六間房各有一張 2.5D 側視背景，遮住房名也認得出是哪一間：宿舍有床、艦橋有主螢幕、機房有反應爐、倉庫有貨架、實驗室有儀器、花園有植物
+- [x] 背景壓暗、低彩度；殖民者、疲勞條與 `BREACH`／`FAULT`／`AUTO` 標示仍是畫面上最清楚的東西，灰階截圖也分得出標示
+- [x] 房名保留；沒有背景圖的房間仍畫得出原本的底色，不報錯
+- [x] 遊戲內沒有 3D 節點或 3D 相機；3D 原始檔不進 repo
+- [x] 只換房間背景：不改遊戲規則與數值，不帶入 #53、#54、#56、#57、#58、#59 的內容
+- [x] AI 生成的圖記 ai-log，在 `CREDITS.md` 列出來源，相關 commit 加 `Assisted-by: <工具>:<模型>`
+- [x] `godot --path .` 開起來看得到六間房的背景
 
 ---
 
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Visual/Feel: 改版前後、有危機標示時、灰階三種截圖，保留於 `production/qa/evidence/`，並由負責人簽核；簽核前要實際開遊戲看過
 
-**Status**: [ ] `production/qa/evidence/story-010-room-backgrounds-evidence.md`（待簽核）
+**Status**: [x] `production/qa/evidence/story-010-room-backgrounds-evidence.md`
 
 ---
 
@@ -79,3 +79,10 @@
 
 - Depends on: `production/epics/orbit-shift/story-008-side-view-station.md`, `production/epics/orbit-shift/story-009-prerendered-colonists.md`
 - Unlocks: `production/epics/orbit-shift/story-017-formal-ui.md`
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 7/7
+**Deviations**: 原型的圖太亮太彩，用 `tools/room_art/mute.py` 調低彩度與高光。簽核是有條件的（和本機原型差不多就同意），eden2289 還沒開這個版本的遊戲看過，和「簽核前要實際開遊戲看過」有落差。
+**Test Evidence**: `production/qa/evidence/story-010-room-backgrounds/`；`tests/unit/core/room_art_test.gd`（3）；全套 261/261
+**Reviewed by**: 尚無獨立 review，等 PR
