@@ -135,13 +135,18 @@ func _colonist(index: int) -> Colonist:
 	return colonists.colonists[index]
 
 
+# A seal keeps new workers out; whoever stands in the room already may work there.
+func _is_shut_out(colonist: Colonist, room_id: StringName) -> bool:
+	var is_inside: bool = colonist.mover.room_id == room_id and not colonist.mover.is_moving()
+	return ops.is_sealed(room_id) and not is_inside
+
+
 func _release_claims() -> void:
 	for task: WorkTask in tasks:
 		if not task.is_claimed():
 			continue
 		var colonist := _colonist(task.claimed_by)
-		var is_inside: bool = colonist.mover.room_id == task.room_id and not colonist.mover.is_moving()
-		var is_shut_out: bool = ops != null and ops.is_sealed(task.room_id) and not is_inside
+		var is_shut_out: bool = ops != null and _is_shut_out(colonist, task.room_id)
 		if colonist.state == Colonist.State.RESTING or is_shut_out:
 			task.claimed_by = -1
 			task.progress = 0.0
@@ -228,7 +233,8 @@ func _pick_for(index: int, colonist: Colonist) -> WorkTask:
 		order = order.duplicate()
 		order.erase(best_at)
 		order.push_front(best_at)
-	return TaskPicker.pick(tasks, order, colonist.mover.room_id, map, ops.focus_room, ops.is_sealed)
+	var is_blocked := func(room_id: StringName) -> bool: return _is_shut_out(colonist, room_id)
+	return TaskPicker.pick(tasks, order, colonist.mover.room_id, map, ops.focus_room, is_blocked)
 
 
 func _on_crisis_started(crisis_id: int, kind: StringName, room_id: StringName) -> void:

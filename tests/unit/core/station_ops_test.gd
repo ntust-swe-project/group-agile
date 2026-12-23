@@ -248,6 +248,21 @@ func test_seal_lets_a_colonist_who_is_inside_finish() -> void:
 	assert_int(_ops.repairs[0]).is_equal(1)
 
 
+func test_colonist_waiting_in_a_sealed_room_repairs_what_breaks_there() -> void:
+	# Arrange: everybody waits in the lab, then it is sealed in advance
+	_ops.toggle_focus(&"lab")
+	_run(5.0)
+	assert_that(_colonists.colonists[0].mover.room_id).is_equal(&"lab")
+	_ops.order_seal(&"lab")
+	# Act: two crises, so the same people also take a second task inside
+	_break_room(1, &"lab")
+	_break_room(2, &"lab", CrisisKind.MALFUNCTION)
+	_run(12.0)
+	# Assert
+	assert_bool(_ops.is_sealed(&"lab")).is_true()
+	assert_array(_board.tasks).is_empty()
+
+
 func test_order_needs_its_cooldown_before_it_works_again() -> void:
 	assert_bool(_ops.order_overtime()).is_true()
 	assert_bool(_ops.order_overtime()).is_false()

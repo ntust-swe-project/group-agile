@@ -26,9 +26,9 @@ const REASON_TEXT := {
 	DayCycle.REASON_COLONISTS: "All colonists collapsed",
 }
 
-## Keys do nothing for this long (real time) after the run ends. Space pauses the
-## game; pressed at that moment it would start a new run and skip this screen.
-const KEY_HOLD_MSEC := 600
+## Key and mouse presses do nothing for this long (real time) after the run ends.
+## Meant for the running game, they would press a button here and skip this screen.
+const INPUT_HOLD_MSEC := 600
 
 ## The DayCycle node; set by Main before the first frame.
 var day_cycle: Node
@@ -55,7 +55,8 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and Time.get_ticks_msec() - _shown_at_msec < KEY_HOLD_MSEC:
+	# Presses only: a swallowed mouse release would leave the old button holding the mouse.
+	if visible and event.is_pressed() and Time.get_ticks_msec() - _shown_at_msec < INPUT_HOLD_MSEC:
 		get_viewport().set_input_as_handled()
 
 

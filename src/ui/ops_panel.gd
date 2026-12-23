@@ -55,6 +55,9 @@ const ORDERS_SIZE := Vector2(410, 370)
 ## Between the module panel and the Menu button.
 const SPEED_POSITION := Vector2(1512, 16)
 const UPGRADES_SIZE := Vector2(1080, 300)
+## Key and mouse presses do nothing for this long (real time) after the upgrade
+## choice opens: it comes without warning, and a choice cannot be undone.
+const INPUT_HOLD_MSEC := 600
 const INTRO_SIZE := Vector2(1240, 590)
 const INTRO_TEXT := """Keep the station alive until the last day. You never give a colonist a direct order.
 
@@ -83,6 +86,7 @@ var _forecast: Label
 var _overlay: Control
 var _paused_by_player: bool = false
 var _ended: bool = false
+var _choice_opened_msec: int = -INPUT_HOLD_MSEC
 var _map: StationMap
 # Sound id -> its own player, so one sound never cuts off another.
 var _players: Dictionary = {}
@@ -129,6 +133,12 @@ func _process(_delta: float) -> void:
 		_refresh_card(i)
 	_refresh_orders()
 	_refresh_forecast()
+
+
+func _input(event: InputEvent) -> void:
+	# Presses only: a swallowed mouse release would leave the old button holding the mouse.
+	if _overlay != null and event.is_pressed() and Time.get_ticks_msec() - _choice_opened_msec < INPUT_HOLD_MSEC:
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -374,6 +384,7 @@ func _show_intro() -> void:
 
 func _show_upgrades(ids: Array[StringName]) -> void:
 	var box := _open_overlay(UPGRADES_SIZE)
+	_choice_opened_msec = Time.get_ticks_msec()
 	_play(&"upgrade")
 	box.add_child(_label("Supply drop: choose one upgrade", 36))
 	var row := HBoxContainer.new()

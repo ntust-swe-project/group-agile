@@ -56,6 +56,11 @@ func _key(key: Key) -> void:
 		get_tree().root.push_input(event, true)
 
 
+# The upgrade choice and the result screen ignore presses when they have just opened.
+func _wait_for_input_hold() -> void:
+	await get_tree().create_timer(0.7, true, false, true).timeout
+
+
 func test_intro_pauses_the_game_and_ignores_room_clicks() -> void:
 	assert_bool(get_tree().paused).is_true()
 	_click(Vector2(1540, 290), MOUSE_BUTTON_LEFT)
@@ -158,6 +163,7 @@ func test_upgrade_choice_covers_the_module_buttons_and_the_point_is_kept() -> vo
 	assert_bool(auto_repair.modules.is_empty()).is_true()
 
 	# Act / Assert: after the choice
+	await _wait_for_input_hold()
 	var buttons: Array[Node] = _panel()._overlay.find_children("*", "Button", true, false)
 	_click((buttons[2] as Button).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	assert_int(_ops.upgrades.size()).is_equal(1)
@@ -359,7 +365,7 @@ func test_intro_and_upgrade_choice_can_be_answered_with_the_keyboard() -> void:
 	assert_bool(get_tree().paused).is_false()
 	_ops.offer = [&"tools", &"boots"]
 	_ops.upgrade_offered.emit(_ops.offer)
-	await get_tree().process_frame
+	await _wait_for_input_hold()
 	_key(KEY_RIGHT)
 	_key(KEY_ENTER)
 	await get_tree().process_frame
@@ -410,7 +416,47 @@ func test_key_pressed_as_the_run_ends_does_not_skip_the_result() -> void:
 	Events.game_ended.emit(false, DayCycle.REASON_INTEGRITY)
 	_key(KEY_SPACE)
 	assert_array(opened).is_empty()
-	await get_tree().create_timer(0.7, true, false, true).timeout
+	await _wait_for_input_hold()
 	_key(KEY_ENTER)
 	SceneFlow.changer = Callable()
 	assert_array(opened).has_size(1)
+
+
+func test_click_as_the_run_ends_does_not_skip_the_result_and_the_next_click_works() -> void:
+	# Arrange
+	await _close_intro()
+	var opened: Array[String] = []
+	SceneFlow.changer = func(path: String) -> Error:
+		opened.append(path)
+		return OK
+	Events.game_ended.emit(false, DayCycle.REASON_INTEGRITY)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var button: Button = _main.get_node("ResultScreen").get_node("%ToMenuButton")
+	var at := button.get_global_rect().get_center()
+	# Act / Assert
+	_click(at, MOUSE_BUTTON_LEFT)
+	assert_array(opened).is_empty()
+	await _wait_for_input_hold()
+	_click(at, MOUSE_BUTTON_LEFT)
+	SceneFlow.changer = Callable()
+	assert_array(opened).has_size(1)
+
+
+func test_input_as_the_upgrade_choice_opens_does_not_choose() -> void:
+	# Arrange
+	await _close_intro()
+	_ops._on_day_ended(int(_ops.config["upgrade_every_days"]))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var buttons: Array[Node] = _panel()._overlay.find_children("*", "Button", true, false)
+	var at := (buttons[1] as Button).get_global_rect().get_center()
+	# Act / Assert: meant as "pause" and "priority room"
+	_key(KEY_SPACE)
+	_click(at, MOUSE_BUTTON_LEFT)
+	assert_dict(_ops.upgrades).is_empty()
+	assert_bool(get_tree().paused).is_true()
+	# Act / Assert: the first real click counts
+	await _wait_for_input_hold()
+	_click(at, MOUSE_BUTTON_LEFT)
+	assert_int(_ops.upgrades.size()).is_equal(1)
