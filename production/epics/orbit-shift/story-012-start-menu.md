@@ -57,9 +57,13 @@
 
 ## Files
 
-- `src/ui/start_menu.tscn`、`src/ui/start_menu.gd`
-- `project.godot`、`src/ui/result_screen.gd`
-- `tests/integration/main/`
+- `src/ui/start_menu.tscn`、`src/ui/start_menu.gd`、`src/ui/start_menu_backdrop.gd`
+- `src/ui/mode_card.tscn`、`src/ui/mode_card.gd`、`src/ui/key_hint.gd`、`src/ui/menu_theme.tres`
+- `src/ui/pause_menu.tscn`、`src/ui/pause_menu.gd`、`src/ui/scene_flow.gd`
+- `src/core/game_modes.gd`、`assets/data/game_modes.json`
+- `project.godot`、`src/main.tscn`、`src/ui/result_screen.gd`、`src/ui/result_screen.tscn`
+- `assets/art/defence/`、`assets/art/keys/`、`assets/fonts/`、`CREDITS.md`
+- `tests/integration/main/`、`tests/integration/menu/`、`tests/unit/core/game_modes_test.gd`
 
 ## QA Test Cases
 
