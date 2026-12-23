@@ -135,9 +135,7 @@ func _release_resting() -> void:
 			continue
 		var colonist := _colonist(task.claimed_by)
 		if colonist.state == Colonist.State.RESTING:
-			task.claimed_by = -1
-			task.progress = 0.0
-			task.in_place = false
+			task.release()
 			colonist.clear_work()
 
 
@@ -146,15 +144,12 @@ func _do_work(delta: float) -> void:
 		if not task.is_claimed():
 			continue
 		var colonist := _colonist(task.claimed_by)
-		var in_place: bool = colonist.state == Colonist.State.WORKING \
+		var present: bool = colonist.state == Colonist.State.WORKING \
 				and not colonist.mover.is_moving() \
 				and colonist.mover.room_id == task.room_id
-		if not in_place:
-			task.in_place = false
+		task.work(delta, present)
+		if not present:
 			continue
-		if task.in_place:
-			task.progress += delta
-		task.in_place = true
 		if task.progress >= task_work_seconds:
 			tasks.erase(task)
 			colonist.clear_work()
@@ -171,7 +166,7 @@ func _assign_idle() -> void:
 		var task := TaskPicker.pick(tasks, priority_order, colonist.mover.room_id, map)
 		if task == null:
 			continue
-		task.claimed_by = index
+		task.claim(index)
 		colonists.command_go_to(index, task.room_id)
 
 
