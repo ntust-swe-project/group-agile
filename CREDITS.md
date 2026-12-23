@@ -9,6 +9,8 @@ listed here.
   plan): concept images (gpt-image-2 through Meshy), 3D models (meshy-7.1),
   auto-rigging and preset animations. Rendered to 2D sheets with Blender 5.1 by
   `tools/colonist_bake/`. The 3D files are not in the repository.
+- Story 010 (room backgrounds, `assets/art/rooms/`): generated with Meshy
+  (gpt-image-2 or nano-banana-pro), then muted by `tools/room_art/mute.py`.
 
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn

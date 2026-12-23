@@ -49,6 +49,18 @@ const STAIRWELL_WIDTH := 48.0
 const STAIRWELL_OVERLAP := 6.0
 const STAIRWELL_COLOR := Color(0.06, 0.06, 0.08)
 const ROOM_DARKEN := 0.55
+## Side-view background per room id (story 010). A room that is not listed keeps
+## the plain fill.
+const ROOM_ART := {
+	&"dorm": preload("res://assets/art/rooms/dorm.webp"),
+	&"bridge": preload("res://assets/art/rooms/bridge.webp"),
+	&"engine": preload("res://assets/art/rooms/engine.webp"),
+	&"storage": preload("res://assets/art/rooms/storage.webp"),
+	&"lab": preload("res://assets/art/rooms/lab.webp"),
+	&"garden": preload("res://assets/art/rooms/garden.webp"),
+}
+## Dims the backgrounds, so colonists and crisis markers stay the brightest things.
+const ROOM_ART_TINT := Color(0.8, 0.8, 0.84)
 
 ## Room graph to draw; set by Station.
 var map: StationMap:
@@ -115,6 +127,8 @@ func _draw_room(font: Font, id: StringName) -> void:
 	var rect := Rect2(_center(id) - ROOM_SIZE / 2.0, ROOM_SIZE)
 	var base := Color(room["color"])
 	draw_rect(rect, base.darkened(ROOM_DARKEN))
+	if ROOM_ART.has(id):
+		draw_texture_rect(ROOM_ART[id], rect, false, ROOM_ART_TINT)
 	draw_rect(Rect2(rect.position.x, rect.end.y - FLOOR_THICKNESS, rect.size.x, FLOOR_THICKNESS), FLOOR_COLOR)
 	draw_rect(rect, base, false, 3.0)
 	var name_pos := rect.position + ROOM_NAME_OFFSET
