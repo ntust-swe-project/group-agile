@@ -1,6 +1,6 @@
 ## Read-only side-view cross-section of the station (story 002, 007, 008): two
 ## floors of rooms cut away so the inside shows, same-floor doorways, stairs
-## between floors, and every colonist as a silhouette with a fatigue bar and a
+## between floors, and every colonist as a sprite with a fatigue bar and a
 ## status symbol, plus one text row per colonist (status, room, fatigue).
 ##
 ## Room positions come from the data file; ids and connections are not touched.
@@ -20,7 +20,7 @@ const STATUS_LINE_HEIGHT := 32.0
 ## Floor slab at the bottom of every room.
 const FLOOR_THICKNESS := 8.0
 ## Doorway between two rooms on one floor.
-const DOOR_HEIGHT := 90.0
+const DOOR_HEIGHT := 136.0
 ## Feet of a colonist stand on the floor, relative to the room centre.
 const FEET_OFFSET_Y := ROOM_SIZE.y / 2.0 - FLOOR_THICKNESS
 ## Colonists in one room are spread along the floor, this far apart.
@@ -29,8 +29,6 @@ const COLONIST_SPACING := 90.0
 const STAIRS_OFFSET_X := 180.0
 const STAIRS_HALF_RUN := 50.0
 const STAIRS_STEPS := 6
-## Leg swing cycles per hop; slow enough to read as walking, not flicker.
-const WALK_CYCLES_PER_HOP := 2.0
 const HULL_MARGIN := 30.0
 ## Outline width of the status symbol and room names, so white stays readable.
 const SYMBOL_OUTLINE_SIZE := 6
@@ -67,6 +65,8 @@ var _backdrop: StationBackdrop
 var _colonist_layer: Control
 # Last horizontal facing per colonist index, kept while standing still.
 var _facing: Dictionary = {}
+# One sprite per colonist, same order; children of the colonist layer.
+var _sprites: Array[AnimatedSprite2D] = []
 
 
 func _ready() -> void:
@@ -85,6 +85,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_sprites()
 	queue_redraw()
 	_colonist_layer.queue_redraw()
 
@@ -170,11 +171,27 @@ func _draw_colonists() -> void:
 		_draw_colonist(_colonist_layer, font, i, colonists.colonists[i])
 
 
-func _draw_colonist(canvas: CanvasItem, font: Font, index: int, colonist: Colonist) -> void:
+# Adds missing sprites, then moves and animates every one.
+func _update_sprites() -> void:
+	if map == null or colonists == null:
+		return
+	for i in colonists.colonists.size():
+		if i == _sprites.size():
+			var sprite := ColonistFigure.create(i)
+			# Behind the layer's own drawing, so bars and symbols stay on top.
+			sprite.show_behind_parent = true
+			_colonist_layer.add_child(sprite)
+			_sprites.append(sprite)
+		var colonist: Colonist = colonists.colonists[i]
+		var feet := _feet_position(i, colonist)
+		ColonistFigure.update(_sprites[i], feet, ColonistStatus.of(colonist), _facing.get(i, 1.0))
+
+
+# Where the colonist's feet are now; also remembers which way they last walked.
+func _feet_position(index: int, colonist: Colonist) -> Vector2:
 	var mover := colonist.mover
 	var slot := Vector2(-COLONIST_SPACING + index * COLONIST_SPACING, FEET_OFFSET_Y)
 	var feet := _center(mover.room_id) + slot
-	var phase := 0.0
 	if mover.is_moving():
 		var to_center := _center(mover.next_room())
 		var points := StationPath.waypoints(feet, to_center + slot, StationPath.stairs_x(_center(mover.room_id), to_center, STAIRS_OFFSET_X), STAIRS_HALF_RUN)
@@ -183,9 +200,13 @@ func _draw_colonist(canvas: CanvasItem, font: Font, index: int, colonist: Coloni
 		var facing := StationPath.facing_at(points, progress)
 		if facing != 0.0:
 			_facing[index] = facing
-		phase = progress * WALK_CYCLES_PER_HOP
+	return feet
+
+
+# Fatigue bar, initial and status symbol above one colonist.
+func _draw_colonist(canvas: CanvasItem, font: Font, index: int, colonist: Colonist) -> void:
+	var feet := _feet_position(index, colonist)
 	var status := ColonistStatus.of(colonist)
-	ColonistFigure.draw(canvas, feet, status, _facing.get(index, 1.0), phase)
 	# Fatigue bar above the figure; initial on its left, status symbol on its right.
 	var bar_top_left := feet + Vector2(-BAR_SIZE.x / 2.0, -ColonistFigure.height(status) - BAR_GAP - BAR_SIZE.y)
 	_draw_fatigue_bar(canvas, bar_top_left, ColonistStatus.fatigue_ratio(colonist))
