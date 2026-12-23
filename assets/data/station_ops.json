@@ -1,0 +1,143 @@
+{
+	"colonists": [
+		{
+			"title": "Hull engineer",
+			"perk": "breach repair {specialty_speed}",
+			"specialty": "breach",
+			"specialty_speed": 1.5,
+			"move": 1.0,
+			"fatigue_rise": 1.0
+		},
+		{
+			"title": "Systems tech",
+			"perk": "fault repair {specialty_speed}",
+			"specialty": "malfunction",
+			"specialty_speed": 1.5,
+			"move": 1.0,
+			"fatigue_rise": 1.0
+		},
+		{
+			"title": "Runner",
+			"perk": "walking {move}, fatigue {fatigue_rise}",
+			"specialty": "",
+			"specialty_speed": 1.0,
+			"move": 1.4,
+			"fatigue_rise": 0.8
+		}
+	],
+	"room_effects": {
+		"engine": {
+			"stat": "move",
+			"scale": 0.6,
+			"text": "Walking {scale}"
+		},
+		"lab": {
+			"stat": "repair",
+			"scale": 0.7,
+			"text": "Repairs {scale}"
+		},
+		"garden": {
+			"stat": "fatigue_rise",
+			"scale": 1.35,
+			"text": "Fatigue {scale}"
+		},
+		"dorm": {
+			"stat": "",
+			"scale": 1.0,
+			"text": "No resting"
+		},
+		"bridge": {
+			"stat": "forecast",
+			"scale": 0.0,
+			"text": "No forecast"
+		},
+		"storage": {
+			"stat": "cooldown",
+			"scale": 0.0,
+			"text": "No recharge"
+		}
+	},
+	"orders": {
+		"overtime": {
+			"name": "Overtime",
+			"text": "{duration} s: repairs {repair}, fatigue {fatigue_rise}",
+			"duration": 15.0,
+			"cooldown": 60.0,
+			"repair": 1.6,
+			"fatigue_rise": 2.0
+		},
+		"break": {
+			"name": "Take a break",
+			"text": "Fatigue {min_fatigue}+: drop work, sleep to {rest_to}",
+			"cooldown": 45.0,
+			"min_fatigue": 30.0,
+			"rest_to": 10.0
+		},
+		"seal": {
+			"name": "Seal room",
+			"text": "{duration} s: no damage, no new workers",
+			"duration": 20.0,
+			"cooldown": 40.0
+		}
+	},
+	"forecast_seconds": 12.0,
+	"upgrade_every_days": 2,
+	"upgrade_choices": 3,
+	"upgrades": {
+		"tools": {
+			"name": "Better tools",
+			"text": "Repair speed {per_level}",
+			"stat": "repair",
+			"per_level": 0.15,
+			"max_level": 3
+		},
+		"boots": {
+			"name": "Mag boots",
+			"text": "Walking speed {per_level}",
+			"stat": "move",
+			"per_level": 0.25,
+			"max_level": 3
+		},
+		"bunks": {
+			"name": "Soft bunks",
+			"text": "Rest speed {per_level}",
+			"stat": "fatigue_fall",
+			"per_level": 0.3,
+			"max_level": 3
+		},
+		"coffee": {
+			"name": "Real coffee",
+			"text": "Fatigue from work {per_level}",
+			"stat": "fatigue_rise",
+			"per_level": -0.12,
+			"max_level": 3
+		},
+		"plating": {
+			"name": "Hull plating",
+			"text": "Crisis damage {per_level}",
+			"stat": "damage",
+			"per_level": -0.1,
+			"max_level": 3
+		},
+		"relay": {
+			"name": "Command relay",
+			"text": "Order recharge {per_level}",
+			"stat": "cooldown",
+			"per_level": 0.25,
+			"max_level": 2
+		},
+		"shutters": {
+			"name": "Blast shutters",
+			"text": "Seal time {per_level}",
+			"stat": "seal",
+			"per_level": 0.4,
+			"max_level": 2
+		}
+	},
+	"grades": {
+		"S": 80,
+		"A": 60,
+		"B": 45,
+		"C": 30
+	}
+}

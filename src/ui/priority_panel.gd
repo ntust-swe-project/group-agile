@@ -19,9 +19,12 @@ var _priority_labels: Array[Label] = []
 @onready var _task_title: Label = %TaskTitle
 @onready var _task_list: Label = %TaskList
 @onready var _colonist_list: Label = %ColonistList
+@onready var _colonist_column: Control = $Columns/ColonistColumn
 
 
 func _ready() -> void:
+	# The order can be changed in a pause.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for rank in CrisisKind.ALL.size():
 		var row := HBoxContainer.new()
 		var label := Label.new()
@@ -29,10 +32,13 @@ func _ready() -> void:
 		row.add_child(label)
 		var up := Button.new()
 		up.text = "Up"
+		# No keyboard focus, or Space would press it again instead of pausing.
+		up.focus_mode = Control.FOCUS_NONE
 		up.pressed.connect(func() -> void: board.move_kind_up(board.priority_order[rank]))
 		row.add_child(up)
 		var down := Button.new()
 		down.text = "Down"
+		down.focus_mode = Control.FOCUS_NONE
 		down.pressed.connect(func() -> void: board.move_kind_down(board.priority_order[rank]))
 		row.add_child(down)
 		_priority_rows.add_child(row)
@@ -44,6 +50,8 @@ func _process(_delta: float) -> void:
 		_priority_labels[rank].text = "%d. %s" % [rank + 1, _kind_name(board.priority_order[rank])]
 	_task_title.text = "Tasks (%d)" % board.tasks.size()
 	_task_list.text = _task_lines()
+	# The cards of the StationOps panel show the same, when there is one.
+	_colonist_column.visible = board.ops == null or board.ops.config.is_empty()
 	_colonist_list.text = _colonist_lines()
 
 

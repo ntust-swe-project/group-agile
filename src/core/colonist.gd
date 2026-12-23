@@ -33,9 +33,17 @@ var fall_per_sec: float
 var rest_threshold: float
 ## Seconds a blocked, exhausted colonist waits in the dorm before collapsing.
 var collapse_seconds: float
+## Multipliers set by StationOps each tick; 1.0 = the data file values.
+var move_scale: float = 1.0
+## Multiplies [member rise_per_sec].
+var rise_scale: float = 1.0
+## Multiplies [member fall_per_sec].
+var fall_scale: float = 1.0
 
 var _dorm_id: StringName
 var _rest_started: bool = false
+# This rest ends below this fatigue: rest_threshold, or lower on a break.
+var _rest_to: float
 var _blocked_seconds: float = 0.0
 
 
@@ -75,6 +83,15 @@ func clear_work() -> void:
 		state = State.IDLE
 
 
+## Drops work and heads for the dorm before being exhausted (StationOps "break"),
+## to sleep until fatigue is below [param rest_to]. If the dorm has a crisis on
+## arrival, the colonist gives up and becomes idle. No-op while resting.
+func rest_now(rest_to: float) -> void:
+	if state != State.RESTING:
+		_begin_rest()
+		_rest_to = rest_to
+
+
 ## True when collapsed (see class description).
 func is_collapsed() -> bool:
 	return state == State.RESTING and not mover.is_moving() and not _rest_started \
@@ -84,28 +101,34 @@ func is_collapsed() -> bool:
 ## Advances the colonist by [param delta] seconds. [param dorm_has_crisis] is
 ## whether the dorm has an unresolved crisis right now.
 func tick(delta: float, dorm_has_crisis: bool) -> void:
-	var left := mover.step(delta)
+	var left := mover.step(delta * move_scale) / move_scale
 	if mover.is_moving():
 		return
 	if state == State.WORKING:
-		fatigue = minf(fatigue_max, fatigue + rise_per_sec * left)
+		fatigue = minf(fatigue_max, fatigue + rise_per_sec * rise_scale * left)
 		if fatigue >= fatigue_max:
 			_begin_rest()
 	elif state == State.RESTING:
 		if not _rest_started:
+			if dorm_has_crisis and fatigue < fatigue_max:
+				# Not exhausted, so free to go and fix the dorm instead of waiting.
+				work_room = &""
+				state = State.IDLE
+				return
 			if dorm_has_crisis:
 				_blocked_seconds += left
 				return
 			_blocked_seconds = 0.0
 			_rest_started = true
-		fatigue = maxf(0.0, fatigue - fall_per_sec * left)
-		if fatigue < rest_threshold:
+		fatigue = maxf(0.0, fatigue - fall_per_sec * fall_scale * left)
+		if fatigue < _rest_to:
 			_end_rest()
 
 
 func _begin_rest() -> void:
 	state = State.RESTING
 	_rest_started = false
+	_rest_to = rest_threshold
 	_blocked_seconds = 0.0
 	mover.start_move(_dorm_id)
 

@@ -137,6 +137,8 @@ func test_menu_to_run_and_back_starts_a_fresh_run() -> void:
 	assert_int(_scene.get_node("DayCycle").current_day).is_equal(1)
 	assert_float(_scene.get_node("StationIntegrity").current).is_equal(_scene.get_node("StationIntegrity").max_value)
 	assert_float(_scene.get_node("Colonists").colonists[0].fatigue).is_equal(0.0)
+	# Only the intro of the new run (story 011) pauses it.
+	_scene.get_node("StationOps").get_child(0)._close_overlay()
 	assert_bool(get_tree().paused).is_false()
 
 

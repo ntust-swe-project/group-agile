@@ -99,3 +99,31 @@ func test_pick_skips_task_in_unreachable_room() -> void:
 	# Act / Assert
 	assert_object(_pick([cut_off, reachable], BREACH_FIRST)).is_same(reachable)
 	assert_object(_pick([cut_off], BREACH_FIRST)).is_null()
+
+
+# --- priority room and sealed rooms (story 011) ---
+
+func test_pick_priority_room_beats_kind_and_distance() -> void:
+	# Arrange
+	var near_breach := WorkTask.new(1, CrisisKind.BREACH, &"b")
+	var far_fault := WorkTask.new(2, CrisisKind.MALFUNCTION, &"dorm")
+	# Act / Assert
+	assert_object(TaskPicker.pick([near_breach, far_fault], BREACH_FIRST, &"a", _map(), &"dorm")).is_same(far_fault)
+
+
+func test_pick_inside_the_priority_room_the_kind_still_decides() -> void:
+	# Arrange
+	var fault := WorkTask.new(1, CrisisKind.MALFUNCTION, &"c")
+	var breach := WorkTask.new(2, CrisisKind.BREACH, &"c")
+	# Act / Assert
+	assert_object(TaskPicker.pick([fault, breach], BREACH_FIRST, &"a", _map(), &"c")).is_same(breach)
+
+
+func test_pick_skips_blocked_rooms_even_the_priority_room() -> void:
+	# Arrange
+	var sealed := WorkTask.new(1, CrisisKind.BREACH, &"b")
+	var open := WorkTask.new(2, CrisisKind.MALFUNCTION, &"e")
+	var is_blocked := func(room_id: StringName) -> bool: return room_id == &"b"
+	# Act / Assert
+	assert_object(TaskPicker.pick([sealed, open], BREACH_FIRST, &"a", _map(), &"b", is_blocked)).is_same(open)
+	assert_object(TaskPicker.pick([sealed], BREACH_FIRST, &"a", _map(), &"b", is_blocked)).is_null()

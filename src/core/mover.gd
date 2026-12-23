@@ -33,6 +33,19 @@ func start_move(target: StringName) -> void:
 		_begin_hop()
 
 
+## Gives up walking to [param target] (story 011: the room was sealed). Turns round
+## when already on the last hop, otherwise stops after the current one. No-op
+## for a move to another room.
+func give_up(target: StringName) -> void:
+	if not is_moving() or _target != target:
+		return
+	if _next == target:
+		_next = room_id
+		room_id = target
+		_elapsed = move_seconds - _elapsed
+	_target = _next
+
+
 ## Advances the move by [param delta] seconds. Returns the seconds left over
 ## after arriving (0.0 while still moving), so the caller can use them.
 func step(delta: float) -> float:

@@ -1,7 +1,8 @@
 ## Read-only side-view cross-section of the station (story 002, 007, 008): two
 ## floors of rooms cut away so the inside shows, same-floor doorways, stairs
 ## between floors, and every colonist as a sprite with a fatigue bar and a
-## status symbol, plus one text row per colonist (status, room, fatigue).
+## status symbol. Without StationOps there is also one text row per colonist
+## (status, room, fatigue); with it, the cards of its panel show that.
 ##
 ## Room positions come from the data file; ids and connections are not touched.
 ## A hop between floors is drawn along [StationPath] waypoints (view only).
@@ -61,6 +62,22 @@ const ROOM_ART := {
 }
 ## Dims the backgrounds, so colonists and crisis markers stay the brightest things.
 const ROOM_ART_TINT := Color(0.8, 0.8, 0.84)
+## Priority room: white corner brackets, inside the first crisis outline.
+const FOCUS_INSET := 14.0
+const FOCUS_ARM := 44.0
+const FOCUS_WIDTH := 5.0
+## Sealed room: a dark shutter with diagonal stripes, no colour.
+const SEAL_COLOR := Color(0.05, 0.07, 0.1, 0.72)
+const SEAL_STRIPE_COLOR := Color(0.75, 0.8, 0.88, 0.35)
+const SEAL_STRIPE_STEP := 50.0
+const SEAL_STRIPE_WIDTH := 6.0
+## What a damaged room costs, this far under its name. Kept short, so it ends left
+## of the AUTO plate and above the colonists.
+const EFFECT_OFFSET := Vector2(0, 28)
+## PRIORITY and SEALED are written in the hull margin, above an upper room and
+## below a lower one: inside the room the text would sit on the colonists.
+const TAG_BASELINE_ABOVE := -10.0
+const TAG_BASELINE_BELOW := 25.0
 
 ## Room graph to draw; set by Station.
 var map: StationMap:
@@ -69,6 +86,8 @@ var map: StationMap:
 		_update_backdrop()
 ## The Colonists node to read; set by Station once injected.
 var colonists: Node
+## The StationOps node (priority room, seals, room effects); set by Station. Optional.
+var ops: StationOps
 
 # Static background, drawn behind this node.
 var _backdrop: StationBackdrop
@@ -93,6 +112,8 @@ func _ready() -> void:
 	_colonist_layer.z_index = 1
 	_colonist_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_colonist_layer.draw.connect(_draw_colonists)
+	# Station keeps this view alive in a pause; the walk cycles must stop.
+	_colonist_layer.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_colonist_layer)
 
 
@@ -115,7 +136,7 @@ func _draw() -> void:
 	for pair: Array in map.connections:
 		if not _same_floor(pair[0], pair[1]):
 			_draw_stairs(pair[0], pair[1])
-	if colonists == null:
+	if colonists == null or ops != null:
 		return
 	# Text rows stay on this base layer; only the colonists go above the crisis markers.
 	for i in colonists.colonists.size():
@@ -132,8 +153,52 @@ func _draw_room(font: Font, id: StringName) -> void:
 	draw_rect(Rect2(rect.position.x, rect.end.y - FLOOR_THICKNESS, rect.size.x, FLOOR_THICKNESS), FLOOR_COLOR)
 	draw_rect(rect, base, false, 3.0)
 	var name_pos := rect.position + ROOM_NAME_OFFSET
-	draw_string_outline(font, name_pos, room["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
-	draw_string(font, name_pos, room["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+	if ops != null and ops.is_sealed(id):
+		_draw_shutter(rect)
+	if ops != null and ops.focus_room == id:
+		_draw_brackets(rect.grow(-FOCUS_INSET))
+	_draw_text(font, name_pos, room["name"])
+	if ops == null:
+		return
+	if ops.is_down(id):
+		_draw_text(font, name_pos + EFFECT_OFFSET, ops.effect_text(id))
+	var is_upper := rect.get_center().y < _backdrop.hull_rect.get_center().y
+	var tag_y := rect.position.y + TAG_BASELINE_ABOVE if is_upper else rect.end.y + TAG_BASELINE_BELOW
+	_draw_text(font, Vector2(rect.position.x, tag_y), room_tags(id))
+
+
+## What the player has done with [param room_id], for example
+## "PRIORITY  SEALED 12 s"; empty for an ordinary room.
+func room_tags(room_id: StringName) -> String:
+	var tags := PackedStringArray()
+	if ops.focus_room == room_id:
+		tags.append("PRIORITY")
+	if ops.is_sealed(room_id):
+		tags.append("SEALED %d s" % ceili(ops.seal_left(room_id)))
+	return "  ".join(tags)
+
+
+# White on a black outline: readable on every background.
+func _draw_text(font: Font, at: Vector2, text: String) -> void:
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+
+
+func _draw_shutter(rect: Rect2) -> void:
+	draw_rect(rect, SEAL_COLOR)
+	var x := rect.position.x
+	while x < rect.end.x:
+		var run := minf(rect.size.y, rect.end.x - x)
+		draw_line(Vector2(x, rect.position.y), Vector2(x + run, rect.position.y + run), SEAL_STRIPE_COLOR, SEAL_STRIPE_WIDTH)
+		x += SEAL_STRIPE_STEP
+
+
+func _draw_brackets(rect: Rect2) -> void:
+	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		var at := rect.position + rect.size * corner
+		var inward := Vector2.ONE - corner * 2.0
+		draw_line(at, at + Vector2(inward.x * FOCUS_ARM, 0), Color.WHITE, FOCUS_WIDTH)
+		draw_line(at, at + Vector2(0, inward.y * FOCUS_ARM), Color.WHITE, FOCUS_WIDTH)
 
 
 func _same_floor(a: StringName, b: StringName) -> bool:

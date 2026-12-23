@@ -145,6 +145,17 @@ func test_colonists_in_different_rooms_each_claim_their_nearest_task() -> void:
 	assert_int((_board.task_of(1) as WorkTask).id).is_equal(task_d)
 
 
+func test_one_task_goes_to_the_nearest_free_colonist_not_the_first_in_the_list() -> void:
+	# Arrange: Ann and Bob in a, Cat one hop from the task
+	_colonists.colonists[2].mover.room_id = &"d"
+	_board.add_task(CrisisKind.BREACH, &"e")
+	# Act
+	_step(0.5)
+	# Assert
+	assert_int((_board.tasks[0] as WorkTask).claimed_by).is_equal(2)
+	assert_object(_board.task_of(0)).is_null()
+
+
 func test_one_task_is_claimed_by_a_single_colonist() -> void:
 	# Arrange
 	_board.add_task(CrisisKind.BREACH, &"b")

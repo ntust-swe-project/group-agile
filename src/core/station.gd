@@ -11,6 +11,8 @@ const STATION_VIEW := preload("res://src/ui/station_view.tscn")
 var map: StationMap
 ## Set by Main before the first frame.
 var colonists: Node
+## The StationOps node (priority room, seals, room effects); set by Main. Optional.
+var ops: Node
 
 var _view: Control
 
@@ -20,8 +22,13 @@ func _ready() -> void:
 	map.setup(StationMap.load_data())
 	_view = STATION_VIEW.instantiate()
 	add_child(_view)
+	# Orders can be given in a pause, so the view must show them then.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_view.map = map
 
 
 func _process(_delta: float) -> void:
 	_view.colonists = colonists
+	# A broken data file leaves StationOps without a panel; the view then keeps its
+	# own colonist text rows.
+	_view.ops = ops if ops != null and not ops.config.is_empty() else null
