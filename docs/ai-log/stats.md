@@ -29,7 +29,7 @@
 
 | 在哪裡 | 筆 | 原因 |
 | --- | --- | --- |
-| PR #69（S10 房間背景） | eden2289 第 25、26 筆 | 還沒 merge |
+| PR #69（S10 房間背景） | eden2289 第 25、26 筆 | `1fae533` 之後才 merge |
 | PR #70（S12 開始選單） | yichieh-chen 第 56 筆 | 還沒 merge |
 | PR #50（WorkTask 封裝） | yichieh-chen 第 42 筆 | 還沒 merge，結果與工時未填 |
 | `chore/52-playable-prototype` | eden2289 第 25～30 筆（和 PR #69 的編號重複） | 原型 branch 不 merge，結果與工時未填；第 27、28、30 筆標了 `INV`，其中第 28 筆也標 `DUP` |
