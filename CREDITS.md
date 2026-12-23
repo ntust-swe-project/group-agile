@@ -14,6 +14,9 @@ listed here.
   through Meshy; the repair motion with Meshy text-to-motion.
 - Prototype #52: sound effects (`assets/audio/`) are synthesised by
   `tools/sfx/make_sfx.py`; no samples.
+- Prototype #56: machine sprites (`assets/art/machines/`) generated with gpt-image-2
+  through Meshy and cut by `tools/machine_art/cut.py`; the extra colonist motions
+  come from Meshy's animation library. Newcomers are recoloured in a shader.
 
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn
