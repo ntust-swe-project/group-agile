@@ -18,6 +18,8 @@ listed here.
 - Prototype #56: machine sprites (`assets/art/machines/`) generated with gpt-image-2
   through Meshy and cut by `tools/machine_art/cut.py`; the extra colonist motions
   come from Meshy's animation library. Newcomers are recoloured in a shader.
+- Prototype #58: gun, hull, rocks and capsule (`assets/art/defence/`) generated with
+  gpt-image-2 through Meshy and cut by `tools/defence_art/cut.py`.
 
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn
