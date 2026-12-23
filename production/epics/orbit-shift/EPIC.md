@@ -63,7 +63,7 @@
 | 009 | 預渲染殖民者動畫 | Visual/Feel | Ready | N/A (minimal) |
 | 010 | 六間房的側視背景 | Visual/Feel | Ready | N/A (minimal) |
 | 011 | 簡單模式：優先房間、站務指令與升級 | Logic | Ready | N/A (minimal) |
-| 012 | 開始選單 | UI | Ready | N/A (minimal) |
+| 012 | 開始選單 | UI | Complete | N/A (minimal) |
 | 013 | 介面支援中文與英文切換 | UI | Ready | N/A (minimal) |
 | 014 | 經營模式：資源與蓋機器 | Logic | Ready | N/A (minimal) |
 | 015 | 經營模式：船員狀態、失聯與太陽風暴 | Logic | Ready | N/A (minimal) |
