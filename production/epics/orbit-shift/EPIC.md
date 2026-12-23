@@ -14,7 +14,10 @@
 讓 001、002、004 可以同時開工，最後又能接在一起。改這一節要先在 PR 討論。
 
 **主場景**
-- 遊戲進入點是 `src/main.tscn`（根節點 `Main`），由 story 001 建立並設為 `project.godot` 的 `run/main_scene`。
+- 開遊戲的第一個畫面是開始選單 `src/ui/start_menu.tscn`（story 012），它是 `project.godot` 的 `run/main_scene`。選模式後才進入該模式的場景。
+- 一局遊戲的場景是 `src/main.tscn`（根節點 `Main`），由 story 001 建立。要直接測這個場景，用 `godot --path . res://src/main.tscn`。
+- 模式清單在 `assets/data/game_modes.json`：做好的模式把 `available` 改成 `true` 並填 `scene`，選單就會出現。
+- 換場景（開始、再玩一次、回選單）一律走 `SceneFlow`（`src/ui/scene_flow.gd`），每次都從場景檔重新載入，不保留上一局的狀態。不要把一局的狀態放在 autoload 或 static 變數。
 - 每個系統是 `Main` 底下的一個子節點（001 的骨架已預留空節點，由各自的 story 掛上腳本）：`DayCycle`、`StationIntegrity`（001）、`Station`、`Colonists`（002）、`TaskBoard`（003）、`CrisisDirector`（004）、`AutoRepair`（005）、`ResultScreen`（006）。
 - 系統之間不互相找節點，只透過下面的共用訊號溝通；需要呼叫對方的方法時，由 `Main` 在 `_ready()` 注入參考。
 - 注入：`Main` 的腳本是 `src/main.gd`，不放遊戲邏輯。接收方腳本宣告以來源節點 snake_case 命名的屬性（例如 `var station_integrity: Node`），需要新依賴時在 `main.gd` 的 `INJECTIONS` 加一列。子節點的 `_ready()` 比 `Main` 先跑，所以注入的參考不能在自己的 `_ready()` 裡用。

@@ -1,7 +1,9 @@
-# Checks the integration skeleton: src/main.tscn is the project's main scene,
-# loads, and has one child node per system named in EPIC.md (整合約定).
+# Checks the integration skeleton: the start menu is the project's main scene
+# (story 012), and src/main.tscn, the scene of one run, loads and has one child
+# node per system named in EPIC.md (整合約定).
 extends GdUnitTestSuite
 
+const START_MENU_PATH := "res://src/ui/start_menu.tscn"
 const MAIN_SCENE_PATH := "res://src/main.tscn"
 
 # System nodes under Main, in the order EPIC.md lists them.
@@ -11,7 +13,7 @@ const SYSTEM_NODES := [
 ]
 
 
-func test_main_scene_setting_points_to_main_tscn() -> void:
+func test_main_scene_setting_points_to_start_menu() -> void:
 	# Arrange
 	var key := "application/run/main_scene"
 
@@ -22,7 +24,7 @@ func test_main_scene_setting_points_to_main_tscn() -> void:
 		value = ResourceUID.get_id_path(ResourceUID.text_to_id(value))
 
 	# Assert
-	assert_str(value).is_equal(MAIN_SCENE_PATH)
+	assert_str(value).is_equal(START_MENU_PATH)
 
 
 func test_main_scene_instantiates_with_root_named_main() -> void:

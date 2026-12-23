@@ -36,12 +36,14 @@ var colonists: Node
 @onready var _title: Label = %TitleLabel
 @onready var _body: Label = %BodyLabel
 @onready var _play_again: Button = %PlayAgainButton
+@onready var _to_menu: Button = %ToMenuButton
 
 
 func _ready() -> void:
 	visible = false
 	Events.game_ended.connect(_on_game_ended)
 	_play_again.pressed.connect(restart)
+	_to_menu.pressed.connect(func() -> void: SceneFlow.to_menu(get_tree()))
 
 
 ## Lines of the result screen. Index 0 is the title ("VICTORY" or
@@ -62,11 +64,9 @@ static func summary_lines(won: bool, reason: StringName, p_day_cycle: Node,
 	return lines
 
 
-## Starts a new run by reloading the main scene.
+## Starts a new run of the same mode, from its scene file.
 func restart() -> void:
-	var error := get_tree().reload_current_scene()
-	if error != OK:
-		push_error("ResultScreen.restart: reload_current_scene failed (%s)" % error_string(error))
+	SceneFlow.play_again(get_tree())
 
 
 static func _days_text(won: bool, p_day_cycle: Node) -> String:

@@ -75,3 +75,8 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 text = "Play again"
+
+[node name="ToMenuButton" type="Button" parent="Root/Center/Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back to menu"
