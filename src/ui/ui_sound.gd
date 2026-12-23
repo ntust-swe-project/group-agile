@@ -45,6 +45,11 @@ func start(sound: StringName) -> void:
 	_players[sound].play()
 
 
+## Cuts [param sound] short.
+func stop(sound: StringName) -> void:
+	_players[sound].stop()
+
+
 ## Plays [param sound] on any player in the tree of [param from], for controls that
 ## have none of their own. Silent without one, as in most tests.
 static func cue(from: Node, sound: StringName) -> void:

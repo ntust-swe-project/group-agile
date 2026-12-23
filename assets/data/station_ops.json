@@ -134,6 +134,20 @@
 			"per_level": 0.5,
 			"also": {"stat": "damage", "per_level": -0.09},
 			"max_level": 2
+		},
+		"twin": {
+			"name": "Twin cannon",
+			"text": "The meteor gun fires two bolts for the energy of one",
+			"stat": "gun_bolts",
+			"per_level": 1,
+			"max_level": 1
+		},
+		"charger": {
+			"name": "Fast charger",
+			"text": "The meteor gun recharges 40% faster",
+			"stat": "gun_recharge",
+			"per_level": 0.4,
+			"max_level": 2
 		}
 	},
 	"grades": {

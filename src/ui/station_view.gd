@@ -21,6 +21,9 @@ const INITIAL_FONT_SIZE := 16
 const SYMBOL_FONT_SIZE := 20
 ## Name sits this far from the room's top-left corner, above the machine plates.
 const ROOM_NAME_OFFSET := Vector2(20, 28)
+## Chinese characters are taller than capitals; this much lower they stay clear of
+## the crisis outline.
+const TALL_NAME_SHIFT := Vector2(0, 3)
 ## Colonist text rows sit at the bottom of the screen, last row this far up.
 const STATUS_BOTTOM_MARGIN := 24.0
 const STATUS_LINE_HEIGHT := 32.0
@@ -184,6 +187,12 @@ func _process(delta: float) -> void:
 	_colonist_layer.queue_redraw()
 
 
+# Floating texts are finished sentences of two seconds: not worth translating again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_popups.clear()
+
+
 func _draw() -> void:
 	if map == null:
 		return
@@ -215,9 +224,13 @@ func _draw_room(font: Font, id: StringName) -> void:
 		draw_texture_rect(ROOM_ART[id], rect, false, ROOM_ART_TINT)
 	draw_rect(Rect2(rect.position.x, rect.end.y - FLOOR_THICKNESS, rect.size.x, FLOOR_THICKNESS), FLOOR_COLOR)
 	draw_rect(rect, base, false, 3.0)
-	var name_pos := rect.position + ROOM_NAME_OFFSET
-	draw_string_outline(font, name_pos, room["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
-	draw_string(font, name_pos, room["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+	var name_pos := rect.position + _name_offset(room["name"])
+	draw_string_outline(font, name_pos, tr(room["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SYMBOL_OUTLINE_SIZE, Color.BLACK)
+	draw_string(font, name_pos, tr(room["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+
+
+func _name_offset(source: String) -> Vector2:
+	return ROOM_NAME_OFFSET + (TALL_NAME_SHIFT if tr(source) != source else Vector2.ZERO)
 
 
 func _draw_notes() -> void:
@@ -240,11 +253,11 @@ func _draw_room_state(id: StringName) -> void:
 			var run := minf(rect.size.y, rect.end.x - x)
 			_note_layer.draw_line(Vector2(x, rect.position.y), Vector2(x + run, rect.position.y + run), SEAL_STRIPE_COLOR, 6.0)
 			x += SEAL_STRIPE_STEP
-		notes.append("SEALED %d s" % ceili(ops.seal_left(id)))
+		notes.append(tr("SEALED %d s") % ceili(ops.seal_left(id)))
 	if ops.focus_room == id:
 		_draw_brackets(rect.grow(-FOCUS_INSET))
-		var name_width := ThemeDB.fallback_font.get_string_size(map.get_room(id)["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		UiKit.outlined(_note_layer, rect.position + ROOM_NAME_OFFSET + Vector2(name_width + 10.0, 0), "PRIORITY", NOTE_FONT_SIZE)
+		var name_width := ThemeDB.fallback_font.get_string_size(tr(map.get_room(id)["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		UiKit.outlined(_note_layer, rect.position + _name_offset(map.get_room(id)["name"]) + Vector2(name_width + 10.0, 0), tr("PRIORITY"), NOTE_FONT_SIZE)
 	if ops.is_down(id):
 		notes.append(ops.effect_text(id))
 	if notes.is_empty():
@@ -288,7 +301,7 @@ func _connect_colony() -> void:
 
 
 func _on_repaired(index: int, _room_id: StringName) -> void:
-	popup(_above(index), "FIXED")
+	popup(_above(index), tr("FIXED"))
 
 
 func _on_feedback(room_id: StringName, slot: int, text: String, good: bool) -> void:
@@ -300,7 +313,7 @@ func _on_feedback(room_id: StringName, slot: int, text: String, good: bool) -> v
 
 func _on_meal_eaten(index: int, fed: bool) -> void:
 	if not fed:
-		popup(_above(index), "NO FOOD", UiKit.WARN_COLOR)
+		popup(_above(index), tr("NO FOOD"), UiKit.WARN_COLOR)
 		return
 	var rules: Dictionary = colony.config["crew"]
 	var food: float = rules["meal_food"] * colony.crew.trait_of(index).get("eat", 1.0)
@@ -310,7 +323,7 @@ func _on_meal_eaten(index: int, fed: bool) -> void:
 
 
 func _on_crew_joined(index: int) -> void:
-	popup(_above(index), "%s joins!" % colonists.colonists[index].display_name, UiKit.GOOD_COLOR)
+	popup(_above(index), tr("%s joins!") % colonists.colonists[index].display_name, UiKit.GOOD_COLOR)
 	_everyone_cheers()
 
 
@@ -480,9 +493,9 @@ func _draw_colonist(canvas: CanvasItem, font: Font, index: int, colonist: Coloni
 # One bottom-left text row: name, status, room (or "from > to"), fatigue.
 func _status_line(colonist: Colonist) -> String:
 	var mover := colonist.mover
-	var place := map.get_room(mover.room_id)["name"] as String
+	var place := tr(map.get_room(mover.room_id)["name"])
 	if mover.is_moving():
-		place = "%s > %s" % [place, map.get_room(mover.next_room())["name"]]
+		place = "%s > %s" % [place, tr(map.get_room(mover.next_room())["name"])]
 	return "%s  %s  %s  %d/%d" % [
 		colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist)), place,
 		colonist.fatigue, colonist.fatigue_max,

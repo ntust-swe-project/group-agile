@@ -16,6 +16,9 @@ const GOOD_COLOR := Color(0.55, 0.9, 0.7)
 ## Okabe-Ito orange, lightened so it reads as text on the dark panels.
 const WARN_COLOR := Color(1.0, 0.74, 0.32)
 const DANGER_COLOR := Color(1.0, 0.55, 0.42)
+## Group of controls over the sky of the meteor fight: [DefenceView] hides them while
+## the player shoots, or a shot at a rock behind one would press it.
+const HIDDEN_IN_FIGHT := &"hidden_in_fight"
 const BUTTON_COLORS := {
 	"normal": Color(0.15, 0.205, 0.3),
 	"hover": Color(0.22, 0.31, 0.44),
@@ -44,6 +47,12 @@ static func style(fill: Color, line: Color, border: int, radius: int, margin: fl
 	box.set_corner_radius_all(radius)
 	box.set_content_margin_all(margin)
 	return box
+
+
+## Gives every tooltip the look of the panels. Godot's own box is see-through, so
+## the text under it runs into the text of the tooltip.
+static func style_tooltips() -> void:
+	ThemeDB.get_default_theme().set_stylebox(&"panel", &"TooltipPanel", style(Color(PANEL_COLOR, 1.0), LINE_COLOR, 2, 6, 8.0))
 
 
 static func label(text: String, font_size: int, color: Color = TEXT_COLOR) -> Label:

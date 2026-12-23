@@ -17,9 +17,14 @@ const LAYER := 2
 const ORDERS_POSITION := Vector2(1500, 712)
 const ORDERS_SIZE := Vector2(400, 336)
 const SPEED_POSITION := Vector2(1650, 16)
+## Under the forecast, right of the hull. On a layer above the result screen, so
+## the language can be changed at any moment.
+const LANGUAGE_RECT := Rect2(1824, 134, 76, 32)
+const LANGUAGE_LAYER := 11
 const CARD_SIZE := Vector2(340, 440)
 const INTRO_TEXT := """Survive 30 days: when the hull reaches 0, the station is lost.
 You build the machines and set the priorities; your crew decide for themselves and follow your list.
+When rocks come, you aim the gun of the station yourself.
 Space stops the clock, and you can build while it is stopped."""
 
 ## The StationOps node; set by it.
@@ -29,7 +34,10 @@ var _order_buttons: Dictionary = {}
 var _speed_buttons: Array[Button] = []
 var _pause_button: Button
 var _specialty_toggle: Button
+var _language_button: Button
 var _overlay: Control
+# Shows the open overlay again, in another language.
+var _overlay_source: Callable
 var _speed: float = 1.0
 var _map: StationMap
 var _sound: UiSound
@@ -48,6 +56,7 @@ func _ready() -> void:
 	add_child(_sound)
 	_build_orders()
 	_build_speed()
+	_build_language()
 	ops.upgrade_offered.connect(_show_upgrades)
 	ops.ordered.connect(func(_order: StringName) -> void: _sound.start(&"order"))
 	ops.refused.connect(func(_why: String) -> void: _sound.start(&"refused"))
@@ -69,7 +78,16 @@ func _process(_delta: float) -> void:
 	if not _colony_connected and ops.colony != null:
 		_colony_connected = true
 		ops.colony.newcomer_offered.connect(_show_newcomers)
+		ops.colony.defence_ended.connect(func(_result: Dictionary) -> void: _show_waiting())
 	_refresh_orders()
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
+		return
+	_language_button.text = Language.other_name()
+	# No node can be added while this goes round the tree.
+	_reopen_overlay.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -143,24 +161,24 @@ func _seal_focus() -> void:
 
 
 func _refresh_orders() -> void:
-	_specialty_toggle.text = "Work by specialty: %s" % ("ON" if ops.by_specialty else "OFF")
+	_specialty_toggle.text = tr("Work by specialty: %s") % (tr("ON") if ops.by_specialty else tr("OFF"))
 	var state := {
-		StationOps.OVERTIME: "[Q] Overtime",
-		StationOps.BREAK: "[E] Take a break",
-		StationOps.SEAL: "[Right click] Seal room",
+		StationOps.OVERTIME: tr("[Q] Overtime"),
+		StationOps.BREAK: tr("[E] Take a break"),
+		StationOps.SEAL: tr("[Right click] Seal room"),
 	}
 	for order: StringName in _order_buttons:
 		var button: Button = _order_buttons[order]
 		var left := ops.cooldown_left(order)
-		var note := "ready"
+		var note := tr("ready")
 		if order == StationOps.OVERTIME and ops.overtime_left() > 0.0:
-			note = "ON, %d s left" % ceili(ops.overtime_left())
+			note = tr("ON, %d s left") % ceili(ops.overtime_left())
 		elif left > 0.0:
-			note = "stopped: Storage is down" if ops.is_down(&"storage") else "%d s" % ceili(left)
+			note = tr("stopped: Storage is down") if ops.is_down(&"storage") else tr("%d s") % ceili(left)
 		elif not ops.can_order(order):
-			note = "not now"
+			note = tr("not now")
 		elif order == StationOps.SEAL and ops.focus_room == &"":
-			note = "pick a room"
+			note = tr("pick a room")
 		button.text = "%s\n%s" % [state[order], note]
 		button.disabled = not ops.can_order(order) or (order == StationOps.SEAL and ops.focus_room == &"")
 
@@ -192,16 +210,33 @@ func _set_speed(speed: float) -> void:
 
 
 func _toggle_pause() -> void:
-	if _overlay != null:
+	if _must_wait():
 		return
 	ops.paused_by_player = not ops.paused_by_player
 	_pause_button.text = "Resume" if ops.paused_by_player else "Pause"
 	get_tree().paused = ops.paused_by_player
 
 
+# --- language ----------------------------------------------------------------
+
+func _build_language() -> void:
+	var top := CanvasLayer.new()
+	top.layer = LANGUAGE_LAYER
+	add_child(top)
+	_language_button = UiKit.button(Language.other_name(), 16, 2.0)
+	# Always the name of the other language, in that language.
+	_language_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_language_button.position = LANGUAGE_RECT.position
+	_language_button.size = LANGUAGE_RECT.size
+	_language_button.pressed.connect(Language.toggle)
+	_language_button.add_to_group(UiKit.HIDDEN_IN_FIGHT)
+	top.add_child(_language_button)
+
+
 # --- overlays ---------------------------------------------------------------
 
 func _show_intro() -> void:
+	_overlay_source = _show_intro
 	var box := _open_overlay(Vector2(1100, 700))
 	var art := TextureRect.new()
 	art.texture = TITLE_ART
@@ -210,27 +245,29 @@ func _show_intro() -> void:
 	art.custom_minimum_size = Vector2(0, 380)
 	box.add_child(art)
 	box.add_child(UiKit.label("ORBIT SHIFT", 48))
-	box.add_child(UiKit.label(INTRO_TEXT, 22, UiKit.DIM_COLOR))
+	# A Windows checkout puts \r in the text: empty lines, and no translation found.
+	box.add_child(UiKit.label(INTRO_TEXT.replace("\r", ""), 22, UiKit.DIM_COLOR))
 	var start := UiKit.button("Start the shift", 26, 10.0)
 	start.pressed.connect(_close_overlay)
 	box.add_child(start)
 
 
 func _show_upgrades(ids: Array[StringName]) -> void:
-	if _overlay != null:
+	if _must_wait():
 		_waiting_overlays.append(_show_upgrades.bind(ids))
 		return
+	_overlay_source = _show_upgrades.bind(ids)
 	var box := _open_overlay(Vector2(1000, 400))
 	_sound.start(&"upgrade")
 	box.add_child(UiKit.label("Supply drop: choose one", 34))
 	if ops.colony != null:
 		var gift: Dictionary = ops.colony.config["signal"]
-		box.add_child(UiKit.label("It also brought %d parts, and %d waste in packaging." % [gift["supply_parts"], gift["supply_waste"]], 20, UiKit.DIM_COLOR))
+		box.add_child(UiKit.label(tr("It also brought %d parts, and %d waste in packaging.") % [gift["supply_parts"], gift["supply_waste"]], 20, UiKit.DIM_COLOR))
 	var row := _card_row(box)
 	for id in ids:
 		var upgrade: Dictionary = ops.config["upgrades"][String(id)]
 		var level: int = ops.upgrades.get(id, 0)
-		var button := _choice_card(upgrade["name"], upgrade["text"], "Level %d of %d" % [level + 1, upgrade["max_level"]])
+		var button := _choice_card(upgrade["name"], upgrade["text"], tr("Level %d of %d") % [level + 1, upgrade["max_level"]])
 		button.pressed.connect(func() -> void:
 			ops.choose_upgrade(id)
 			_close_overlay())
@@ -240,23 +277,24 @@ func _show_upgrades(ids: Array[StringName]) -> void:
 # Two people or some parts. The price is on screen before the choice: another
 # mouth, and a bad mood for everyone while there are too few beds.
 func _show_newcomers(people: Array[Dictionary]) -> void:
-	if _overlay != null:
+	if _must_wait():
 		_waiting_overlays.append(_show_newcomers.bind(people))
 		return
 	var colony: Colony = ops.colony
+	_overlay_source = _show_newcomers.bind(people)
 	var box := _open_overlay(Vector2(1100, 600))
 	_sound.start(&"upgrade")
-	box.add_child(UiKit.label("%d people ask to join: who may stay?" % people.size(), 34))
+	box.add_child(UiKit.label(tr("%d people ask to join: who may stay?") % people.size(), 34))
 	var has_bed: bool = colony.beds() > colony.crew.members.size()
 	var crowded := roundi(colony.config["crew"]["mood"]["crowded"])
 	box.add_child(UiKit.label("One more pair of hands, and one more mouth to feed every day.", 20, UiKit.DIM_COLOR))
 	box.add_child(UiKit.label(
-		"There is a free bed." if has_bed else "No free bed: everyone's mood goes %d until you build a BUNK in the Dorm." % crowded,
+		tr("There is a free bed.") if has_bed else tr("No free bed: everyone's mood goes %d until you build a BUNK in the Dorm.") % crowded,
 		20, UiKit.GOOD_COLOR if has_bed else UiKit.WARN_COLOR))
 	var row := _card_row(box)
 	for i in people.size():
 		row.add_child(_person_card(people[i], i))
-	var parts := _choice_card("Nobody", "+%d parts" % int(colony.config["newcomers"]["decline_parts"]), "They thank you and fly on")
+	var parts := _choice_card("Nobody", tr("+%d parts") % int(colony.config["newcomers"]["decline_parts"]), "They thank you and fly on")
 	parts.custom_minimum_size.y = CARD_SIZE.y
 	parts.pressed.connect(_answer_newcomers.bind(-1))
 	row.add_child(parts)
@@ -290,7 +328,7 @@ func _person_card(person: Dictionary, choice: int) -> Button:
 	for line: Array in [
 		[person["name"], 28, 236, 36, UiKit.TEXT_COLOR],
 		[person["title"], 19, 272, 26, UiKit.DIM_COLOR],
-		[person.get("perk", ""), 20, 304, 28, UiKit.GOOD_COLOR],
+		[CrewPanel.perk_text(ops.colony, person), 20, 304, 28, UiKit.GOOD_COLOR],
 		[trait_data.get("name", ""), 20, 340, 28, UiKit.TEXT_COLOR],
 	]:
 		UiKit.label_at(card, Rect2(16, line[2], width, line[3]), line[1], line[4]).text = line[0]
@@ -337,9 +375,29 @@ func _close_overlay() -> void:
 	_overlay.queue_free()
 	_overlay = null
 	get_tree().paused = ops.paused_by_player
-	if not _waiting_overlays.is_empty():
-		get_tree().paused = true
-		(_waiting_overlays.pop_front() as Callable).call_deferred()
+	_show_waiting()
+
+
+# A choice waits for the one on screen, and for the end of a meteor fight.
+func _must_wait() -> bool:
+	return _overlay != null or (ops.colony != null and ops.colony.is_defending())
+
+
+func _show_waiting() -> void:
+	if _waiting_overlays.is_empty() or _must_wait():
+		return
+	get_tree().paused = true
+	(_waiting_overlays.pop_front() as Callable).call_deferred()
+
+
+# The same choice in the language of now.
+func _reopen_overlay() -> void:
+	if _overlay == null:
+		return
+	_overlay.queue_free()
+	_overlay = null
+	_overlay_source.call()
+	_sound.stop(&"upgrade")  # It is not a new offer.
 
 
 func _on_game_ended(won: bool, _reason: StringName) -> void:

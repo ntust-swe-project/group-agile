@@ -186,7 +186,7 @@ func is_down(room_id: StringName) -> bool:
 
 ## What the station loses while [param room_id] is down, for display.
 func effect_text(room_id: StringName) -> String:
-	return config["room_effects"].get(String(room_id), {}).get("text", "")
+	return tr(config["room_effects"].get(String(room_id), {}).get("text", ""))
 
 
 ## Makes [param room_id] the priority room, or clears it when it already is.
@@ -301,6 +301,11 @@ func grade(points: int) -> String:
 	return "D"
 
 
+## 1 plus what the upgrades add to [param stat], for systems that read it once.
+func upgrade_factor(stat: String) -> float:
+	return _stat(stat)
+
+
 # Upgrades, then the room that provides this stat if it is down.
 func _stat(stat: String) -> float:
 	var value := 1.0
@@ -330,14 +335,14 @@ func _tired() -> Array[Colonist]:
 func _refuse(order: StringName) -> bool:
 	if _ended:
 		return false
-	var name: String = config["orders"][String(order)]["name"]
+	var name := tr(config["orders"][String(order)]["name"])
 	if _cooldowns[order] > 0.0:
-		refused.emit("%s: ready in %d s%s" % [name, ceili(_cooldowns[order]),
-				", but not while Storage is down" if is_down(&"storage") else ""])
+		refused.emit(tr("%s: ready in %d s%s") % [name, ceili(_cooldowns[order]),
+				tr(", but not while Storage is down") if is_down(&"storage") else ""])
 	elif colonists.dorm_has_unresolved_crisis():
-		refused.emit("%s: not while the Dorm is damaged" % name)
+		refused.emit(tr("%s: not while the Dorm is damaged") % name)
 	else:
-		refused.emit("%s: nobody is tired enough" % name)
+		refused.emit(tr("%s: nobody is tired enough") % name)
 	return false
 
 
@@ -359,6 +364,9 @@ func _on_day_ended(day: int) -> void:
 		colony.take_supply()
 	var pool: Array[StringName] = []
 	for id: String in config["upgrades"]:
+		# Without a colony no wave ever comes, so there is no gun to improve.
+		if colony == null and String(config["upgrades"][id]["stat"]).begins_with("gun_"):
+			continue
 		if upgrades.get(StringName(id), 0) < int(config["upgrades"][id]["max_level"]):
 			pool.append(StringName(id))
 	offer = []

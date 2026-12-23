@@ -1,0 +1,33 @@
+{
+	"steps_per_second": 120,
+	"countdown": 2,
+	"field": {"width": 1920, "height": 1080, "hull_y": 860, "gun": [960, 716], "barrel": 170, "lowest_angle": 4},
+	"gun": {
+		"shots_per_second": 6, "bolt_speed": 1500, "bolt_radius": 7, "twin_gap": 26,
+		"energy": 10, "recharge": 1, "recharge_per_spare": 0.1, "spare_max": 10, "recharge_deficit": 0.7,
+		"empty_gap": 0.5
+	},
+	"blast": {"radius": 150, "parts": 3, "seconds": 2, "damage": 3},
+	"rocks": {
+		"small": {"hits": 1, "radius": 32, "speed": [250, 310], "hull": 1, "variants": 3},
+		"big": {"hits": 3, "radius": 54, "speed": [205, 235], "breach": true, "parts": 1, "split": 2, "variants": 2},
+		"fast": {"hits": 1, "radius": 28, "speed": [450, 558], "hull": 1, "variants": 3},
+		"gold": {"hits": 2, "radius": 38, "speed": [230, 270], "parts": 3, "drifts": true},
+		"capsule": {"hits": 1, "radius": 42, "speed": [160, 180], "food": 3, "friendly": true}
+	},
+	"slant": 650,
+	"split_spread": [90, 260],
+	"last_spawn_before_end": 3,
+	"combo": {"every": 10, "parts": 1, "grace": 0.25},
+	"parts_max": 10,
+	"auto": {
+		"big_share": 0.46, "other_share": 0.75, "aim_error": 9, "swing_speed": 2600, "retarget_seconds": 0.2
+	},
+	"judgements": [
+		{"name": "Perfect", "from": 1.0},
+		{"name": "Solid", "from": 0.65},
+		{"name": "Rough", "from": 0.35},
+		{"name": "Hammered", "from": 0.0}
+	],
+	"judgement_big_weight": 4
+}

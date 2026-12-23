@@ -81,7 +81,7 @@ func _draw_room_markers(center: Vector2, kinds: Dictionary) -> void:
 		if not kinds.has(kind):
 			continue
 		_draw_outline(center, kind)
-		var text: String = LABELS[kind]
+		var text := tr(LABELS[kind])
 		if kinds[kind] > 1:
 			text += " x%d" % kinds[kind]
 		right = _draw_label(Vector2(right, center.y - ROOM_SIZE.y / 2.0 + PLATE_MARGIN.y), text, COLORS[kind]) - LABEL_SPACING

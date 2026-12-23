@@ -2,7 +2,8 @@
 
 ## External assets
 
-No downloaded third-party art, audio, fonts or code assets. AI-generated art is
+No downloaded third-party art, audio or code assets, and one font (Noto Sans TC,
+see below). AI-generated art is
 listed here.
 
 - Story 009 (colonists, `assets/art/colonists/`): generated with Meshy (paid
@@ -25,6 +26,9 @@ listed here.
 - Text uses Godot's built-in default font (Open Sans SemiBold, bundled with the
   engine under SIL OFL 1.1; see Godot's `COPYRIGHT.txt`). The engine itself is
   MIT licensed.
+- Chinese text uses `assets/fonts/noto_sans_tc_subset.woff2`: Noto Sans TC
+  (Adobe and Google, SIL OFL 1.1, licence in `assets/fonts/OFL.txt`), cut down to
+  5897 characters by `tools/font/subset.py`.
 
 If a CC0 asset is added later, list it here with its
 source URL, author and licence before merging.

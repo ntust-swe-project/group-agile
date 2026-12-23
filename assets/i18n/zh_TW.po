@@ -1,0 +1,1392 @@
+# Traditional Chinese (Taiwan) for Orbit Shift. The msgid is the English text in
+# the code and the data files, letter for letter; the placeholders (%s, %d) keep
+# their order, because GDScript fills them in order. One word for one thing:
+# hull 船體, power 電力, food 食物, parts 零件, waste 廢棄物, contact 通訊, breach 破洞,
+# fault 故障, crisis 危機, "is down" 停擺, crew 船員, priorities 工作順序. A job is an
+# action: breach 修破洞, fault 修故障, salvage 找零件 (it also makes waste).
+# tests/unit/core/translation_test.gd lists what is missing here.
+msgid ""
+msgstr ""
+"Project-Id-Version: Orbit Shift\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# --- Day and hull
+msgid "Day 1 / 30"
+msgstr "第 1/30 天"
+
+msgid "Day %d / %d"
+msgstr "第 %d/%d 天"
+
+msgid "Hull %d / %d%s"
+msgstr "船體 %d / %d%s"
+
+msgid "  CRITICAL"
+msgstr "  危急"
+
+msgid "  damaged"
+msgstr "  受損"
+
+# --- Stock tiles
+msgid "Power"
+msgstr "電力"
+
+msgid "Food"
+msgstr "食物"
+
+msgid "Parts"
+msgstr "零件"
+
+msgid "Waste"
+msgstr "廢棄物"
+
+msgid "Contact"
+msgstr "通訊"
+
+msgid "food"
+msgstr "食物"
+
+msgid "parts"
+msgstr "零件"
+
+msgid "part"
+msgstr "零件"
+
+msgid "waste"
+msgstr "廢棄物"
+
+msgid "contact"
+msgstr "通訊"
+
+msgid "%d spare"
+msgstr "餘 %d"
+
+msgid "%d short"
+msgstr "缺 %d"
+
+msgid "used / max"
+msgstr "用量 / 上限"
+
+msgid "max %d"
+msgstr "上限 %d"
+
+msgid "%s / day"
+msgstr "每天 %s"
+
+msgid "%d machine OFF"
+msgstr "%d 台機器斷電"
+
+msgid "%d machines OFF"
+msgstr "%d 台機器斷電"
+
+msgid "Storm: no solar, %d s"
+msgstr "風暴：太陽能停擺 %d 秒"
+
+msgid "Engine down: core at %d"
+msgstr "引擎室停擺：核心只剩 %d"
+
+msgid "Almost full"
+msgstr "快用完了"
+
+msgid "No machine lacks power"
+msgstr "沒有機器缺電"
+
+msgid "EMPTY: meals missed"
+msgstr "沒了：有人沒飯吃"
+
+msgid "%.1f days left"
+msgstr "還能撐 %.1f 天"
+
+msgid "Enough for everyone"
+msgstr "夠大家吃"
+
+msgid "EMPTY: slow repairs"
+msgstr "沒了：維修變慢"
+
+msgid "Saving for machines (%d)"
+msgstr "先存著蓋機器（%d）"
+
+msgid "Too few to build"
+msgstr "不夠蓋任何機器"
+
+msgid "Ready to build"
+msgstr "可以建造"
+
+msgid "FOUL: many extra faults"
+msgstr "惡臭：故障大增"
+
+msgid "FILTHY: extra faults"
+msgstr "髒亂：故障變多"
+
+msgid "None to recycle or burn"
+msgstr "沒有廢棄物可用"
+
+msgid "Clean (filthy above %d)"
+msgstr "乾淨（超過 %d 會髒亂）"
+
+msgid "LOST: run ends in %d s"
+msgstr "失聯：%d 秒後任務結束"
+
+msgid "No forecast, no supplies"
+msgstr "沒有預報，也沒有補給"
+
+msgid "Too weak for supplies"
+msgstr "太弱，收不到補給"
+
+msgid "Supply drops arrive"
+msgstr "補給會準時送到"
+
+msgid "Machines used / produced.\nToo little: the machines whose job is lowest in the priority list switch off."
+msgstr "機器的用電 / 發電。\n電力不足時，工作順序最低的機器會先斷電。"
+
+msgid "Everyone eats once a day.\nA missed meal: slower work and a bad mood."
+msgstr "每人每天吃一餐。\n沒吃到就會工作變慢、心情變差。"
+
+msgid "Build machines, seal breaches, patch the hull\nand pay for the blasts of the meteor gun."
+msgstr "用來建造機器、封住破洞、補船體，\n以及支付隕石砲的衝擊波。"
+
+msgid "Recyclers and burners use it up.\nToo much makes the station filthy: extra faults and a bad mood."
+msgstr "回收機和燃燒爐會用掉它。\n太多會讓太空站髒亂：故障變多、心情變差。"
+
+msgid "Contact with Earth. High: supply drops and forecasts.\nAt zero for too long the station is given up."
+msgstr "與地球的通訊。夠高時有補給和預報。\n歸零太久，地球會放棄這座太空站。"
+
+# --- Rooms
+msgid "Dorm"
+msgstr "宿舍"
+
+msgid "Bridge"
+msgstr "艦橋"
+
+msgid "Engine"
+msgstr "引擎室"
+
+msgid "Storage"
+msgstr "倉庫"
+
+msgid "Lab"
+msgstr "實驗室"
+
+msgid "Garden"
+msgstr "溫室"
+
+msgid "Upper floor"
+msgstr "上層"
+
+msgid "Lower floor"
+msgstr "下層"
+
+msgid "upper floor"
+msgstr "上層"
+
+msgid "lower floor"
+msgstr "下層"
+
+msgid "upper"
+msgstr "上層"
+
+msgid "lower"
+msgstr "下層"
+
+msgid "Floor %d"
+msgstr "第 %d 層"
+
+msgid "Everyone walks slower"
+msgstr "大家走得較慢"
+
+msgid "Repairs are slower"
+msgstr "維修變慢"
+
+msgid "Everyone tires faster"
+msgstr "大家更容易累"
+
+msgid "Sleep is much slower"
+msgstr "睡眠恢復很慢"
+
+msgid "Forecast offline"
+msgstr "預報中斷"
+
+msgid "Orders do not recharge"
+msgstr "指令冷卻暫停"
+
+msgid "SEALED %d s"
+msgstr "封艙 %d 秒"
+
+msgid "PRIORITY"
+msgstr "優先"
+
+# --- Jobs and the priority list
+msgid "Breach"
+msgstr "修破洞"
+
+msgid "Fault"
+msgstr "修故障"
+
+msgid "Grow food"
+msgstr "種菜"
+
+msgid "Build"
+msgstr "建造"
+
+msgid "Recycle"
+msgstr "回收"
+
+msgid "Uplink"
+msgstr "對地通訊"
+
+msgid "Patch hull"
+msgstr "補船體"
+
+msgid "Salvage"
+msgstr "找零件"
+
+msgid "Priorities: top goes first"
+msgstr "工作順序：由上而下"
+
+msgid "Do this kind of work earlier"
+msgstr "這種工作早點做"
+
+msgid "Do this kind of work later"
+msgstr "這種工作晚點做"
+
+msgid "%d waiting"
+msgstr "%d 件待處理"
+
+msgid "crew too tired"
+msgstr "船員太累"
+
+msgid "arm at work"
+msgstr "手臂處理中"
+
+msgid "%d at work"
+msgstr "%d 件進行中"
+
+msgid "none"
+msgstr "無"
+
+msgid "Save for building"
+msgstr "建造預留"
+
+msgid "Parts above this patch the hull"
+msgstr "超過的零件會拿去補船體"
+
+msgid "Hull patches never use these parts.\nRaise it to save up for a machine. Lower it only when the hull is in danger:\nfewer parts are left for new machines and for sealing breaches."
+msgstr "補船體不會動用這些零件。\n想存零件蓋機器就調高。船體危險時才調低：\n蓋新機器和封破洞的零件會變少。"
+
+msgid "Work the station asks for each day, against what the crew can do.\nMore than full: some of the list is never reached."
+msgstr "太空站每天的工作量，和船員做得完的量相比。\n超過全滿時，順序低的工作會做不到。"
+
+msgid "Crew work: %d%% of the day, %s"
+msgstr "船員工作量：%d%%，%s"
+
+msgid "too much"
+msgstr "做不完"
+
+msgid "busy"
+msgstr "忙碌"
+
+msgid "hands free"
+msgstr "有餘力"
+
+# --- Machines
+msgid "Grow bed"
+msgstr "種植櫃"
+
+msgid "Recycler"
+msgstr "回收機"
+
+msgid "Antenna"
+msgstr "天線"
+
+msgid "Burner"
+msgstr "燃燒爐"
+
+msgid "Solar wing"
+msgstr "太陽能板"
+
+msgid "Service arm"
+msgstr "服務手臂"
+
+msgid "Lounge"
+msgstr "休息區"
+
+msgid "Bunk"
+msgstr "床鋪"
+
+msgid "+2 food per harvest"
+msgstr "每次收成 +2 食物"
+
+msgid "+1 waste, crew work"
+msgstr "+1 廢棄物，要人力"
+
+msgid "3 waste -> 1 part"
+msgstr "3 廢棄物 → 1 零件"
+
+msgid "much crew work"
+msgstr "很花人力"
+
+msgid "+8 contact per uplink"
+msgstr "每次對地通訊 +8 通訊"
+
+msgid "hurt by solar storms"
+msgstr "怕太陽風暴"
+
+msgid "+2 power"
+msgstr "+2 電力"
+
+msgid "burns waste you could recycle"
+msgstr "燒掉可回收的廢棄物"
+
+msgid "+3 power, no fuel"
+msgstr "+3 電力，免燃料"
+
+msgid "0 in a solar storm"
+msgstr "太陽風暴時停擺"
+
+msgid "does this room's jobs"
+msgstr "自動做這間房的工作"
+
+msgid "takes a slot"
+msgstr "佔一個位置"
+
+msgid "mood +15"
+msgstr "心情 +15"
+
+msgid "first to lose power"
+msgstr "最先斷電"
+
+msgid "bed for a newcomer"
+msgstr "讓新船員有床睡"
+
+msgid "one more to feed"
+msgstr "多一個人要吃飯"
+
+msgid "RUNNING"
+msgstr "運轉中"
+
+msgid "NEEDS CREW"
+msgstr "需要人手"
+
+msgid "NO POWER"
+msgstr "電力不足"
+
+msgid "NO WASTE"
+msgstr "沒有廢棄物"
+
+msgid "WASTE LOW"
+msgstr "廢棄物太少"
+
+msgid "ROOM DOWN"
+msgstr "房間停擺"
+
+msgid "OFF"
+msgstr "關閉"
+
+# The same words for a machine instead of a person or a switch; see
+# ColonyReport.state_text().
+msgctxt "machine"
+msgid "WORKING"
+msgstr "運作中"
+
+msgctxt "machine"
+msgid "OFF"
+msgstr "已關閉"
+
+msgid "ON"
+msgstr "開啟"
+
+msgid "AUTO"
+msgstr "自動"
+
+msgid "STOCK FULL"
+msgstr "存量已滿"
+
+msgid "STORM"
+msgstr "太陽風暴"
+
+msgid "BUILD %d%%"
+msgstr "建造 %d%%"
+
+msgid "HOME: BONUS"
+msgstr "最佳位置"
+
+# --- Build list and machine details
+msgid "%s: %d parts, power %+d"
+msgstr "%s：%d 零件，電力 %+d"
+
+msgid "Works better in its home room: %s"
+msgstr "最佳位置：%s"
+
+msgid "Only in: %s"
+msgstr "只能放在：%s"
+
+msgid ", "
+msgstr "、"
+
+msgid "%s -> %s"
+msgstr "%s → %s"
+
+msgid "Burns %s"
+msgstr "燃燒 %s"
+
+msgid ", every %d s"
+msgstr "，每 %d 秒一次"
+
+msgid " + %d s of crew work"
+msgstr "，另需船員動手 %d 秒"
+
+msgid ", home bonus"
+msgstr "，最佳位置"
+
+msgid ", no bonus (home: %s)"
+msgstr "，沒有加成（最佳：%s）"
+
+msgid "Uses no power"
+msgstr "不耗電"
+
+msgid "Gives %d power"
+msgstr "提供 %d 電力"
+
+msgid "Uses %d power"
+msgstr "耗用 %d 電力"
+
+msgid "Being built: %d%%"
+msgstr "建造中：%d%%"
+
+msgid "A free colonist will build it. Move BUILD up in the priority list to get it sooner."
+msgstr "有空的船員會來建造。把「建造」的工作順序往上移，就會早點蓋好。"
+
+msgid "Working normally."
+msgstr "運作正常。"
+
+msgid "%s."
+msgstr "%s。"
+
+msgid "Not enough power. Build a generator, or move this machine's job up in the priority list."
+msgstr "電力不夠。多蓋發電機器，或把這台機器的工作順序往上移。"
+
+msgid "Nothing to use up. Meals, harvests and repairs leave waste behind."
+msgstr "沒有廢棄物可用。用餐、收成和維修都會產生廢棄物。"
+
+msgid "AUTO saves the last waste for the recyclers. Lower the limit to burn it anyway."
+msgstr "自動模式會把最後的廢棄物留給回收機。調低門檻就會繼續燒。"
+
+msgid "A breach, a fault or a seal stops every machine in this room."
+msgstr "破洞、故障或封艙會讓這間房的機器全部停擺。"
+
+msgid "You switched it off. It uses no power."
+msgstr "你把它關閉了，現在不耗電。"
+
+msgid "AUTO waits: there is enough for now. Raise the limit to make more."
+msgstr "自動模式等待中：目前存量夠了。調高門檻就會多做。"
+
+msgid "No sunlight until the solar storm is over."
+msgstr "太陽風暴結束前沒有陽光。"
+
+msgid "Finished. It waits for somebody to do the job: "
+msgstr "這一輪完成了，等船員來做："
+
+msgid "stops at %d %s"
+msgstr "存到 %d %s就停"
+
+msgid "runs above %d %s"
+msgstr "超過 %d %s才啟動"
+
+msgid "Back to the build list"
+msgstr "回到建造清單"
+
+msgid "Back to the build list (Esc)"
+msgstr "回到建造清單（Esc）"
+
+msgid "Remove: %d parts back"
+msgstr "拆除：退回 %d 零件"
+
+msgid "Cancel: all %d parts back"
+msgstr "取消：退回全部 %d 零件"
+
+msgid "Cancel: %d of %d parts, store full"
+msgstr "取消：倉庫滿，只退 %d / %d 零件"
+
+# --- Placing a machine
+msgid "Click one of the glowing slots. Right click stops building."
+msgstr "請點發亮的位置。按右鍵取消建造。"
+
+msgid "%s needs %d parts, you have %d. Right click or Esc stops."
+msgstr "%s需要 %d 零件，目前只有 %d。按右鍵或 Esc 取消。"
+
+msgid "Click a glowing slot for the %s. Right click or Esc stops."
+msgstr "點一個發亮的位置放%s。按右鍵或 Esc 取消。"
+
+msgid "Unknown machine"
+msgstr "沒有這種機器"
+
+msgid "No slot there"
+msgstr "那裡沒有位置"
+
+msgid "Only in %s"
+msgstr "只能放在%s"
+
+msgid "Slot is taken"
+msgstr "這裡已經有機器"
+
+msgid "Needs %d parts"
+msgstr "需要 %d 零件"
+
+msgid "%s: being built, %d%%\nClick for details"
+msgstr "%s：建造中 %d%%\n點一下看詳情"
+
+msgid "%s: %s\nClick for details and switches"
+msgstr "%s：%s\n點一下看詳情和開關"
+
+msgid "%s in %s%s"
+msgstr "%s放在%s%s"
+
+msgid "  (HOME)"
+msgstr "（最佳位置）"
+
+msgid "Better in %s: %s"
+msgstr "放在%s更好：%s"
+
+msgid "But: %s"
+msgstr "缺點：%s"
+
+msgid "%s -> "
+msgstr "%s → "
+
+msgid "+%d power"
+msgstr "+%d 電力"
+
+msgid "Needs no power"
+msgstr "不耗電"
+
+msgid "Power %d -> %d, %d used"
+msgstr "電力 %d → %d，已用 %d"
+
+msgid "Uses %d power: %d -> %d of %d"
+msgstr "耗用 %d 電力：%d → %d，上限 %d"
+
+msgid "  TOO MUCH: the lowest priority goes dark"
+msgstr "\n超過上限：順序最低的機器會斷電"
+
+# --- Floating texts
+msgid "-%d parts"
+msgstr "-%d 零件"
+
+msgid "+%d parts"
+msgstr "+%d 零件"
+
+msgid "+%d hull"
+msgstr "+%d 船體"
+
+msgid "BUILT"
+msgstr "蓋好了"
+
+msgid "FIXED"
+msgstr "修好了"
+
+msgid "FIXED BY ARM"
+msgstr "手臂修好了"
+
+msgid "NO FOOD"
+msgstr "沒飯吃"
+
+msgid "%s joins!"
+msgstr "%s 加入了！"
+
+# --- Cause strip
+msgid "BUILD"
+msgstr "建造"
+
+msgid "GOAL"
+msgstr "目標"
+
+msgid "NEXT"
+msgstr "接下來"
+
+msgid "PROBLEM"
+msgstr "問題"
+
+msgid "%s:  %s"
+msgstr "%s：%s"
+
+msgid " <- "
+msgstr " ← "
+
+msgid "No contact: Earth gives up in %d s"
+msgstr "失去通訊：地球 %d 秒後放棄"
+
+msgid "Hull at %d"
+msgstr "船體剩 %d"
+
+msgid "no spare parts to patch it: you save %d for building"
+msgstr "沒有多餘零件補船體：%d 個留給建造"
+
+msgid "the crew is patching it"
+msgstr "船員正在補船體"
+
+msgid "%d open crises"
+msgstr "%d 個危機還沒解決"
+
+msgid "%d machine without power"
+msgstr "%d 台機器沒電"
+
+msgid "%d machines without power"
+msgstr "%d 台機器沒電"
+
+msgid ", and %d more"
+msgstr "，另有 %d 個危機"
+
+msgid "being repaired"
+msgstr "修理中"
+
+msgid "%s is on it"
+msgstr "%s 正在處理"
+
+msgid "%s is on the way"
+msgstr "%s 正在趕去"
+
+msgid "sealed, nobody goes in"
+msgstr "已封艙，沒人會進去"
+
+msgid "the service arm is on it"
+msgstr "服務手臂正在處理"
+
+msgid "everyone is asleep or too tired"
+msgstr "大家都在睡覺或太累"
+
+msgid "nobody is free"
+msgstr "沒有人有空"
+
+msgid ".  TIP: %s"
+msgstr "。提示：%s"
+
+msgid "click the room, work there is first and faster"
+msgstr "點那間房，那裡的工作會優先，也做得更快"
+
+msgid "right click the room to seal it, no hull is lost meanwhile"
+msgstr "右鍵點那間房封艙，封艙時不會傷到船體"
+
+msgid "press Q for overtime, everyone works faster"
+msgstr "按 Q 加班，大家都做得更快"
+
+msgid "filth gets into the wiring"
+msgstr "髒亂弄壞了線路"
+
+msgid "%d of %d crew are hungry"
+msgstr "%d / %d 名船員餓肚子"
+
+msgid "bad mood"
+msgstr "心情太差"
+
+msgid "%s broke down%s%s"
+msgstr "%s 崩潰了%s%s"
+
+msgid "Filthy: an extra fault every %d s%s%d waste"
+msgstr "太髒亂：每 %d 秒多一次故障%s%d 廢棄物"
+
+msgid "no %s"
+msgstr "沒有%s"
+
+msgid "Food gone in %.1f days"
+msgstr "食物再 %.1f 天就吃完"
+
+msgid "the crew eats more than you grow"
+msgstr "吃得比種得多"
+
+msgid "Contact %d: no supply drop"
+msgstr "通訊只有 %d：收不到補給"
+
+msgid "%s is down"
+msgstr "%s停擺"
+
+msgid "power %d of %d needed"
+msgstr "電力只有 %d，需要 %d"
+
+msgid "{crisis} in {room}"
+msgstr "{room}要{crisis}"
+
+msgid "All systems steady"
+msgstr "一切正常"
+
+msgid "%s on day %d%s"
+msgstr "%s第 %d 天來襲%s"
+
+msgid ".  Save some parts for the blasts, and rest the crew just before it"
+msgstr "。留些零件放衝擊波，來之前先讓船員休息"
+
+msgid ".  Switch the ANTENNA OFF for it, or lose %d contact"
+msgstr "。到時先關掉「天線」，不然會損失 %d 通訊"
+
+msgid ".  The antenna is off, so it is safe"
+msgstr "。天線已關閉，很安全"
+
+msgid ": %s"
+msgstr "，%s"
+
+msgid "Click RECYCLER, then the glowing slot in Storage: waste becomes parts"
+msgstr "點「回收機」，再點倉庫裡發亮的位置：廢棄物會變成零件"
+
+msgid "Power is almost full: build a BURNER or SOLAR WING in the Engine"
+msgstr "電力快用完了：在引擎室蓋「燃燒爐」或「太陽能板」"
+
+msgid "Build a SERVICE ARM in Storage: it works while the crew sleep"
+msgstr "在倉庫蓋「服務手臂」：船員睡覺時它也在工作"
+
+msgid "Build a BUNK in the Dorm: a bed for the next person who wants to join"
+msgstr "在宿舍蓋「床鋪」：下一個想加入的人才有床睡"
+
+msgid "Collect spare parts: everything above SAVE FOR BUILDING patches the hull"
+msgstr "多收集零件：超過「建造預留」的部分會拿去補船體"
+
+msgid "More mouths to feed: build a second GROW BED in the Garden"
+msgstr "吃飯的人變多了：在溫室蓋第二台「種植櫃」"
+
+msgid "Build a LOUNGE in the Dorm: people in a good mood work faster"
+msgstr "在宿舍蓋「休息區」：心情好，工作就快"
+
+msgid "Fill the free slots: more RECYCLERS and SERVICE ARMS free the crew for the hull"
+msgstr "把空位蓋滿：多蓋「回收機」和「服務手臂」，船員才有空顧船體"
+
+msgid "The crew is building the %s: watch it rise"
+msgstr "船員正在蓋%s，等它完成"
+
+# --- Forecast, waves and crises
+msgid "BREACH"
+msgstr "破洞"
+
+msgid "FAULT"
+msgstr "故障"
+
+msgid "Top: the next crisis, seen a few seconds ahead.\nBottom: the next announced wave.\nNeeds a working Bridge and contact with Earth.\n\nAgainst debris you aim the gun yourself. Power to spare\ncharges it faster, and every blast costs parts."
+msgstr "上面：幾秒內會發生的危機。\n下面：已預告的下一波災害。\n需要艦橋正常，並與地球保持通訊。\n\n隕石群來時由你自己瞄準開砲。多餘電力越多，充能越快；\n每次衝擊波都要花零件。"
+
+msgid "FORECAST OFFLINE"
+msgstr "預報中斷"
+
+msgid "Bridge is damaged"
+msgstr "艦橋停擺"
+
+msgid "Contact is too low"
+msgstr "通訊太低"
+
+msgid "No crisis in sight"
+msgstr "目前沒有危機"
+
+msgid "%s in %d s: %s"
+msgstr "%s %d 秒後：%s"
+
+msgid "No wave announced"
+msgstr "近期沒有災害預告"
+
+msgid "Day %d %s%s"
+msgstr "第 %d 天 %s%s"
+
+msgid "debris"
+msgstr "隕石群"
+
+msgid "solar storm"
+msgstr "太陽風暴"
+
+msgid "debris+storm"
+msgstr "隕石+風暴"
+
+msgid "Debris field"
+msgstr "隕石群"
+
+msgid "Solar storm"
+msgstr "太陽風暴"
+
+msgid "Debris and storm"
+msgstr "隕石群加太陽風暴"
+
+msgid "%d breaches on the %s"
+msgstr "%d 個破洞集中在%s"
+
+msgid "no solar power for %d s"
+msgstr "太陽能停擺 %d 秒"
+
+msgid "%s: %s"
+msgstr "%s：%s"
+
+msgid "%s is over. The station holds."
+msgstr "%s過去了，太空站撐住了。"
+
+# --- Crew
+msgid "MOVING"
+msgstr "移動中"
+
+msgid "WORKING"
+msgstr "工作中"
+
+msgid "RESTING"
+msgstr "休息中"
+
+msgid "IDLE"
+msgstr "待命"
+
+msgid "COLLAPSED"
+msgstr "累倒"
+
+msgid "!  BREAKDOWN"
+msgstr "!  崩潰"
+
+msgid "%s (%s)"
+msgstr "%s（%s）"
+
+msgid "to %s"
+msgstr "前往%s"
+
+msgid "back in %d s"
+msgstr "%d 秒後恢復"
+
+msgid "going to bed"
+msgstr "去睡覺"
+
+msgid "Tired"
+msgstr "疲勞"
+
+msgid "Mood"
+msgstr "心情"
+
+msgid "Inspired: faster"
+msgstr "有幹勁：做更快"
+
+msgid "Content"
+msgstr "平穩"
+
+msgid "\n\nMood %d\n%s"
+msgstr "\n\n心情 %d\n%s"
+
+msgid "Nothing special"
+msgstr "沒有特別的原因"
+
+msgid "%s level %d (+%d%%)"
+msgstr "%s %d 級（+%d%%）"
+
+msgid "Hungry"
+msgstr "餓肚子"
+
+msgid "Starving"
+msgstr "餓壞了"
+
+msgid "Filthy station"
+msgstr "太髒亂"
+
+msgid "Overtime"
+msgstr "加班"
+
+msgid "No word from Earth"
+msgstr "聯絡不上地球"
+
+msgid "Not enough beds"
+msgstr "床鋪不夠"
+
+msgid "Damaged dorm"
+msgstr "宿舍受損"
+
+msgid "Hull is failing"
+msgstr "船體快撐不住"
+
+msgid "Plenty of food"
+msgstr "食物充足"
+
+msgid "Free bed: a newcomer can move in"
+msgstr "有空床：新船員可以住進來"
+
+msgid "No free bed: a BUNK in the Dorm makes room"
+msgstr "沒有空床：在宿舍蓋「床鋪」就有"
+
+msgid "Hull engineer"
+msgstr "船體工程師"
+
+msgid "Systems tech"
+msgstr "系統技師"
+
+msgid "Runner"
+msgstr "飛毛腿"
+
+msgid "Breach repair x1.75"
+msgstr "修破洞 x1.75"
+
+msgid "Fault repair x1.75"
+msgstr "修故障 x1.75"
+
+msgid "Faster, tires slower"
+msgstr "走得快、不易累"
+
+msgid "Hull hand"
+msgstr "船體技工"
+
+msgid "Botanist"
+msgstr "植物學家"
+
+msgid "Mechanic"
+msgstr "機械師"
+
+msgid "Signaller"
+msgstr "通訊員"
+
+msgid "Big eater"
+msgstr "大胃王"
+
+msgid "Eats 2 meals, works 25% faster"
+msgstr "一次吃兩份，工作快 25%"
+
+msgid "Green thumb"
+msgstr "綠手指"
+
+msgid "Grows food 60% faster"
+msgstr "種菜快 60%"
+
+msgid "Tinkerer"
+msgstr "巧手"
+
+msgid "Builds and recycles 40% faster"
+msgstr "建造和回收快 40%"
+
+msgid "Stargazer"
+msgstr "觀星者"
+
+msgid "Mood +15 while contact is above 50"
+msgstr "通訊高於 50 時心情 +15"
+
+msgid "Neat freak"
+msgstr "潔癖"
+
+msgid "Patches 60% faster, hates filth"
+msgstr "補船體快 60%，討厭髒亂"
+
+msgid "Deep sleeper"
+msgstr "好眠"
+
+msgid "Rests twice as fast"
+msgstr "休息恢復快一倍"
+
+msgid "Thrill seeker"
+msgstr "愛冒險"
+
+msgid "Overtime does not hurt mood"
+msgstr "加班不影響心情"
+
+# --- Station orders and speed
+msgid "Station orders"
+msgstr "指令"
+
+msgid "Left click a room: its work is first and faster"
+msgstr "左鍵點房間：那裡的工作優先，也做得更快"
+
+msgid "[Q] Overtime"
+msgstr "[Q] 加班"
+
+msgid "[E] Take a break"
+msgstr "[E] 休息"
+
+msgid "[Right click] Seal room"
+msgstr "[右鍵] 封艙"
+
+msgid "Take a break"
+msgstr "休息"
+
+msgid "Seal room"
+msgstr "封艙"
+
+msgid "ready"
+msgstr "可以使用"
+
+msgid "ON, %d s left"
+msgstr "進行中，剩 %d 秒"
+
+msgid "stopped: Storage is down"
+msgstr "冷卻暫停：倉庫停擺"
+
+msgid "%d s"
+msgstr "%d 秒"
+
+msgid "not now"
+msgstr "現在不能用"
+
+msgid "%s: ready in %d s%s"
+msgstr "%s：還要 %d 秒%s"
+
+msgid ", but not while Storage is down"
+msgstr "，但倉庫停擺時不會冷卻"
+
+msgid "%s: not while the Dorm is damaged"
+msgstr "%s：宿舍受損時不能用"
+
+msgid "%s: nobody is tired enough"
+msgstr "%s：現在沒有人夠累"
+
+msgid "pick a room"
+msgstr "先選一間房"
+
+msgid "All work is faster, but everyone tires twice as fast and the mood drops."
+msgstr "所有工作變快，但大家累得快一倍，心情也會變差。"
+
+msgid "Everyone at 30% fatigue or more goes to bed now, and their mood rises."
+msgstr "疲勞 30% 以上的人馬上去睡覺，心情也會變好。"
+
+msgid "No hull damage there for a while. Its machines stop and nobody new goes in,\nso seal a room when somebody is already on the way to fix it.\nRight click any room, or press this to seal the priority room."
+msgstr "那間房暫時不會傷到船體。機器會停擺，也不會再有人進去，\n所以最好等有人去修了再封艙。\n右鍵點任何房間，或按這裡封住優先房間。"
+
+msgid "Work by specialty: %s"
+msgstr "依專長工作：%s"
+
+msgid "On: everybody looks for their own kind of work first.\nA breach or a fault that nobody takes still calls them away."
+msgstr "開啟：每個人先找自己專長的工作。\n沒人處理的破洞或故障，還是會叫他們過去。"
+
+msgid "Pause"
+msgstr "暫停"
+
+msgid "Resume"
+msgstr "繼續"
+
+msgid "PAUSED.  You can still build, switch machines and change priorities"
+msgstr "已暫停。你還是可以建造、開關機器、調整工作順序"
+
+# --- Intro, supply drop and newcomers
+msgid "ORBIT SHIFT"
+msgstr "ORBIT SHIFT"
+
+msgid "Survive 30 days: when the hull reaches 0, the station is lost.\nYou build the machines and set the priorities; your crew decide for themselves and follow your list.\nWhen rocks come, you aim the gun of the station yourself.\nSpace stops the clock, and you can build while it is stopped."
+msgstr "撐過 30 天：船體歸零，太空站就失守。\n你負責建造機器和安排工作順序；船員會照順序自己決定做什麼。\n隕石群來襲時，由你親自操作砲塔。\n按空白鍵可以暫停，暫停時也能建造。"
+
+msgid "Start the shift"
+msgstr "開始值班"
+
+msgid "Supply drop: choose one"
+msgstr "補給到了：選一項"
+
+msgid "It also brought %d parts, and %d waste in packaging."
+msgstr "另外送來 %d 零件，包裝留下 %d 廢棄物。"
+
+msgid "Level %d of %d"
+msgstr "等級 %d / %d"
+
+msgid "Better tools"
+msgstr "精良工具"
+
+msgid "Repairs +15%"
+msgstr "維修速度 +15%"
+
+msgid "Mag boots"
+msgstr "磁力靴"
+
+msgid "Walking +15%"
+msgstr "走路速度 +15%"
+
+msgid "Soft bunks"
+msgstr "軟床墊"
+
+msgid "Rest is 50% faster, repairs +7%"
+msgstr "休息恢復快 50%，維修速度 +7%"
+
+msgid "Real coffee"
+msgstr "現煮咖啡"
+
+msgid "Tire 20% slower"
+msgstr "疲勞累積慢 20%"
+
+msgid "Hull plating"
+msgstr "船體裝甲"
+
+msgid "Crises hurt 7% less"
+msgstr "危機傷害少 7%"
+
+msgid "Command relay"
+msgstr "指令中繼器"
+
+msgid "Orders recharge 50% faster, priority room +10%"
+msgstr "指令冷卻快 50%，優先房間快 10%"
+
+msgid "Blast shutters"
+msgstr "防爆閘門"
+
+msgid "Seals last 50% longer, crises hurt 9% less"
+msgstr "封艙時間長 50%，危機傷害少 9%"
+
+msgid "%d people ask to join: who may stay?"
+msgstr "有 %d 個人想加入：要留下誰？"
+
+msgid "One more pair of hands, and one more mouth to feed every day."
+msgstr "多一雙手，每天也多一張嘴要吃飯。"
+
+msgid "There is a free bed."
+msgstr "有空床。"
+
+msgid "No free bed: everyone's mood goes %d until you build a BUNK in the Dorm."
+msgstr "沒有空床：大家心情 %d，直到你在宿舍蓋好「床鋪」。"
+
+msgid "Nobody"
+msgstr "都不留"
+
+msgid "They thank you and fly on"
+msgstr "他們道謝後繼續旅程"
+
+# --- Meteor defence
+msgid "DEBRIS FIELD INCOMING"
+msgstr "隕石群來襲"
+
+msgid "Defend the %s"
+msgstr "守住%s"
+
+msgid "Rocks left: %d"
+msgstr "剩餘隕石：%d"
+
+msgid "Combo %d, a part at %d"
+msgstr "連擊 %d（滿 %d 得零件）"
+
+msgid "No combo with auto-fire"
+msgstr "自動射擊沒有連擊"
+
+msgid "Combo %d: %s"
+msgstr "連擊 %d：%s"
+
+msgid "[F] Auto-fire: %s"
+msgstr "[F] 自動射擊：%s"
+
+msgid "Auto-fire"
+msgstr "自動射擊"
+
+msgid "Auto-fire is on. Press F to aim yourself."
+msgstr "自動射擊中。按 F 改成自己瞄準。"
+
+msgid "The gun aims and fires by itself. It stops about half of the big rocks\nand never makes a combo."
+msgstr "砲塔會自己瞄準、開火，大約擋下一半的大隕石，\n但不會累積連擊。"
+
+msgid "[Right click] Blast"
+msgstr "[右鍵] 衝擊波"
+
+msgid "Costs %d parts, you have %d"
+msgstr "花 %d 零件，現有 %d"
+
+msgid "Blast needs %d parts, you have %d"
+msgstr "衝擊波要 %d 零件，只有 %d"
+
+msgid "Blast is still charging"
+msgstr "衝擊波還在充能"
+
+msgid "Energy +%.1f a second (spare power %d)"
+msgstr "能量每秒 +%.1f（多餘電力 %d）"
+
+msgid "Energy +%.1f a second (spare power %d, practice +%.1f)"
+msgstr "能量每秒 +%.1f（多餘電力 %d，練習加成 +%.1f）"
+
+msgid "Energy +%.1f a second: no spare power"
+msgstr "能量每秒 +%.1f：沒有多餘電力"
+
+msgid "Energy +%.1f a second: the station is short of power"
+msgstr "能量每秒 +%.1f：太空站電力不足"
+
+msgid "EMPTY: stop firing to build up energy"
+msgstr "能量用完：停手才會存能量"
+
+msgid "Out of energy: it only builds up while you do not fire, so aim first, then shoot."
+msgstr "能量用完了：打準再開火，停手才會存能量。"
+
+msgid "Big rocks x%d!"
+msgstr "大隕石 x%d！"
+
+msgid "Left click, or hold for a short burst. Aim at the small ring in front of a rock."
+msgstr "點左鍵或短按連射，瞄準隕石前方的小圓圈。"
+
+msgid "The glowing rocks are tougher now: four hits, or a blast and one more hit."
+msgstr "發光的大隕石變硬了：要打四下，或衝擊波再補一下。"
+
+msgid "Rocks tomorrow, and you aim the gun: spare power charges it, parts pay for blasts"
+msgstr "明天隕石群來襲，由你操作砲塔：多餘電力加快充能，零件用來放衝擊波"
+
+msgid "small rocks of the debris field"
+msgstr "隕石群的小隕石"
+
+msgid "Glowing rocks tear the hull open: three hits each, or right click for a blast."
+msgstr "發光的大隕石會砸出破洞：打三下，或按右鍵放衝擊波。"
+
+msgid "PAUSED: press Space to go on"
+msgstr "暫停中：按空白鍵繼續"
+
+msgid "Supplies"
+msgstr "補給艙"
+
+msgid "Supplies lost"
+msgstr "補給艙沒了"
+
+msgid "-%d hull"
+msgstr "-%d 船體"
+
+msgid "The debris field is behind us"
+msgstr "隕石群過去了"
+
+msgid "Perfect"
+msgstr "完美"
+
+msgid "Solid"
+msgstr "穩健"
+
+msgid "Rough"
+msgstr "驚險"
+
+msgid "Hammered"
+msgstr "慘重"
+
+msgid "Rocks destroyed"
+msgstr "擊碎隕石"
+
+msgid "Big rocks stopped"
+msgstr "擋下大隕石"
+
+msgid "%d of %d"
+msgstr "%d / %d"
+
+msgid "Breaches"
+msgstr "破洞"
+
+msgid "Hull"
+msgstr "船體"
+
+msgid "not a scratch"
+msgstr "毫髮無傷"
+
+msgid "Parts (%d found, %d for blasts)"
+msgstr "零件（得 %d，衝擊波用 %d）"
+
+msgid "caught, food +%d"
+msgstr "接到，食物 +%d"
+
+msgid "shot down"
+msgstr "被打掉了"
+
+msgid "Energy (spare power %d)"
+msgstr "能量（多餘電力 %d）"
+
+msgid "+%.1f a second"
+msgstr "每秒 +%.1f"
+
+msgid "Build more power: what is to spare charges the gun faster."
+msgstr "多餘電力越多，砲塔充能越快：下次隕石群來之前多蓋電力。"
+
+msgid "Keep parts in stock: a blast can stop a big rock at the last moment."
+msgstr "多留一些零件：衝擊波能在最後一刻擋下大隕石。"
+
+msgid "Best combo"
+msgstr "最高連擊"
+
+msgid "helped; it makes no combo"
+msgstr "有幫忙（不累積連擊）"
+
+msgid "Continue  [Space]"
+msgstr "繼續  [空白鍵]"
+
+msgid "Twin cannon"
+msgstr "雙管砲"
+
+msgid "The meteor gun fires two bolts for the energy of one"
+msgstr "隕石砲一次射兩發，能量只算一發"
+
+msgid "Fast charger"
+msgstr "快速充能器"
+
+msgid "The meteor gun recharges 40% faster"
+msgstr "隕石砲充能快 40%"
+
+msgid "%d breach on the %s"
+msgstr "%d 個破洞，在%s"
+
+# --- Result screen
+msgid "VICTORY"
+msgstr "任務成功"
+
+msgid "STATION LOST"
+msgstr "太空站失守"
+
+msgid "Play again"
+msgstr "再玩一次"
+
+msgid "Reason: "
+msgstr "敗因："
+
+msgid "Integrity depleted"
+msgstr "船體完全損毀"
+
+msgid "All colonists collapsed"
+msgstr "所有船員都累倒了"
+
+msgid "Contact with Earth lost for too long"
+msgstr "與地球失去通訊太久"
+
+msgid "Cause: "
+msgstr "當時狀況："
+
+msgid "Days survived: "
+msgstr "撐過天數："
+
+msgid "Integrity: "
+msgstr "船體："
+
+msgid "Colonists: "
+msgstr "船員："
+
+msgid "Colonists:"
+msgstr "船員："
+
+msgid "  %s: %s"
+msgstr "  %s：%s"
+
+msgid "Grade: %s  (%d / 100)"
+msgstr "評等：%s（%d / 100）"
+
+msgid "Crises fixed: %d"
+msgstr "解決的危機：%d"
+
+msgid "Average mood: %d   Contact: %d   Crew: %d of %d"
+msgstr "平均心情：%d   通訊：%d   船員：%d / %d"
+
+msgid "Machines: %d   Hull patches: %d"
+msgstr "機器：%d   補船體：%d 次"
+
+msgid "Most hull lost in: %s"
+msgstr "船體受損最多：%s"
+
+msgid "Hull lost to small rocks: %d"
+msgstr "小隕石造成的船體損失：%d"
+
+msgid "Orders: %d priority rooms, %d seals, %d overtime, %d breaks"
+msgstr "下過的指令：優先房間 %d 次，封艙 %d 次，加班 %d 次，休息 %d 次"
+
+msgid "Parts left unused: %d"
+msgstr "沒用到的零件：%d"
+
+msgid "Next time: "
+msgstr "下次試試："
+
+msgid "keep an ANTENNA running and Uplink high enough in the list"
+msgstr "讓「天線」保持運作，「對地通訊」的順序也別排太低"
+
+msgid "have spare power and parts when rocks come: they charge the gun and pay for blasts"
+msgstr "隕石群來之前多留電力和零件：電力加快充能，零件用來放衝擊波"
+
+msgid "build a RECYCLER first, it turns waste into parts"
+msgstr "先蓋「回收機」，把廢棄物變成零件"
+
+msgid "build a SERVICE ARM early, it works while the crew sleep"
+msgstr "早點蓋「服務手臂」，船員睡覺時它也在工作"
+
+msgid "right click a breached room to SEAL it while help is on the way"
+msgstr "有人趕去修破洞時，右鍵點那間房先封艙"
+
+msgid "click a damaged room, work there is first and faster"
+msgstr "點受損的房間，那裡的工作會優先，也做得更快"
+
+msgid "spend the parts: build more, or save fewer so that they patch the hull"
+msgstr "把零件用掉：多蓋機器，或調低「建造預留」去補船體"
+
+msgid "fill more slots, every arm frees somebody for repairs"
+msgstr "多蓋滿一些位置，每支手臂都能讓一個人有空去維修"
+
+msgid "press Q for OVERTIME when several rooms are damaged at once"
+msgstr "好幾間房同時受損時，按 Q 加班"
+
+msgid "rest the crew right before an announced wave"
+msgstr "災害來之前，先讓船員休息"

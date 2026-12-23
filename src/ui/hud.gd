@@ -54,6 +54,11 @@ func _process(delta: float) -> void:
 	_day_bar.ratio = _elapsed / _day_length if _day_length > 0.0 else 0.0
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh()
+
+
 func _on_day_started(day: int) -> void:
 	_day = day
 	_elapsed = 0.0
@@ -67,17 +72,17 @@ func _on_integrity_changed(current: float, max_value: float) -> void:
 
 
 func _refresh() -> void:
-	_label.text = "Day %d / %d" % [_day, _total_days]
+	_label.text = tr("Day %d / %d") % [_day, _total_days]
 	var share := _integrity / _integrity_max if _integrity_max > 0.0 else 0.0
 	var color := UiKit.GOOD_COLOR
 	var word := ""
 	if share < DANGER_BELOW:
 		color = UiKit.DANGER_COLOR
-		word = "  CRITICAL"
+		word = tr("  CRITICAL")
 	elif share < WARN_BELOW:
 		color = UiKit.WARN_COLOR
-		word = "  damaged"
-	UiKit.write(_hull_label, "Hull %d / %d%s" % [ceili(_integrity), ceili(_integrity_max), word], UiKit.TEXT_COLOR if word == "" else color)
+		word = tr("  damaged")
+	UiKit.write(_hull_label, tr("Hull %d / %d%s") % [ceili(_integrity), ceili(_integrity_max), word], UiKit.TEXT_COLOR if word == "" else color)
 	_hull_bar.ratio = share
 	_hull_bar.fill = color
 	_style.border_color = color if word != "" else UiKit.LINE_COLOR

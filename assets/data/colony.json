@@ -7,7 +7,7 @@
 	"slots_per_room": 2,
 	"core": {"room": "engine", "power": 6, "power_when_down": 3},
 	"refund": 0.5,
-	"crisis_damage": 0.8,
+	"crisis_damage": 0.72,
 	"default_priority": ["breach", "malfunction", "grow", "build", "recycle", "uplink", "patch", "salvage"],
 	"jobs": {
 		"breach": {"name": "Breach", "seconds": 6},
@@ -88,10 +88,17 @@
 		"names": {"debris": "Debris field", "storm": "Solar storm", "both": "Debris and storm"},
 		"storm_seconds": 30, "antenna_on_loss": 25,
 		"list": [
-			{"day": 6, "type": "debris", "breaches": 2}, {"day": 10, "type": "storm", "breaches": 0},
-			{"day": 14, "type": "debris", "breaches": 3}, {"day": 18, "type": "storm", "breaches": 0},
-			{"day": 22, "type": "debris", "breaches": 5}, {"day": 26, "type": "storm", "breaches": 0},
-			{"day": 30, "type": "both", "breaches": 6}
+			{"day": 3, "type": "debris", "seconds": 21, "pace": 1, "practice": 1.5, "rocks": {"small": 7, "big": 3, "gold": 1}},
+			{"day": 6, "type": "debris", "seconds": 21, "pace": 1.1, "rocks": {"small": 5, "big": 4, "gold": 1}},
+			{"day": 9, "type": "debris", "seconds": 22, "pace": 1.2, "tough": 1, "rocks": {"small": 6, "big": 4, "gold": 1, "capsule": 1}},
+			{"day": 10, "type": "storm"},
+			{"day": 14, "type": "debris", "seconds": 24, "pace": 1.4, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 5, "fast": 2, "gold": 1, "capsule": 1}},
+			{"day": 17, "type": "debris", "seconds": 24, "pace": 1.45, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 5, "fast": 2, "gold": 1, "capsule": 1}},
+			{"day": 18, "type": "storm"},
+			{"day": 22, "type": "debris", "seconds": 26, "pace": 1.5, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 8, "fast": 3, "gold": 2, "capsule": 1}},
+			{"day": 25, "type": "debris", "seconds": 26, "pace": 1.55, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 7, "fast": 3, "gold": 2, "capsule": 1}},
+			{"day": 26, "type": "storm"},
+			{"day": 30, "type": "both", "seconds": 28, "pace": 1.55, "tough": 1, "peak": 4, "rocks": {"small": 6, "big": 10, "fast": 4, "gold": 2, "capsule": 1}}
 		]
 	},
 	"score": {"win_base": 50, "integrity": 20, "mood": 15, "signal": 10, "crew": 5, "loss_max": 45},

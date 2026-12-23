@@ -41,11 +41,19 @@ static func task_detail(board: Node, index: int) -> String:
 	var colonist: Colonist = board.colonists.colonists[index]
 	if task == null or colonist.state != Colonist.State.WORKING:
 		return ""
-	var room: String = board.map.get_room(task.room_id)["name"]
-	var where := "%s (%s)" % [room, PriorityPanel.kind_name(board, task.kind)]
+	var room: String = TranslationServer.translate(board.map.get_room(task.room_id)["name"])
+	var where: String = TranslationServer.translate("%s (%s)") % [room, PriorityPanel.kind_name(board, task.kind)]
 	if colonist.mover.is_moving() or colonist.mover.room_id != task.room_id:
-		return "to " + where
+		return TranslationServer.translate("to %s") % where
 	return "%s %d%%" % [where, roundi(100.0 * task.ratio())]
+
+
+## What [param person] is best at. The first crew have a text of their own in the
+## data file; for a newcomer it is a job and a speed.
+static func perk_text(p_colony: Colony, person: Dictionary) -> String:
+	if not person.has("trait_id"):
+		return TranslationServer.translate(person.get("perk", ""))
+	return "%s x%.1f" % [PriorityPanel.kind_name(p_colony.task_board, StringName(person["specialty"])), person["specialty_speed"]]
 
 
 ## Text of one field of row [param index], for tests.
@@ -93,7 +101,7 @@ func _refresh_row(index: int, colonist: Colonist) -> void:
 	var kind := ColonistStatus.of(colonist)
 	if member.breakdown_left > 0.0:
 		UiKit.write(row["status"], "!  BREAKDOWN", UiKit.DANGER_COLOR)
-		UiKit.write(row["detail"], "back in %d s" % ceili(member.breakdown_left), UiKit.DIM_COLOR)
+		UiKit.write(row["detail"], tr("back in %d s") % ceili(member.breakdown_left), UiKit.DIM_COLOR)
 	else:
 		UiKit.write(row["status"], "%s  %s" % [ColonistStatus.symbol(kind), ColonistStatus.label(kind)],
 				UiKit.DANGER_COLOR if kind == ColonistStatus.Kind.COLLAPSED else UiKit.TEXT_COLOR)
@@ -114,7 +122,7 @@ func _refresh_mood(row: Dictionary, index: int, member: Crew.Member) -> void:
 	var worst := {}
 	var lines: Array[String] = []
 	for cause: Dictionary in colony.crew.mood_causes(index, colony):
-		lines.append("%s %+d" % [cause["text"], roundi(cause["amount"])])
+		lines.append("%s %+d" % [tr(cause["text"]), roundi(cause["amount"])])
 		if cause["amount"] < 0.0 and (worst.is_empty() or cause["amount"] < worst["amount"]):
 			worst = cause
 	var color := UiKit.GOOD_COLOR if member.mood > rules["inspired_above"] else UiKit.DIM_COLOR
@@ -122,13 +130,13 @@ func _refresh_mood(row: Dictionary, index: int, member: Crew.Member) -> void:
 		color = UiKit.DANGER_COLOR
 	row["mood"].fill = color
 	if not worst.is_empty():
-		UiKit.write(row["cause"], "%s %+d" % [worst["text"], roundi(worst["amount"])], UiKit.WARN_COLOR)
+		UiKit.write(row["cause"], "%s %+d" % [tr(worst["text"]), roundi(worst["amount"])], UiKit.WARN_COLOR)
 	elif member.mood > rules["inspired_above"]:
 		UiKit.write(row["cause"], "Inspired: faster", UiKit.GOOD_COLOR)
 	else:
 		UiKit.write(row["cause"], "Content", UiKit.DIM_COLOR)
-	var tip := _about(index, member) + "\n\nMood %d\n%s" % [
-		roundi(member.mood), "\n".join(lines) if not lines.is_empty() else "Nothing special"]
+	var tip := _about(index, member) + tr("\n\nMood %d\n%s") % [
+		roundi(member.mood), "\n".join(lines) if not lines.is_empty() else tr("Nothing special")]
 	if row["row"].tooltip_text != tip:
 		row["row"].tooltip_text = tip
 
@@ -137,16 +145,17 @@ func _refresh_mood(row: Dictionary, index: int, member: Crew.Member) -> void:
 func _about(index: int, member: Crew.Member) -> String:
 	var person: Dictionary = colony.ops.profile(index)
 	var trait_data := colony.crew.trait_of(index)
-	var lines: Array[String] = [String(person.get("title", ""))]
-	if person.get("perk", "") != "":
-		lines.append(person["perk"])
+	var lines: Array[String] = [tr(person.get("title", ""))]
+	var perk := perk_text(colony, person)
+	if perk != "":
+		lines.append(perk)
 	if not trait_data.is_empty():
-		lines.append("%s: %s" % [trait_data["name"], trait_data["text"]])
+		lines.append(tr("%s: %s") % [tr(trait_data["name"]), tr(trait_data["text"])])
 	var rules: Dictionary = colony.config["crew"]
 	for job: StringName in member.jobs_done:
 		var level := colony.crew.skill_level(index, job)
 		if level > 0:
-			lines.append("%s level %d (+%d%%)" % [PriorityPanel.kind_name(colony.task_board, job), level, roundi(100.0 * level * rules["skill_step"])])
+			lines.append(tr("%s level %d (+%d%%)") % [PriorityPanel.kind_name(colony.task_board, job), level, roundi(100.0 * level * rules["skill_step"])])
 	return "\n".join(lines)
 
 

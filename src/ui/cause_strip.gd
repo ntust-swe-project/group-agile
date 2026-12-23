@@ -61,7 +61,7 @@ func _show_next(line: Dictionary) -> void:
 	_next.visible = false
 	if line.is_empty():
 		return
-	var text := "%s:  %s" % [line["tag"], line["text"]]
+	var text := tr("%s:  %s") % [tr(line["tag"]), line["text"]]
 	var left := TEXT_LEFT + _width(_text.text, TEXT_FONT_SIZE) + GAP
 	if left + _width(text, NEXT_FONT_SIZE) > size.x - 14.0:
 		return

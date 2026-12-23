@@ -78,7 +78,8 @@ static func slot_at(p_map: StationMap, point: Vector2) -> Dictionary:
 
 
 ## What a built machine is doing, as {text, color}: the reason it stopped, or
-## that it works.
+## that it works. The text is English; [method ColonyReport.state_text]
+## translates it.
 static func status_of(machine: Machine) -> Dictionary:
 	match machine.reason:
 		"":
@@ -186,14 +187,14 @@ func _draw_machine(rect: Rect2, machine: Machine) -> void:
 	if machine.state == Machine.State.BLUEPRINT:
 		_draw_dashes(Rect2(rect.position + Vector2(4, PLATE_HEIGHT + 30), Vector2(rect.size.x - 8, rect.size.y - PLATE_HEIGHT - 36)), UiKit.ACCENT_COLOR)
 		var done := colony.progress_ratio(machine)
-		_plate_text(plate, "BUILD %d%%" % roundi(100.0 * done), UiKit.ACCENT_COLOR, false)
+		_plate_text(plate, tr("BUILD %d%%") % roundi(100.0 * done), UiKit.ACCENT_COLOR, false)
 		_plate_bar(plate, done, UiKit.ACCENT_COLOR)
 		return
 	if machine.reason == "":
-		_plate_text(plate, def["name"], UiKit.TEXT_COLOR, true)
+		_plate_text(plate, tr(def["name"]), UiKit.TEXT_COLOR, true)
 	else:
 		var status := status_of(machine)
-		_plate_text(plate, status["text"], status["color"], true)
+		_plate_text(plate, ColonyReport.state_text(status["text"]), status["color"], true)
 	if machine.state == Machine.State.RUNNING:
 		_plate_bar(plate, colony.progress_ratio(machine), UiKit.GOOD_COLOR if machine.powered else UiKit.DIM_COLOR)
 	elif machine.reason == "NEEDS CREW":
@@ -250,7 +251,7 @@ func _draw_target(rect: Rect2, type: StringName, room_id: StringName, slot: int,
 	if colony.is_home(type, room_id) and has_bonus(colony.definition(type)):
 		var tag := Rect2(rect.position, Vector2(rect.size.x, PLATE_HEIGHT))
 		draw_rect(tag, color)
-		draw_string(ThemeDB.fallback_font, tag.position + Vector2(0, 18), "HOME: BONUS", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 16, Color.BLACK)
+		draw_string(ThemeDB.fallback_font, tag.position + Vector2(0, 18), tr("HOME: BONUS"), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 16, Color.BLACK)
 
 
 func _draw_plus(at: Vector2, arm: float, color: Color, width: float) -> void:

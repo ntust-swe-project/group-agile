@@ -21,7 +21,7 @@ const NAMES := {
 const TOOLTIPS := {
 	&"power": "Machines used / produced.\nToo little: the machines whose job is lowest in the priority list switch off.",
 	&"food": "Everyone eats once a day.\nA missed meal: slower work and a bad mood.",
-	&"parts": "Build machines, seal breaches and patch the hull.",
+	&"parts": "Build machines, seal breaches, patch the hull\nand pay for the blasts of the meteor gun.",
 	&"waste": "Recyclers and burners use it up.\nToo much makes the station filthy: extra faults and a bad mood.",
 	&"signal": "Contact with Earth. High: supply drops and forecasts.\nAt zero for too long the station is given up.",
 }
@@ -99,15 +99,15 @@ func _refresh_power() -> void:
 			off += 1
 	var spare := roundi(supply - demand)
 	UiKit.write(tile["value"], "%d / %d" % [roundi(demand), roundi(supply)])
-	UiKit.write(tile["net"], "%d spare" % spare if spare >= 0 else "%d short" % -spare, UiKit.DIM_COLOR)
+	UiKit.write(tile["net"], tr("%d spare") % spare if spare >= 0 else tr("%d short") % -spare, UiKit.DIM_COLOR)
 	UiKit.write(tile["cap"], "used / max", UiKit.DIM_COLOR)
 	tile["meter"].ratio = demand / supply if supply > 0.0 else 1.0
 	if off > 0:
-		_note(tile, "%d machine%s OFF" % [off, "" if off == 1 else "s"], UiKit.DANGER_COLOR)
+		_note(tile, (tr("%d machine OFF") if off == 1 else tr("%d machines OFF")) % off, UiKit.DANGER_COLOR)
 	elif colony.storm_left > 0.0:
-		_note(tile, "Storm: no solar, %d s" % ceili(colony.storm_left), UiKit.WARN_COLOR)
+		_note(tile, tr("Storm: no solar, %d s") % ceili(colony.storm_left), UiKit.WARN_COLOR)
 	elif colony.is_room_down(StringName(colony.config["core"]["room"])):
-		_note(tile, "Engine down: core at %d" % colony.config["core"]["power_when_down"], UiKit.WARN_COLOR)
+		_note(tile, tr("Engine down: core at %d") % colony.config["core"]["power_when_down"], UiKit.WARN_COLOR)
 	elif spare <= 1:
 		_note(tile, "Almost full", UiKit.WARN_COLOR)
 	else:
@@ -120,7 +120,7 @@ func _refresh_food() -> void:
 	if colony.stocks[&"food"] < 1.0:
 		_note(tile, "EMPTY: meals missed", UiKit.DANGER_COLOR)
 	elif left < 99.0:
-		_note(tile, "%.1f days left" % left, UiKit.WARN_COLOR if left < 2.0 else UiKit.DIM_COLOR)
+		_note(tile, tr("%.1f days left") % left, UiKit.WARN_COLOR if left < 2.0 else UiKit.DIM_COLOR)
 	else:
 		_note(tile, "Enough for everyone", UiKit.GOOD_COLOR)
 
@@ -133,7 +133,7 @@ func _refresh_parts() -> void:
 	elif parts < _cheapest:
 		_note(tile, "Too few to build", UiKit.DIM_COLOR)
 	elif parts < colony.keep_parts:
-		_note(tile, "Saving for machines (%d)" % colony.keep_parts, UiKit.DIM_COLOR)
+		_note(tile, tr("Saving for machines (%d)") % colony.keep_parts, UiKit.DIM_COLOR)
 	else:
 		_note(tile, "Ready to build", UiKit.GOOD_COLOR)
 
@@ -149,7 +149,7 @@ func _refresh_waste() -> void:
 	elif waste < 1.0:
 		_note(tile, "None to recycle or burn", UiKit.WARN_COLOR)
 	else:
-		_note(tile, "Clean (filthy above %d)" % limits["filthy_above"], UiKit.GOOD_COLOR)
+		_note(tile, tr("Clean (filthy above %d)") % limits["filthy_above"], UiKit.GOOD_COLOR)
 
 
 func _refresh_contact() -> void:
@@ -157,7 +157,7 @@ func _refresh_contact() -> void:
 	var contact: float = colony.stocks[&"signal"]
 	var limits: Dictionary = colony.config["signal"]
 	if colony.contact_lost_for > 0.0:
-		_note(tile, "LOST: run ends in %d s" % ceili(limits["lost_seconds"] - colony.contact_lost_for), UiKit.DANGER_COLOR)
+		_note(tile, tr("LOST: run ends in %d s") % ceili(limits["lost_seconds"] - colony.contact_lost_for), UiKit.DANGER_COLOR)
 	elif contact < limits["forecast_min"]:
 		_note(tile, "No forecast, no supplies", UiKit.DANGER_COLOR)
 	elif contact < limits["supply_min"]:
@@ -172,8 +172,8 @@ func _refresh_stock(kind: StringName) -> Dictionary:
 	var amount: float = colony.stocks[kind]
 	var cap: float = colony.config["caps"][String(kind)]
 	UiKit.write(tile["value"], str(floori(amount + 0.001)))
-	UiKit.write(tile["net"], "%s / day" % UiKit.signed(colony.net_per_day(kind)), UiKit.DIM_COLOR)
-	UiKit.write(tile["cap"], "max %d" % cap, UiKit.DIM_COLOR)
+	UiKit.write(tile["net"], tr("%s / day") % UiKit.signed(colony.net_per_day(kind)), UiKit.DIM_COLOR)
+	UiKit.write(tile["cap"], tr("max %d") % cap, UiKit.DIM_COLOR)
 	tile["meter"].ratio = amount / cap
 	return tile
 

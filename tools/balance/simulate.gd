@@ -9,11 +9,15 @@
 ## - without=seal,overtime: the same player with these habits taken away, to see
 ##   what each one is worth;
 ## - set=crisis_damage:1.0: a what-if without editing the data. The path is a key
-##   of colony.json, or starts with "ops." (station_ops.json), "curve."
-##   (crisis_curve.tres), "upgrade." (levels owned from the start, for example
-##   upgrade.tools:2) or "crew_body." (station.json, for example
-##   crew_body.rise_per_sec). Can be given more than once;
+##   of colony.json, or starts with "ops." (station_ops.json), "defence."
+##   (defence.json), "curve." (crisis_curve.tres), "upgrade." (levels owned from
+##   the start, for example upgrade.tools:2) or "crew_body." (station.json, for
+##   example crew_body.rise_per_sec). Can be given more than once;
+## - fights: one line per meteor fight;
 ## - step=0.1: seconds per tick (default 1/30, about a frame at 2x speed).
+##
+## Meteor fights are played by tools/balance/defence_bot.gd through the real
+## MeteorDefence; `aim` of a player says how well: average, sharp, auto or none.
 ##
 ## The player looks at the screen every [constant REACTION] seconds and builds one
 ## machine at a time. It never misreads anything, so people will do a little worse.
@@ -23,6 +27,7 @@
 extends SceneTree
 
 const REACTION := 2.0
+const DEFENCE_BOT := preload("res://tools/balance/defence_bot.gd")
 # [machine, room] in the order a sensible player would build.
 const PLAN := [
 	[&"recycler", &"storage"], [&"burner", &"engine"], [&"arm", &"storage"], [&"grow_bed", &"garden"],
@@ -58,10 +63,14 @@ const HABITS: Array[StringName] = [&"list", &"focus", &"storm", &"overtime", &"b
 ## it has the [constant HABITS], parts it keeps while building ("keep"), whether
 ## it hires without a free bed ("hire_always"), antennas always off ("no_antenna"),
 ## only these habits ("only"), how it picks upgrades ("cards": best = the order of
-## [constant UPGRADES], random, worst = that order backwards, or none).
+## [constant UPGRADES], random, worst = that order backwards, or none), and how it
+## fights ("aim", average when missing).
 const PLAYERS := {
-	"idle": {"plan": []},
+	"idle": {"plan": [], "aim": &"none"},
 	"sensible": {"plan": PLAN, "habits": true},
+	"sensible_auto": {"plan": PLAN, "habits": true, "aim": &"auto"},
+	"sensible_sharp": {"plan": PLAN, "habits": true, "aim": &"sharp"},
+	"sensible_noshoot": {"plan": PLAN, "habits": true, "aim": &"none"},
 	"random_cards": {"plan": PLAN, "habits": true, "cards": "random"},
 	"worst_cards": {"plan": PLAN, "habits": true, "cards": "worst"},
 	"no_cards": {"plan": PLAN, "habits": true, "cards": "none"},
@@ -82,7 +91,7 @@ const PLAYERS := {
 	"no_recycler": {"plan": PLAN, "skip": [&"recycler"], "habits": true},
 	"no_antenna": {"plan": PLAN, "habits": true, "no_antenna": true},
 }
-const UPGRADES: Array[StringName] = [&"plating", &"tools", &"boots", &"coffee", &"bunks", &"relay", &"shutters"]
+const UPGRADES: Array[StringName] = [&"plating", &"tools", &"twin", &"boots", &"coffee", &"bunks", &"charger", &"relay", &"shutters"]
 
 var _ended := false
 var _won := false
@@ -90,6 +99,7 @@ var _reason := ""
 var _cause := ""
 var _main: Node
 var _verbose := false
+var _show_fights := false
 # Seconds per tick. The game ticks once per frame; coarse steps make it harder,
 # because every job loses about one tick (0.1 cost the sensible player 4 of 42 wins).
 var _step := 1.0 / 30.0
@@ -97,6 +107,8 @@ var _habits: Array[StringName] = []
 var _changes: Array[PackedStringArray] = []
 # How often each order was given in this run.
 var _given: Dictionary = {}
+# Sums of the fights of this run: big_total, big_stopped, hull_lost, ...
+var _fights: Dictionary = {}
 # Picks the cards of the "random" player; apart from the dice of the game.
 var _dice := RandomNumberGenerator.new()
 # What went wrong for how long, in crew or station seconds.
@@ -122,6 +134,7 @@ func _run() -> void:
 		elif arg.begins_with("step="):
 			_step = float(arg.trim_prefix("step="))
 		_verbose = _verbose or arg == "verbose"
+		_show_fights = _show_fights or _verbose or arg == "fights"
 	root.get_node("/root/Events").game_ended.connect(func(won: bool, reason: StringName) -> void:
 		_ended = true
 		_won = won
@@ -132,6 +145,7 @@ func _run() -> void:
 	var days: Array[int] = []
 	var hulls: Array[int] = []
 	var idle := 0.0
+	var fights := {}
 	for i in runs:
 		var result: Dictionary = await _play(args[0], player, int(args[1]) + i)
 		wins += int(result["won"])
@@ -140,15 +154,20 @@ func _run() -> void:
 		else:
 			days.append(result["day"])
 		idle += result["idle"] / runs
+		for key: String in _fights:
+			fights[key] = fights.get(key, 0) + _fights[key]
 	days.sort()
 	hulls.sort()
-	print("SUM %s wins %d/%d lost on days %s hull at a win %s idle %.2f" % [args[0], wins, runs, days, hulls, idle])
+	print("SUM %s wins %d/%d lost on days %s hull at a win %s idle %.2f big stopped %.2f hits %.2f per fight: hull -%.1f parts +%.1f -%.1f" % [
+		args[0], wins, runs, days, hulls, idle, _per(fights, "big_stopped", "big_total"), _per(fights, "shots_hit", "shots"),
+		_per(fights, "hull_lost", "fights"), _per(fights, "parts_gained", "fights"), _per(fights, "parts_spent", "fights")])
 	quit()
 
 
 func _play(player_name: String, player: Dictionary, run_seed: int) -> Dictionary:
 	_ended = false
 	_given = {}
+	_fights = {}
 	_main = load("res://src/main.tscn").instantiate()
 	var colonists := _main.get_node("Colonists")
 	var board := _main.get_node("TaskBoard")
@@ -165,6 +184,12 @@ func _play(player_name: String, player: Dictionary, run_seed: int) -> Dictionary
 	for system: Node in systems:
 		system.auto_tick = false
 	root.add_child(_main)
+	var bot := DEFENCE_BOT.new(run_seed)
+	colony.defence_requested.connect(func(defence: MeteorDefence, wave: Dictionary) -> void:
+		colony.accept_defence()
+		bot.play(defence, player.get("aim", &"average"))
+		_count_fight(defence, wave)
+		colony.settle_defence(defence.result()))
 	var cycle := _main.get_node("DayCycle")
 	cycle.set_process(false)
 	for change in _changes:
@@ -222,6 +247,22 @@ func _play(player_name: String, player: Dictionary, run_seed: int) -> Dictionary
 	return result
 
 
+func _count_fight(defence: MeteorDefence, wave: Dictionary) -> void:
+	var result := defence.result()
+	_fights["fights"] = _fights.get("fights", 0) + 1
+	for key: String in ["big_total", "big_stopped", "hull_lost", "parts_gained", "parts_spent", "shots", "shots_hit"]:
+		_fights[key] = _fights.get(key, 0) + result[key]
+	if _show_fights:
+		print("  fight on day %d: big %d/%d rocks %d/%d hull -%d parts +%d -%d food +%d combo %d hits %d/%d spare %d bolts %d %.1f s %s" % [
+			wave["day"], result["big_stopped"], result["big_total"], result["rocks_destroyed"], result["rocks_total"], result["hull_lost"],
+			result["parts_gained"], result["parts_spent"], result["food_gained"], result["best_combo"], result["shots_hit"], result["shots"],
+			roundi(defence.spare_power), defence.bolts_per_shot, defence.elapsed, result["judgement"]])
+
+
+func _per(sums: Dictionary, part: String, whole: String) -> float:
+	return float(sums.get(part, 0)) / maxf(sums.get(whole, 0), 1.0)
+
+
 func _apply_change(path: String, value: float, colony: Node, ops: Node, director: Node, colonists: Node) -> void:
 	var keys := path.split(".")
 	match keys[0]:
@@ -233,8 +274,15 @@ func _apply_change(path: String, value: float, colony: Node, ops: Node, director
 			for colonist: Colonist in colonists.colonists:
 				colonist.set(keys[1], value)
 		_:
-			var data: Variant = ops.config if keys[0] == "ops" else colony.config
+			var data: Variant = colony.config
 			if keys[0] == "ops":
+				data = ops.config
+				keys.remove_at(0)
+			elif keys[0] == "defence":
+				# The colony reads the file at the first wave, so give it ours first.
+				if colony._defence_config.is_empty():
+					colony._defence_config = MeteorDefence.load_config()
+				data = colony._defence_config
 				keys.remove_at(0)
 			for key in keys.slice(0, -1):
 				data = data[int(key)] if data is Array else data[key]

@@ -366,36 +366,13 @@ func test_low_contact_stops_supply_and_forecast() -> void:
 # --- waves ---
 
 func test_wave_is_announced_two_days_ahead_with_its_floor() -> void:
-	_h.cycle.current_day = 3
+	_h.cycle.current_day = 11
 	assert_dict(_colony.next_wave()).is_empty()
-	_h.cycle.current_day = 4
+	_h.cycle.current_day = 12
 	var wave := _colony.next_wave()
-	assert_int(wave["day"]).is_equal(6)
+	assert_int(wave["day"]).is_equal(14)
 	assert_that(wave["type"]).is_equal(&"debris")
 	assert_array(["Upper floor", "Lower floor"]).contains([wave["floor"]])
-
-
-func test_debris_breaches_the_announced_floor_and_ends_when_repaired() -> void:
-	# Arrange
-	var over := []
-	_colony.wave_ended.connect(func(wave: Dictionary) -> void: over.append(wave["day"]))
-	_h.cycle.current_day = 6
-	var wave := _colony.next_wave()
-	Events.day_started.emit(6)
-	# Act: starts at second 20, two breaches 3 s apart
-	for i in 240:
-		_h.director.tick(0.1)
-		_colony.tick(0.1)
-	# Assert
-	var breaches: Array = _h.jobs_of(CrisisKind.BREACH)
-	assert_array(breaches).has_size(2)
-	for task: WorkTask in breaches:
-		assert_bool(wave["rooms"].has(task.room_id)).is_true()
-	assert_array(over).is_empty()
-	for task: WorkTask in breaches:
-		_h.board.apply_work(task.id, 100.0)
-	_colony.tick(0.1)
-	assert_array(over).is_equal([6])
 
 
 # Starts the storm of day 10 and stops right after its first tick.
@@ -501,6 +478,7 @@ func test_each_order_is_taught_once_when_it_would_help() -> void:
 func test_headline_is_never_steady_with_a_damaged_hull() -> void:
 	# Arrange: every goal met, no wave in sight
 	_colony.config["goals"] = []
+	_h.cycle.current_day = 11
 	assert_str(_colony.headline()).is_equal("All systems steady")
 	# Act
 	_h.integrity.apply_damage(45.0)
@@ -553,7 +531,7 @@ func test_power_goal_only_shows_when_power_is_nearly_used_up() -> void:
 
 func test_storm_forecast_tells_to_switch_the_antenna_off() -> void:
 	# Arrange
-	_h.cycle.current_day = 9
+	_h.cycle.current_day = 10
 	assert_str(_colony.headline()).contains("ANTENNA OFF")
 	# Act
 	_colony.set_mode(_antenna().id, Machine.Mode.OFF)

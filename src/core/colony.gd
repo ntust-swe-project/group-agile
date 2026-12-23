@@ -16,6 +16,9 @@ extends Node
 
 const CONFIG_PATH := "res://assets/data/colony.json"
 const PANEL := preload("res://src/ui/colony_panel.gd")
+## Draws the meteor fights: a node with a `colony` property. Loaded by path, so a
+## station without it settles every wave by itself.
+const DEFENCE_VIEW := "res://src/ui/defence_view.gd"
 ## Value of [method days_left] for a stock that is not falling.
 const NEVER := INF
 # Parts spent on or returned by building do not count as income or use.
@@ -31,7 +34,7 @@ const _OFFER_SEED_MIX := 0x2C1B3C6D
 signal machine_changed(machine: Machine)
 ## A stock jumped by [param amount]. The slow loss of contact is not announced.
 ## [param cause] is one of: job, cycle, meal, crisis, supply, newcomer, storm,
-## patch, build, refund.
+## patch, build, refund, wave.
 signal stock_changed(stock: StringName, amount: float, cause: String)
 ## Something happened at a machine or in a room, as a short text to float there
 ## ("+2 food", "+3 hull"). [param slot] is -1 for the room itself.
@@ -44,7 +47,15 @@ signal crew_joined(index: int)
 signal storm_changed(active: bool)
 ## Colonist [param index] had mealtime; [param fed] is false for a missed meal.
 signal meal_eaten(index: int, fed: bool)
-## An announced wave hits now. Keys as in [method next_wave].
+## Rocks are coming. A view that wants to show the fight calls
+## [method accept_defence] inside its handler, and [method settle_defence] when the
+## player is done. If nobody accepts, auto-fire settles it before this returns.
+signal defence_requested(defence: MeteorDefence, wave: Dictionary)
+## The fight is over for the colony, also when the run ended in the middle of it;
+## [param result] is then empty. A view must be gone or go now.
+signal defence_ended(result: Dictionary)
+## An announced wave hits now, after the fight when it has rocks. Keys as in
+## [method next_wave]; `breaches` is what really got through.
 signal wave_started(wave: Dictionary)
 ## The storm is over and every breach of the wave is repaired.
 signal wave_ended(wave: Dictionary)
@@ -89,6 +100,12 @@ var contact_lost_for: float = 0.0
 var newcomer_offer: Array[Dictionary] = []
 ## Hull patches finished.
 var patches_done: int = 0
+## The fight going on right now, or null.
+var defence: MeteorDefence
+## True when the rocks of a wave took the last of the hull, for the cause of a loss.
+var lost_to_rocks: bool = false
+## Hull that small rocks have cost in all fights so far.
+var hull_lost_to_rocks: int = 0
 ## Breaches and faults repaired, by colonists and service arms together.
 var crises_fixed: int = 0
 ## Machine type the player is about to place, or empty; set by [ColonyPanel]. No
@@ -110,6 +127,11 @@ var _fault_rooms: Dictionary = {}
 var _waves: Array[Dictionary] = []
 # Waves of today as [clock time, wave].
 var _due_waves: Array = []
+var _defence_config: Dictionary = {}
+var _defence_accepted: bool = false
+var _defence_view: Node
+# Nodes whose clock the fight has stopped.
+var _held: Array[Node] = []
 # Waves in progress as {wave, crisis_ids, storm}.
 var _running_waves: Array[Dictionary] = []
 var _filth: float = 0.0
@@ -139,6 +161,10 @@ func _ready() -> void:
 		var panel := PANEL.new()
 		panel.colony = self
 		add_child(panel)
+		if ResourceLoader.exists(DEFENCE_VIEW):
+			var view: Node = load(DEFENCE_VIEW).new()
+			view.set("colony", self)
+			add_child(view)
 
 
 ## Reads the data file; reports with push_error and returns {} when it is broken.
@@ -186,12 +212,14 @@ func begin() -> void:
 
 
 ## Advances everything by [param delta] seconds. Does nothing before
-## [method begin] and after the run has ended.
+## [method begin], during a fight and after the run has ended.
 func tick(delta: float) -> void:
-	if not _begun or _ended or delta <= 0.0:
+	if not _begun or _ended or defence != null or delta <= 0.0:
 		return
 	_clock += delta
 	_run_waves(delta)
+	if _ended or defence != null:
+		return
 	_find_down_rooms()
 	_share_power(delta)
 	_run_cycles(delta)
@@ -223,20 +251,20 @@ func refresh() -> void:
 ## for the player; "" when it can.
 func can_place(type: StringName, room_id: StringName, slot: int) -> String:
 	if not config["machines"].has(String(type)):
-		return "Unknown machine"
+		return tr("Unknown machine")
 	if not _map.has_room(room_id) or slot < 0 or slot >= int(config["slots_per_room"]):
-		return "No slot there"
+		return tr("No slot there")
 	var def := definition(type)
 	var rooms: Array = def.get("rooms", [])
 	if not rooms.is_empty() and not rooms.has(String(room_id)):
 		var names := PackedStringArray()
 		for id: String in rooms:
 			names.append(room_name(StringName(id)))
-		return "Only in %s" % ", ".join(names)
+		return tr("Only in %s") % tr(", ").join(names)
 	if machine_at(room_id, slot) != null:
-		return "Slot is taken"
+		return tr("Slot is taken")
 	if stocks.get(&"parts", 0.0) < def["cost"]:
-		return "Needs %d parts" % int(def["cost"])
+		return tr("Needs %d parts") % int(def["cost"])
 	return ""
 
 
@@ -250,7 +278,7 @@ func place(type: StringName, room_id: StringName, slot: int) -> bool:
 	var machine := _add_machine(type, room_id, slot)
 	machine.state = Machine.State.BLUEPRINT
 	machine.task_id = _add_job(JobKind.BUILD, room_id, def["build_seconds"], machine.id)
-	feedback.emit(room_id, slot, "-%d parts" % int(def["cost"]), false)
+	feedback.emit(room_id, slot, tr("-%d parts") % int(def["cost"]), false)
 	machine_changed.emit(machine)
 	return true
 
@@ -281,7 +309,7 @@ func remove_machine(id: int) -> void:
 		machine.task_id = -1
 	machines.erase(machine)
 	add_stock(&"parts", parts, "refund")
-	feedback.emit(machine.room_id, machine.slot, "+%d parts" % parts, true)
+	feedback.emit(machine.room_id, machine.slot, tr("+%d parts") % parts, true)
 	machine_changed.emit(machine)
 	refresh()
 
@@ -371,7 +399,7 @@ func machine_by_id(id: int) -> Machine:
 
 ## Name of a room for the player.
 func room_name(room_id: StringName) -> String:
-	return _map.get_room(room_id)["name"]
+	return tr(_map.get_room(room_id)["name"])
 
 
 ## 0 to 1: building for a blueprint, the cycle while running, the crew job once
@@ -475,9 +503,10 @@ func labour() -> Vector2:
 	return Vector2(_flow_per_day(_LABOUR), available)
 
 
-## The next announced wave as {day, type, name, floor, rooms, breaches}, or {}
-## when none is near enough or the station cannot see it coming. `floor` is ""
-## for a storm. type: debris, storm or both.
+## The next announced wave as {day, type, name, floor, rooms, rocks, seconds,
+## breaches}, or {} when none is near enough or the station cannot see it coming.
+## `floor` is "" for a storm. type: debris, storm or both. `rocks` is kind ->
+## number; `breaches` counts the big ones until the wave has hit.
 func next_wave() -> Dictionary:
 	if not forecast_ok():
 		return {}
@@ -941,7 +970,7 @@ func _on_job_finished(kind: StringName, room_id: StringName, machine_id: int, wo
 		CrisisKind.BREACH, CrisisKind.MALFUNCTION:
 			crises_fixed += 1
 			if worker < 0:
-				feedback.emit(room_id, -1, "FIXED BY ARM", true)
+				feedback.emit(room_id, -1, tr("FIXED BY ARM"), true)
 			_gain({"waste": config["waste"]["per_crisis"]}, "crisis", room_id, -1)
 			if kind == CrisisKind.BREACH:
 				_gain({"parts": -config["breach"]["parts"]}, "crisis", room_id, -1)
@@ -949,7 +978,7 @@ func _on_job_finished(kind: StringName, room_id: StringName, machine_id: int, wo
 			_patch_task = -1
 			patches_done += 1
 			station_integrity.repair(config["patch"]["integrity"])
-			feedback.emit(room_id, -1, "+%d hull" % int(config["patch"]["integrity"]), true)
+			feedback.emit(room_id, -1, tr("+%d hull") % int(config["patch"]["integrity"]), true)
 		JobKind.SALVAGE:
 			_salvage_task_ids = _salvage_task_ids.filter(func(id: int) -> bool: return _task(id) != null)
 			_gain({"parts": config["salvage"]["parts"], "waste": config["salvage"]["waste"]}, "job", room_id, -1)
@@ -969,7 +998,7 @@ func _finish_machine_job(machine: Machine) -> void:
 		_gain(out, "job", machine.room_id, machine.slot)
 	else:
 		_built_types[machine.type] = true
-		feedback.emit(machine.room_id, machine.slot, "BUILT", true)
+		feedback.emit(machine.room_id, machine.slot, tr("BUILT"), true)
 	machine_changed.emit(machine)
 
 
@@ -1012,26 +1041,25 @@ func _draw_waves() -> void:
 		var wave := {
 			"day": int(entry["day"]), "type": StringName(entry["type"]),
 			"name": config["waves"]["names"][entry["type"]],
-			"floor": "", "rooms": [], "breaches": int(entry["breaches"]), "started": false,
+			"floor": "", "rooms": [], "rocks": entry.get("rocks", {}), "seconds": entry.get("seconds", 0),
+			"breaches": int(entry.get("rocks", {}).get("big", 0)), "started": false, "seed": 0,
 		}
-		if wave["breaches"] > 0:
+		# How hard the fight is; MeteorDefence reads these.
+		for key: String in ["pace", "tough", "peak", "practice"]:
+			if entry.has(key):
+				wave[key] = entry[key]
+		if wave["type"] != &"storm":
+			wave["seed"] = rng.randi()
 			var row := rng.randi_range(0, heights.size() - 1)
-			wave["floor"] = floor_names[row] if row < floor_names.size() else "Floor %d" % (row + 1)
+			wave["floor"] = floor_names[row] if row < floor_names.size() else tr("Floor %d") % (row + 1)
 			wave["rooms"] = rows[heights[row]]
 		_waves.append(wave)
 
 
 func _schedule_waves(day: int) -> void:
 	for wave in _waves:
-		if wave["day"] != day:
-			continue
-		var start: float = config["waves"]["start_second"]
-		var ids := {}
-		if crisis_director != null:
-			for i: int in wave["breaches"]:
-				var room_id: StringName = wave["rooms"][i % wave["rooms"].size()]
-				ids[crisis_director.add_crisis(CrisisKind.BREACH, room_id, start + i * config["waves"]["breach_gap_seconds"])] = true
-		_due_waves.append([_clock + start, {"wave": wave, "crisis_ids": ids}])
+		if wave["day"] == day:
+			_due_waves.append([_clock + config["waves"]["start_second"], wave])
 
 
 func _run_waves(delta: float) -> void:
@@ -1039,18 +1067,23 @@ func _run_waves(delta: float) -> void:
 		storm_left = maxf(0.0, storm_left - delta)
 		if storm_left == 0.0:
 			storm_changed.emit(false)
-	while not _due_waves.is_empty() and _due_waves[0][0] <= _clock:
-		_start_wave(_due_waves.pop_front()[1])
+	while defence == null and not _ended and not _due_waves.is_empty() and _due_waves[0][0] <= _clock:
+		var wave: Dictionary = _due_waves.pop_front()[1]
+		wave["started"] = true
+		if wave["type"] == &"storm":
+			_start_wave(wave, {})
+		else:
+			_open_defence(wave)
+	if defence != null:
+		return
 	for running: Dictionary in _running_waves.duplicate():
 		if running["crisis_ids"].is_empty() and (running["wave"]["type"] == &"debris" or storm_left <= 0.0):
 			_running_waves.erase(running)
 			wave_ended.emit(running["wave"])
 
 
-func _start_wave(running: Dictionary) -> void:
-	var wave: Dictionary = running["wave"]
-	wave["started"] = true
-	_running_waves.append(running)
+func _start_wave(wave: Dictionary, crisis_ids: Dictionary) -> void:
+	_running_waves.append({"wave": wave, "crisis_ids": crisis_ids})
 	if wave["type"] != &"debris":
 		storm_left = config["waves"]["storm_seconds"]
 		# Switched on is what counts, also while it waits for crew or for contact to
@@ -1062,6 +1095,102 @@ func _start_wave(running: Dictionary) -> void:
 				break
 		storm_changed.emit(true)
 	wave_started.emit(wave)
+
+
+# --- meteor defence ---------------------------------------------------------------------
+
+## Tells the colony that somebody shows [member defence]: every clock of the
+## station stops until [method settle_defence]. Call it inside the handler of
+## [signal defence_requested]. If [param view] leaves the tree before that, the
+## colony settles the fight, so a run can never get stuck.
+func accept_defence(view: Node = null) -> void:
+	if defence == null or _defence_accepted:
+		return
+	_defence_accepted = true
+	for system: Node in [day_cycle, colonists, task_board, crisis_director, ops, self]:
+		if system != null and system.is_processing():
+			system.set_process(false)
+			_held.append(system)
+	if view != null:
+		_defence_view = view
+		view.tree_exiting.connect(_on_view_gone, CONNECT_DEFERRED)
+
+
+## Books what the fight cost and brought, starts the breaches and the storm, and
+## lets the clocks run again. [param result] is [method MeteorDefence.result]; a
+## fight that is not over is first played to its end with auto-fire. Does nothing
+## without a fight.
+func settle_defence(result: Dictionary = {}) -> void:
+	if defence == null:
+		return
+	if result.is_empty() or not defence.is_over():
+		defence.finish()
+		result = defence.result()
+	var wave := defence.wave
+	_close_defence()
+	var breached: Array = result["breaches"]
+	wave["breaches"] = breached.size()
+	var room_id: StringName = breached[0] if not breached.is_empty() else wave["rooms"][1]
+	_gain({"parts": -result["parts_spent"]}, "wave", room_id, -1)
+	_gain({"parts": result["parts_gained"], "food": result["food_gained"]}, "wave", room_id, -1)
+	if result["hull_lost"] > 0 and station_integrity != null:
+		feedback.emit(room_id, -1, tr("-%d hull") % int(result["hull_lost"]), false)
+		# Set first: the result screen asks for the cause while this call still runs.
+		hull_lost_to_rocks += int(result["hull_lost"])
+		lost_to_rocks = station_integrity.current <= result["hull_lost"]
+		station_integrity.apply_damage(result["hull_lost"])
+	# The last hit may have ended the run.
+	if not _ended:
+		var ids := {}
+		for i in breached.size():
+			if crisis_director != null:
+				ids[crisis_director.add_crisis(CrisisKind.BREACH, breached[i], i * config["waves"]["breach_gap_seconds"])] = true
+		_start_wave(wave, ids)
+	defence_ended.emit(result)
+
+
+## True while a view shows a fight and the station waits for it.
+func is_defending() -> bool:
+	return defence != null and _defence_accepted
+
+
+func _open_defence(wave: Dictionary) -> void:
+	if _defence_config.is_empty():
+		_defence_config = MeteorDefence.load_config()
+		if _defence_config.is_empty():
+			# Reported already; the run goes on without rocks.
+			wave["breaches"] = 0
+			_start_wave(wave, {})
+			return
+	defence = MeteorDefence.new()
+	var upgrades := {}
+	if ops != null:
+		upgrades = {"bolts": roundi(ops.upgrade_factor("gun_bolts")), "recharge": ops.upgrade_factor("gun_recharge")}
+	defence.configure(_defence_config, wave, wave["seed"], power_supply - power_demand, int(stocks["parts"]), upgrades)
+	defence.parts_room = int(config["caps"]["parts"])
+	defence.food_room = int(config["caps"]["food"] - stocks["food"])
+	_defence_accepted = false
+	defence_requested.emit(defence, wave)
+	if defence != null and not _defence_accepted:
+		settle_defence()
+
+
+func _close_defence() -> void:
+	defence = null
+	_defence_accepted = false
+	for system in _held:
+		if is_instance_valid(system):
+			system.set_process(true)
+	_held.clear()
+	if is_instance_valid(_defence_view):
+		_defence_view.tree_exiting.disconnect(_on_view_gone)
+	_defence_view = null
+
+
+# Not when the whole scene goes, as for a new run.
+func _on_view_gone() -> void:
+	if is_defending() and is_inside_tree() and not is_queued_for_deletion():
+		settle_defence()
 
 
 # --- days and events --------------------------------------------------------------------
@@ -1104,7 +1233,6 @@ func _on_day_ended(day: int) -> void:
 		pool = others if not others.is_empty() else pool
 		person["trait_id"] = crew.draw_trait()
 		person["trait"] = config["traits"].get(String(person["trait_id"]), {})
-		person["perk"] = "%s x%.1f" % [config["jobs"][person["specialty"]]["name"], person["specialty_speed"]]
 		newcomer_offer.append(person)
 	if not newcomer_offer.is_empty():
 		newcomer_offered.emit(newcomer_offer)
@@ -1121,13 +1249,14 @@ func _on_crisis_started(_crisis_id: int, kind: StringName, room_id: StringName) 
 func _on_crisis_resolved(crisis_id: int) -> void:
 	for running in _running_waves:
 		running["crisis_ids"].erase(crisis_id)
-	for due: Array in _due_waves:
-		due[1]["crisis_ids"].erase(crisis_id)
 
 
 func _on_game_ended(_won: bool, _reason: StringName) -> void:
 	_ended = true
 	newcomer_offer = []
+	if defence != null:
+		_close_defence()
+		defence_ended.emit({})
 
 
 # --- bookkeeping ---------------------------------------------------------------------------

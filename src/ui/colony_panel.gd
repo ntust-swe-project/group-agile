@@ -49,8 +49,9 @@ var _notice_left: float = 0.0
 var _banner: PanelContainer
 var _banner_text: Label
 var _banner_left: float = 0.0
-var _announced: String = ""
-var _announced_color: Color
+# Writes the banner text, so it follows a change of language.
+var _banner_source: Callable
+var _banner_color: Color
 var _ops_connected: bool = false
 
 
@@ -60,6 +61,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	UiKit.style_tooltips()
 	_map = StationMap.new()
 	_map.setup(StationMap.load_data())
 	_sound = UiSound.new()
@@ -102,6 +104,11 @@ func _process(delta: float) -> void:
 	_refresh_banner()
 	_refresh_forecast()
 	_refresh_hint()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_notice_left = 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -156,7 +163,7 @@ func _on_click(at: Vector2, button: MouseButton) -> bool:
 			_stop_placing()
 		elif spot.is_empty():
 			_sound.start(&"refused")
-			_show_notice("Click one of the glowing slots. Right click stops building.")
+			_show_notice(tr("Click one of the glowing slots. Right click stops building."))
 		else:
 			_place_in(spot["room_id"], spot["slot"])
 		return true
@@ -196,11 +203,11 @@ func _on_type_picked(type: StringName) -> void:
 func _instruction() -> String:
 	if placing == &"":
 		return ""
-	var type_name: String = colony.definition(placing)["name"]
+	var type_name := tr(colony.definition(placing)["name"])
 	var cost := BuildPanel.cost_of(colony, placing)
 	if colony.stocks[&"parts"] < cost:
-		return "%s needs %d parts, you have %d. Right click or Esc stops." % [type_name, cost, int(colony.stocks[&"parts"])]
-	return "Click a glowing slot for the %s. Right click or Esc stops." % type_name
+		return tr("%s needs %d parts, you have %d. Right click or Esc stops.") % [type_name, cost, int(colony.stocks[&"parts"])]
+	return tr("Click a glowing slot for the %s. Right click or Esc stops.") % type_name
 
 
 func _show_notice(text: String) -> void:
@@ -260,10 +267,10 @@ func _is_covered() -> bool:
 
 
 func _machine_hint(machine: Machine) -> String:
-	var title: String = colony.definition(machine.type)["name"]
+	var title := tr(colony.definition(machine.type)["name"])
 	if not machine.is_built():
-		return "%s: being built, %d%%\nClick for details" % [title, roundi(100.0 * colony.progress_ratio(machine))]
-	return "%s: %s\nClick for details and switches" % [title, MachineLayer.status_of(machine)["text"]]
+		return tr("%s: being built, %d%%\nClick for details") % [title, roundi(100.0 * colony.progress_ratio(machine))]
+	return tr("%s: %s\nClick for details and switches") % [title, ColonyReport.state_text(MachineLayer.status_of(machine)["text"])]
 
 
 # --- forecast and waves -----------------------------------------------------
@@ -271,7 +278,7 @@ func _machine_hint(machine: Machine) -> String:
 func _build_forecast() -> void:
 	var frame := Panel.new()
 	frame.add_theme_stylebox_override("panel", UiKit.style(UiKit.PANEL_COLOR, UiKit.LINE_COLOR, 2, 8, 0.0))
-	frame.tooltip_text = "Top: the next crisis, seen a few seconds ahead.\nBottom: the next announced wave.\nNeeds a working Bridge and contact with Earth."
+	frame.tooltip_text = "Top: the next crisis, seen a few seconds ahead.\nBottom: the next announced wave.\nNeeds a working Bridge and contact with Earth.\n\nAgainst debris you aim the gun yourself. Power to spare\ncharges it faster, and every blast costs parts."
 	_add(frame, FORECAST_RECT)
 	_crisis_line = UiKit.label_at(frame, Rect2(10, 5, 232, 28), 17)
 	_wave_line = UiKit.label_at(frame, Rect2(10, 33, 232, 28), 17)
@@ -286,22 +293,24 @@ func _refresh_forecast() -> void:
 	if next.is_empty():
 		UiKit.write(_crisis_line, "No crisis in sight", UiKit.DIM_COLOR)
 	else:
-		UiKit.write(_crisis_line, "%s in %d s: %s" % [
-			CrisisMarkers.LABELS[next["kind"]], ceili(next["seconds"]), colony.room_name(next["room_id"])], UiKit.WARN_COLOR)
+		UiKit.write(_crisis_line, tr("%s in %d s: %s") % [
+			tr(CrisisMarkers.LABELS[next["kind"]]), ceili(next["seconds"]), colony.room_name(next["room_id"])], UiKit.WARN_COLOR)
 	var wave := colony.next_wave()
 	if wave.is_empty():
 		UiKit.write(_wave_line, "No wave announced", UiKit.DIM_COLOR)
 		return
-	var where := ": " + String(wave["floor"]).to_lower() if wave["floor"] != "" else ""
+	var where := String(wave["floor"]).to_lower()
 	if wave["type"] == &"both":
 		# The longest name of all does not fit next to the word "floor".
 		where = where.trim_suffix(" floor")
-	UiKit.write(_wave_line, "Day %d %s%s" % [wave["day"], _short_wave(wave["type"]), where], UiKit.WARN_COLOR)
+	if where != "":
+		where = tr(": %s") % tr(where)
+	UiKit.write(_wave_line, tr("Day %d %s%s") % [wave["day"], _short_wave(wave["type"]), where], UiKit.WARN_COLOR)
 
 
 # The strip under the station has the full name; this box is narrow.
 func _short_wave(type: StringName) -> String:
-	return {&"debris": "debris", &"storm": "solar storm", &"both": "debris+storm"}.get(type, String(type))
+	return {&"debris": tr("debris"), &"storm": tr("solar storm"), &"both": tr("debris+storm")}.get(type, String(type))
 
 
 func _build_banner() -> void:
@@ -313,10 +322,10 @@ func _build_banner() -> void:
 	_banner.visible = false
 
 
-## Shows [param text] over the station for a few seconds.
-func announce(text: String, color: Color = UiKit.WARN_COLOR) -> void:
-	_announced = text
-	_announced_color = color
+## Shows what [param source] returns over the station for a few seconds.
+func announce(source: Callable, color: Color = UiKit.WARN_COLOR) -> void:
+	_banner_source = source
+	_banner_color = color
 	_banner_left = BANNER_SECONDS
 
 
@@ -326,22 +335,30 @@ func _refresh_banner() -> void:
 	_banner.visible = has_news or (colony.ops != null and colony.ops.paused_by_player)
 	if not _banner.visible:
 		return
-	UiKit.write(_banner_text, _announced if has_news else PAUSED_TEXT, _announced_color if has_news else UiKit.ACCENT_COLOR)
+	UiKit.write(_banner_text, _banner_source.call() if has_news else tr(PAUSED_TEXT), _banner_color if has_news else UiKit.ACCENT_COLOR)
 	_banner.reset_size()
 
 
 func _on_wave_started(wave: Dictionary) -> void:
-	var lines: Array[String] = []
-	if int(wave["breaches"]) > 0:
-		lines.append("%d breaches on the %s" % [wave["breaches"], String(wave["floor"]).to_lower()])
-	if wave["type"] != &"debris":
-		lines.append("no solar power for %d s" % int(colony.config["waves"]["storm_seconds"]))
-	announce("%s: %s" % [String(wave["name"]).to_upper(), ", ".join(lines)])
+	# A fight that let nothing through is over in the same moment.
+	if wave["type"] == &"debris" and int(wave["breaches"]) == 0:
+		return
+	announce(_wave_text.bind(wave))
 	_sound.start(&"crisis")
 
 
+func _wave_text(wave: Dictionary) -> String:
+	var lines: Array[String] = []
+	if int(wave["breaches"]) > 0:
+		var words := tr("%d breach on the %s") if int(wave["breaches"]) == 1 else tr("%d breaches on the %s")
+		lines.append(words % [wave["breaches"], tr(String(wave["floor"]).to_lower())])
+	if wave["type"] != &"debris":
+		lines.append(tr("no solar power for %d s") % int(colony.config["waves"]["storm_seconds"]))
+	return tr("%s: %s") % [tr(wave["name"]).to_upper(), tr(", ").join(lines)]
+
+
 func _on_wave_ended(wave: Dictionary) -> void:
-	announce("%s is over. The station holds." % wave["name"], UiKit.GOOD_COLOR)
+	announce(func() -> String: return tr("%s is over. The station holds.") % tr(wave["name"]), UiKit.GOOD_COLOR)
 	_sound.start(&"upgrade")
 
 

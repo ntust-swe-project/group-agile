@@ -222,6 +222,13 @@ func test_maxed_upgrades_are_not_offered() -> void:
 	assert_array(_ops.offer).is_empty()
 
 
+# No colony, no waves, no gun: the drops stay what they were before the meteor fights.
+func test_gun_upgrades_are_not_offered_without_a_colony() -> void:
+	for i in 30:
+		_ops._on_day_ended(int(_ops.config["upgrade_every_days"]))
+		assert_array(_ops.offer).has_size(int(_ops.config["upgrade_choices"])).not_contains([&"twin", &"charger"])
+
+
 func test_a_card_may_have_a_second_effect() -> void:
 	# Act
 	_ops.upgrades[&"shutters"] = 2

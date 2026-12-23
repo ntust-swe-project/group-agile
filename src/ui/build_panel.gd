@@ -76,6 +76,13 @@ func _process(_delta: float) -> void:
 		_refresh_inspector()
 
 
+# The tooltips are put together once, so they need a new text themselves.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		for type: StringName in _buttons:
+			_buttons[type]["button"].tooltip_text = _tooltip(colony.definition(type))
+
+
 ## Palette button of [param type]; tests click its centre.
 func button_of(type: StringName) -> Button:
 	return _buttons[type]["button"]
@@ -153,12 +160,12 @@ func _refresh_palette() -> void:
 
 
 func _tooltip(def: Dictionary) -> String:
-	var lines: Array[String] = ["%s: %d parts, power %+d" % [def["name"], def.get("cost", 0), def.get("power", 0)]]
+	var lines: Array[String] = [tr("%s: %d parts, power %+d") % [tr(def["name"]), def.get("cost", 0), def.get("power", 0)]]
 	lines.append(_recipe(def, false))
 	if MachineLayer.has_bonus(def):
-		lines.append("Works better in its home room: %s" % colony.room_name(StringName(def["home"])))
+		lines.append(tr("Works better in its home room: %s") % colony.room_name(StringName(def["home"])))
 	if def.has("rooms"):
-		lines.append("Only in: %s" % ", ".join(def["rooms"].map(func(id: String) -> String: return colony.room_name(StringName(id)))))
+		lines.append(tr("Only in: %s") % tr(", ").join(def["rooms"].map(func(id: String) -> String: return colony.room_name(StringName(id)))))
 	return "\n".join(lines.filter(func(line: String) -> bool: return line != ""))
 
 
@@ -170,20 +177,20 @@ func _recipe(def: Dictionary, at_home: bool) -> String:
 			gives[stock] = gives.get(stock, 0) + def["home_out"][stock]
 	var takes := _amounts(def.get("in", {}))
 	if gives.is_empty() and takes == "":
-		return String(def.get("good", ""))
-	var text := "%s -> %s" % [takes, _amounts(gives)] if takes != "" and not gives.is_empty() else takes + _amounts(gives)
+		return tr(def.get("good", ""))
+	var text := tr("%s -> %s") % [takes, _amounts(gives)] if takes != "" and not gives.is_empty() else takes + _amounts(gives)
 	if gives.is_empty():
-		text = "Burns " + takes
-	text += ", every %d s" % int(def["cycle_seconds"])
+		text = tr("Burns %s") % takes
+	text += tr(", every %d s") % int(def["cycle_seconds"])
 	if def.has("job"):
-		text += " + %d s of crew work" % int(colony.config["jobs"][def["job"]]["seconds"])
+		text += tr(" + %d s of crew work") % int(colony.config["jobs"][def["job"]]["seconds"])
 	return text
 
 
 func _amounts(stocks: Dictionary) -> String:
 	var parts: Array[String] = []
 	for stock: String in stocks:
-		parts.append("%d %s" % [stocks[stock], STOCK_NAMES.get(stock, stock)])
+		parts.append("%d %s" % [stocks[stock], tr(STOCK_NAMES.get(stock, stock))])
 	return " + ".join(parts)
 
 
@@ -270,11 +277,11 @@ func _refresh_inspector() -> void:
 	UiKit.write(_title, def["name"])
 	var bonus := ""
 	if MachineLayer.has_bonus(def):
-		bonus = ", home bonus" if selected.is_home else ", no bonus (home: %s)" % colony.room_name(StringName(def["home"]))
+		bonus = tr(", home bonus") if selected.is_home else tr(", no bonus (home: %s)") % colony.room_name(StringName(def["home"]))
 	UiKit.write(_place, colony.room_name(selected.room_id) + bonus, UiKit.GOOD_COLOR if bonus != "" and selected.is_home else UiKit.DIM_COLOR)
 	_refresh_state(def)
 	var power := roundi(def.get("power", 0) + (def.get("home_power", 0) if selected.is_home else 0))
-	var power_text := "Uses no power" if power == 0 else ("Gives %d power" % power if power > 0 else "Uses %d power" % -power)
+	var power_text := tr("Uses no power") if power == 0 else (tr("Gives %d power") % power if power > 0 else tr("Uses %d power") % -power)
 	UiKit.write(_facts, "%s\n%s" % [_recipe(def, selected.is_home), power_text], UiKit.DIM_COLOR)
 	_refresh_switches(def)
 
@@ -283,14 +290,14 @@ func _refresh_state(def: Dictionary) -> void:
 	_progress.visible = selected.state in [Machine.State.BLUEPRINT, Machine.State.RUNNING]
 	_progress.ratio = colony.progress_ratio(selected)
 	if selected.state == Machine.State.BLUEPRINT:
-		UiKit.write(_state, "Being built: %d%%" % roundi(100.0 * _progress.ratio), UiKit.ACCENT_COLOR)
+		UiKit.write(_state, tr("Being built: %d%%") % roundi(100.0 * _progress.ratio), UiKit.ACCENT_COLOR)
 		UiKit.write(_help, "A free colonist will build it. Move BUILD up in the priority list to get it sooner.")
 		return
 	var line := MachineLayer.status_of(selected)
-	UiKit.write(_state, line["text"], line["color"])
-	var help: String = REASON_HELP.get(selected.reason, "Working normally.")
+	UiKit.write(_state, ColonyReport.state_text(line["text"]), line["color"])
+	var help := tr(REASON_HELP.get(selected.reason, "Working normally."))
 	if selected.reason == "NEEDS CREW":
-		help += "%s." % PriorityPanel.kind_name(colony.task_board, StringName(def.get("job", "")))
+		help += tr("%s.") % PriorityPanel.kind_name(colony.task_board, StringName(def.get("job", "")))
 	UiKit.write(_help, help)
 
 
@@ -310,17 +317,17 @@ func _refresh_switches(def: Dictionary) -> void:
 	_limit_box.visible = is_built and has_auto and selected.mode == Machine.Mode.AUTO
 	if _limit_box.visible:
 		var auto: Dictionary = def["auto"]
-		var rule := "stops at %d %s" if auto["run"] == "below" else "runs above %d %s"
-		UiKit.write(_limit, rule % [selected.limit, STOCK_NAMES[auto["stock"]]])
+		var rule := tr("stops at %d %s") if auto["run"] == "below" else tr("runs above %d %s")
+		UiKit.write(_limit, rule % [selected.limit, tr(STOCK_NAMES[auto["stock"]])])
 	# The store may be too full to take everything back; say so before the click.
 	var back := colony.refund_of(selected)
 	var cost := cost_of(colony, selected.type)
 	if is_built:
-		_remove.text = "Remove: %d parts back" % back
+		_remove.text = tr("Remove: %d parts back") % back
 	elif back < cost:
-		_remove.text = "Cancel: %d of %d parts, store full" % [back, cost]
+		_remove.text = tr("Cancel: %d of %d parts, store full") % [back, cost]
 	else:
-		_remove.text = "Cancel: all %d parts back" % cost
+		_remove.text = tr("Cancel: all %d parts back") % cost
 
 
 func _def() -> Dictionary:

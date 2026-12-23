@@ -59,7 +59,7 @@ static func kind_name(p_board: Node, kind: StringName) -> String:
 	if p_board.colony != null:
 		var job: Dictionary = p_board.colony.config.get("jobs", {}).get(String(kind), {})
 		if job.has("name"):
-			return job["name"]
+			return TranslationServer.translate(job["name"])
 	return String(kind).capitalize()
 
 
@@ -132,13 +132,13 @@ func _refresh_row(rank: int, delta: float) -> void:
 		# hands, so there it is no warning.
 		UiKit.write(row["count"], "crew too tired", UiKit.DIM_COLOR if kind == JobKind.SALVAGE else UiKit.WARN_COLOR)
 	elif waiting > 0:
-		UiKit.write(row["count"], "%d waiting" % waiting, UiKit.WARN_COLOR)
+		UiKit.write(row["count"], tr("%d waiting") % waiting, UiKit.WARN_COLOR)
 	elif by_arm > 0:
 		UiKit.write(row["count"], "arm at work", UiKit.GOOD_COLOR)
 	elif active > 0:
-		UiKit.write(row["count"], "%d at work" % active, UiKit.GOOD_COLOR)
+		UiKit.write(row["count"], tr("%d at work") % active, UiKit.GOOD_COLOR)
 	else:
-		UiKit.write(row["count"], "none", UiKit.DIM_COLOR)
+		UiKit.write(row["count"], tr("none"), UiKit.DIM_COLOR)
 	row["pulse"] = maxf(0.0, row["pulse"] - delta / PULSE_SECONDS)
 	row["back"].color = ROW_COLOR.lerp(UiKit.ACCENT_COLOR, 0.6 * row["pulse"])
 
@@ -186,9 +186,9 @@ func _refresh_colony_rows(colony: Colony) -> void:
 	_keep_up.disabled = colony.keep_parts >= int(rules["reserve_max"])
 	var labour := colony.labour()
 	var share := labour.x / labour.y if labour.y > 0.0 else 1.0
-	var verdict := "too much" if share > 1.0 else ("busy" if share > 0.8 else "hands free")
+	var verdict := tr("too much") if share > 1.0 else (tr("busy") if share > 0.8 else tr("hands free"))
 	var color := UiKit.WARN_COLOR if share > 1.0 else UiKit.GOOD_COLOR
-	UiKit.write(_labour_text, "Crew work: %d%% of the day, %s" % [roundi(100.0 * share), verdict], color if share > 1.0 else UiKit.TEXT_COLOR)
+	UiKit.write(_labour_text, tr("Crew work: %d%% of the day, %s") % [roundi(100.0 * share), verdict], color if share > 1.0 else UiKit.TEXT_COLOR)
 	_labour_bar.ratio = share
 	_labour_bar.fill = color
 
