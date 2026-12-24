@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/core/task_board.gd" id="4_task_board"]
 [ext_resource type="PackedScene" path="res://src/ui/result_screen.tscn" id="5_result_screen"]
 [ext_resource type="Script" path="res://src/core/auto_repair.gd" id="5_auto_repair"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="6_pause_menu"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -45,3 +46,5 @@ offset_left = 24.0
 offset_top = 16.0
 theme_override_font_sizes/font_size = 40
 text = "Day 1 / 30"
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause_menu")]

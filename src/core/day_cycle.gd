@@ -105,8 +105,10 @@ func _on_colonists_collapsed() -> void:
 
 
 # Stops time first so nothing reacting to game_ended can advance the clock.
+# The node also stops processing: after the end there is nothing to forward.
 func _end(won: bool, reason: StringName) -> void:
 	if not _running:
 		return
 	_running = false
+	set_process(false)
 	Events.game_ended.emit(won, reason)
