@@ -2,8 +2,8 @@
 
 ## External assets
 
-No downloaded third-party art, audio, fonts or code assets. AI-generated art is
-listed here.
+Downloaded assets: one font and one set of key icons. No downloaded audio or
+code. AI-generated art is listed here too.
 
 - Story 009 (colonists, `assets/art/colonists/`): generated with Meshy (paid
   plan): concept images (gpt-image-2 through Meshy), 3D models (meshy-7.1),
@@ -12,11 +12,23 @@ listed here.
 - Story 010 (room backgrounds, `assets/art/rooms/`): generated with Meshy
   (gpt-image-2 or nano-banana-pro), then muted by `tools/room_art/mute.py`.
 
+- Story 012 (start menu background): station hull and rocks
+  (`assets/art/defence/`) generated with gpt-image-2 through Meshy, taken from
+  prototype #58.
+- Story 012 (key hints): key caps in `assets/art/keys/` are the outline keys of
+  Input Prompts 1.1a by Kenney, CC0 1.0 (`assets/art/keys/LICENSE.txt`), from
+  https://kenney.nl/assets/input-prompts, copied from the unchanged files in
+  https://github.com/NodotProject/nodot.
+- Story 012 (start menu title): Saira Condensed SemiBold
+  (`assets/fonts/saira_condensed_semibold.ttf`) by The Saira Project Authors,
+  SIL OFL 1.1 (`assets/fonts/saira_condensed_OFL.txt`), from
+  https://github.com/google/fonts/tree/main/ofl/sairacondensed.
+
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn
   in code with Godot's 2D drawing calls. Nothing was downloaded, so there is no
   CC0 (or other) licensed asset to list.
-- Text uses Godot's built-in default font (Open Sans SemiBold, bundled with the
+- Other text uses Godot's built-in default font (Open Sans SemiBold, bundled with the
   engine under SIL OFL 1.1; see Godot's `COPYRIGHT.txt`). The engine itself is
   MIT licensed.
 
