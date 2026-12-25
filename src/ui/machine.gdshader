@@ -11,5 +11,6 @@ void fragment() {
 	float light = dot(pixel.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 shade = mix(pixel.rgb, vec3(light) * 0.5, grey);
 	shade = mix(shade, BLUE * (0.35 + 0.65 * light), blueprint);
-	COLOR = vec4(shade, pixel.a * mix(1.0, 0.45, blueprint)) * COLOR;
+	// Not times COLOR: that already holds the texture, so the picture would darken itself.
+	COLOR = vec4(shade, pixel.a * mix(1.0, 0.45, blueprint));
 }

@@ -434,6 +434,30 @@ func test_worn_out_colonist_finishes_the_dorm_before_sleeping() -> void:
 	assert_float(last.fatigue).is_less(last.fatigue_max)
 
 
+func test_worn_out_colonist_repairs_both_crises_of_the_dorm_before_sleeping() -> void:
+	# Arrange — the others cannot sleep, and nobody else can repair
+	_send_crew_to_bed()
+	var last: Colonist = _crew.colonists[0]
+	last.state = Colonist.State.IDLE
+	last.fatigue = last.fatigue_max - last.rise_per_sec
+	var collapses: Array[int] = [0]
+	var count := func() -> void: collapses[0] += 1
+	Events.colonists_collapsed.connect(count)
+	_break_room(_colony.map.dorm_id, CrisisKind.BREACH)
+	_break_room(_colony.map.dorm_id, CrisisKind.MALFUNCTION)
+
+	# Act
+	var is_repaired := _run_until(func() -> bool: return _director.active_crises.is_empty(), 40.0)
+	_run(5.0)
+	Events.colonists_collapsed.disconnect(count)
+
+	# Assert
+	assert_bool(is_repaired).is_true()
+	assert_int(collapses[0]).is_equal(0)
+	assert_int(last.state).is_equal(Colonist.State.RESTING)
+	assert_float(last.fatigue).is_less(last.fatigue_max)
+
+
 func test_crisis_in_a_sealed_room_only_calls_the_worker_already_inside() -> void:
 	# Arrange — two build in the lab, one on the bridge
 	_set_stocks(20.0, 30.0, 0.0)

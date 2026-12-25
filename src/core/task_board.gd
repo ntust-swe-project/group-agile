@@ -243,11 +243,27 @@ func _finish(task: WorkTask) -> void:
 		var colonist := _colonist(task.claimed_by)
 		colonist.clear_work()
 		if colonist.fatigue >= colonist.fatigue_max:
-			colonist.rest_now(colonist.rest_threshold)
+			var next := _open_dorm_repair() if colonist.mover.room_id == map.dorm_id else null
+			if next != null:
+				# Nobody can sleep in a broken dorm, so finish that first.
+				_claim(next, task.claimed_by)
+			else:
+				colonist.rest_now(colonist.rest_threshold)
 	if ops != null and JobKind.is_crisis(task.kind):
 		ops.record_repair(task.claimed_by)
 	Events.task_completed.emit(task.id, task.crisis_id)
 	job_finished.emit(task)
+
+
+# The most urgent crisis of the dorm that nobody repairs, or null. Colony mode only.
+func _open_dorm_repair() -> WorkTask:
+	var best: WorkTask = null
+	for task: WorkTask in tasks:
+		if colony == null or task.room_id != map.dorm_id or task.is_claimed() or not JobKind.is_crisis(task.kind):
+			continue
+		if best == null or rank_of(task) < rank_of(best):
+			best = task
+	return best
 
 
 func _assign_idle() -> void:
@@ -290,8 +306,8 @@ func _claim_tasks(free: Array[int], own_kind_only: bool) -> void:
 
 func _claim(task: WorkTask, index: int) -> void:
 	task.claimed_by = index
-	colonists.command_go_to(index, task.room_id)
 	_colonist(index).holds_on = colony != null and JobKind.is_crisis(task.kind) and task.room_id == map.dorm_id
+	colonists.command_go_to(index, task.room_id)
 
 
 # Nothing to do anyway, so sleep now and be fresh for the next crisis. Removes

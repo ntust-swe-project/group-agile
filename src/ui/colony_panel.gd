@@ -74,9 +74,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_right_click or event.is_action_pressed(&"ui_cancel"):
 		if placing == &"" and selected == null:
 			return
+		# With only the switches open, a right click still seals the room under it.
+		var is_for_the_room: bool = is_right_click and placing == &""
 		placing = &""
 		selected = null
-		get_viewport().set_input_as_handled()
+		if not is_for_the_room:
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if click(event.position):
 			get_viewport().set_input_as_handled()

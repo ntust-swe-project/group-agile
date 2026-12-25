@@ -65,13 +65,13 @@ func _init(p_name: String, p_mover: Mover, dorm_id: StringName, settings: Dictio
 	collapse_seconds = settings["collapse_seconds"]
 
 
-## Orders the colonist to work in [param room_id]. While exhausted or resting
-## the room is only remembered; work resumes after rest.
+## Orders the colonist to work in [param room_id]. While resting, or exhausted
+## without [member holds_on], the room is only remembered; work resumes after rest.
 func assign_work(room_id: StringName) -> void:
 	work_room = room_id
 	if state == State.RESTING:
 		return
-	if fatigue >= fatigue_max:
+	if fatigue >= fatigue_max and not holds_on:
 		_begin_rest()
 		return
 	state = State.WORKING

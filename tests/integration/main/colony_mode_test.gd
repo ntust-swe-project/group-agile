@@ -159,6 +159,28 @@ func test_click_on_a_machine_opens_its_switches() -> void:
 	assert_bool(bed.is_on).is_false()
 
 
+func test_right_click_seals_a_room_while_switches_are_open_but_not_while_placing() -> void:
+	# Arrange
+	await _start(1, true)
+	var intro: Node = _main.get_node("StationOps").get_child(0)
+	intro._close_overlay()
+	await get_tree().process_frame
+	var ops: StationOps = _main.get_node("StationOps")
+	var lab := Vector2(960, 530)
+
+	# Act / Assert — in the middle of placing it only puts the machine back
+	_panel().placing = &"recycler"
+	await _click(lab, MOUSE_BUTTON_RIGHT)
+	assert_that(_panel().placing).is_equal(&"")
+	assert_bool(ops.is_sealed(&"lab")).is_false()
+
+	# Act / Assert — with switches open it seals and closes them
+	_panel().selected = _colony.machines[0]
+	await _click(lab, MOUSE_BUTTON_RIGHT)
+	assert_object(_panel().selected).is_null()
+	assert_bool(ops.is_sealed(&"lab")).is_true()
+
+
 func test_stock_tiles_show_amount_and_change_of_all_four() -> void:
 	# Arrange
 	await _start(1, true)
