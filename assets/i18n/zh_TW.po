@@ -2,7 +2,7 @@
 # the code, the scenes and the data files, letter for letter; the placeholders
 # (%s, %d) keep their order, because GDScript fills them in order. {names} may move.
 # One word for one thing: integrity 完整度, breach 破洞, fault 故障, crisis 危機,
-# "is down" 停擺, seal 封艙, colonist 船員, work order 工作順序. People keep their names.
+# "is down" 停擺, seal 封艙, colonist 殖民者, work order 工作順序. People keep their names.
 # tests/unit/core/translation_test.gd lists what is missing here.
 msgid ""
 msgstr ""
@@ -36,7 +36,7 @@ msgid "Simple"
 msgstr "簡單模式"
 
 msgid "Set the work order and look after three colonists and the station."
-msgstr "安排工作順序，照顧三名船員和太空站。"
+msgstr "安排工作順序，照顧三名殖民者和太空站。"
 
 msgid "Colony"
 msgstr "經營模式"
@@ -60,8 +60,11 @@ msgstr "選單"
 msgid "Paused"
 msgstr "已暫停"
 
-msgid "Going back to the menu ends this run.\nThere is no saved game."
-msgstr "回到選單會結束這一局。\n遊戲沒有存檔。"
+msgid "Going back to the menu ends this run."
+msgstr "回到選單會結束這一局。"
+
+msgid "There is no saved game."
+msgstr "遊戲沒有存檔。"
 
 msgid "Continue"
 msgstr "繼續"
@@ -167,7 +170,7 @@ msgstr "建造點：%d（每個模組 %d）"
 
 # --- Colonists
 msgid "Colonists"
-msgstr "船員"
+msgstr "殖民者"
 
 msgid "MOVING"
 msgstr "移動中"
@@ -249,7 +252,7 @@ msgid "Take a break"
 msgstr "休息"
 
 msgid "Fatigue {min_fatigue}+: drop work, sleep to {rest_to}"
-msgstr "疲勞 {min_fatigue} 以上放下工作，睡到 {rest_to}"
+msgstr "讓疲勞 {min_fatigue} 以上的人放下工作去睡，睡到 {rest_to}"
 
 msgid "Seal room"
 msgstr "封艙"
@@ -318,13 +321,13 @@ msgid ""
 "Space: pause (orders still work)     1 2 3: speed     M: sound\n"
 "Q: overtime     E: take a break"
 msgstr ""
-"守住太空站，撐到最後一天。你不能直接指揮個別船員。\n"
+"守住太空站，撐到最後一天。你不能直接指揮個別殖民者。\n"
 "\n"
-"左鍵點房間：有空的船員會先去那裡，並在那裡待命。\n"
+"左鍵點房間：有空的殖民者會先去那裡，並在那裡待命。\n"
 "右鍵點房間：封艙。一段時間內不會受損，但也沒有人會再進去。\n"
 "「封艙」按鈕會封住優先房間。已經在裡面的人會繼續工作。\n"
 "受損的房間會停止運作，房間名稱下方會寫出影響。\n"
-"船員累了會自己去睡覺，別讓宿舍在這時候受損。\n"
+"殖民者累了會自己去睡覺，別讓宿舍在這時候受損。\n"
 "每天會得到建造點，可以蓋「自動」模組，它會自己修好故障。\n"
 "每 %d 天可以從 %d 項升級中選一項。\n"
 "\n"
@@ -396,7 +399,7 @@ msgid "Integrity depleted"
 msgstr "完整度歸零"
 
 msgid "All colonists collapsed"
-msgstr "所有船員都累倒了"
+msgstr "所有殖民者都累倒了"
 
 msgid "Days survived: "
 msgstr "撐過天數："
@@ -405,10 +408,10 @@ msgid "Integrity: "
 msgstr "完整度："
 
 msgid "Colonists: "
-msgstr "船員："
+msgstr "殖民者："
 
 msgid "Colonists:"
-msgstr "船員："
+msgstr "殖民者："
 
 msgid "  %s: %s"
 msgstr "  %s：%s"
@@ -417,7 +420,7 @@ msgid "Grade: %s  (%d / 100)"
 msgstr "評等：%s（%d / 100）"
 
 msgid "Repairs: %d by colonists, %d by modules"
-msgstr "維修次數：船員 %d，模組 %d"
+msgstr "維修次數：殖民者 %d，模組 %d"
 
 msgid "Play again"
 msgstr "再玩一次"

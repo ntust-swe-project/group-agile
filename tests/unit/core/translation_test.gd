@@ -112,6 +112,9 @@ func test_every_text_in_the_scenes_is_translated() -> void:
 				texts.append(found.get_string(1).c_unescape())
 	assert_int(texts.size()).is_greater(10)
 	_assert_translated(texts)
+	# Git on Windows may check a scene out with CRLF line ends. A text over two
+	# lines then holds a \r and no longer matches its entry: use two labels.
+	assert_array(texts.filter(func(text: String) -> bool: return text.contains("\n"))).is_empty()
 
 
 # --- the entries work ---------------------------------------------------------
