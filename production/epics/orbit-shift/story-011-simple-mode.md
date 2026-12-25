@@ -1,13 +1,13 @@
 # Story 011: 簡單模式：優先房間、站務指令與升級
 
 > **Epic**: Orbit Shift（軌道值班）MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Issue**: #61
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-12-25
 
 ## Context
 
@@ -39,7 +39,7 @@
 - [x] 提示音可靜音
 - [x] 遊戲第 1～3 天，每天玩家至少有一次有意義的選擇（指令、優先房間、升級或蓋模組）
 - [x] 數值都在資料檔；規則有自動測試
-- [ ] `godot --path .` 開起來就玩得到，並由作者以外的人實際玩過前 3 天
+- [x] `godot --path .` 開起來就玩得到，並由作者以外的人實際玩過前 3 天（anitaaa17，兩輪，[試玩留言](https://github.com/ntust-swe-project/group-agile/issues/61#issuecomment-8044607938)）
 
 ---
 
@@ -78,7 +78,7 @@
 **Required evidence**:
 - Logic: `tests/unit/core/` 自動測試通過；另附遊玩截圖於 `production/qa/evidence/`
 
-**Status**: [x] `tests/unit/core/station_ops_test.gd`、`tests/integration/main/`；`production/qa/evidence/story-011-simple-mode-evidence.md`（試玩還沒做）
+**Status**: [x] `tests/unit/core/station_ops_test.gd`、`tests/integration/main/`；`production/qa/evidence/story-011-simple-mode-evidence.md`
 
 ---
 
@@ -86,3 +86,10 @@
 
 - Depends on: `production/epics/orbit-shift/story-005-automation.md`, `production/epics/orbit-shift/story-009-prerendered-colonists.md`
 - Unlocks: `production/epics/orbit-shift/story-013-language.md`, `production/epics/orbit-shift/story-014-colony-economy.md`, `production/epics/orbit-shift/story-017-formal-ui.md`
+
+## Completion Notes
+**Completed**: 2026-12-25
+**Criteria**: 11/11
+**Deviations**: 試玩兩輪都在第 21 天輸，玩起來卻覺得簡單、看不出快輸了；PO 在 #61 決定先合，平衡之後處理。試玩的版本不含 code review 的 3 個修正。
+**Test Evidence**: `production/qa/evidence/story-011-simple-mode-evidence.md`；全套 368/368
+**Reviewed by**: AI `/code-review`（3 個問題已修）；尚無組員 review，等 PR
