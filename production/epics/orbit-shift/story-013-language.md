@@ -84,6 +84,6 @@
 ## Completion Notes
 **Completed**: 2026-12-25
 **Criteria**: 6/6
-**Deviations**: 開場說明面板高度 590 改成 630，英文才不會超出面板；另改了 `src/CLAUDE.md`、`EPIC.md`（寫下顯示文字的規則）與兩個既有測試檔。還沒有人用真的滑鼠點過切換按鈕，等 anitaaa17 試玩。
-**Test Evidence**: `production/qa/evidence/story-013-language-evidence.md`；全套 391/391
+**Deviations**: 開場說明面板高度 590 改成 630，英文才不會超出面板；另改了 `src/CLAUDE.md`、`EPIC.md`（寫下顯示文字的規則）與兩個既有測試檔。anitaaa17 在 Windows 試玩後，修了暫停選單漏翻的一句（CRLF），用詞改成「殖民者」。
+**Test Evidence**: `production/qa/evidence/story-013-language-evidence.md`；全套 391/391（LF 與 CRLF 取出各跑一次）
 **Reviewed by**: self, no independent review；等 PR review

@@ -33,13 +33,15 @@
 | 拿掉一句的 `tr()` | `test_every_text_that_is_put_together_or_drawn_goes_through_tr`、`test_no_english_is_left_on_any_chinese_screen` |
 | 用了字型沒有的字 | `test_the_font_has_every_character` |
 | 把「封艙」換成很長的句子 | `test_no_text_leaves_its_panel_or_the_screen` |
+| 場景裡的一句字中間換行（Windows 取出成 CRLF 就對不到翻譯） | `test_every_text_in_the_scenes_is_translated` |
 
 ## 決定
 
 | 項目 | 決定 | 誰 |
 | --- | --- | --- |
 | 切換按鈕 | 按鈕顯示另一種語言的名稱；遊戲中固定在「選單」按鈕下方，按一下就換 | AI 提出 |
-| 用詞 | 沿用原型 #52 的用詞：breach 破洞、fault 故障、seal 封艙、colonist 船員；integrity 用「完整度」 | AI 提出 |
+| 用詞 | 沿用原型 #52 的用詞：breach 破洞、fault 故障、seal 封艙；integrity 用「完整度」 | AI 提出 |
+| 船員改稱「殖民者」 | 和 game brief、story、報告一致 | anitaaa17（PR #78 review） |
 | 遊戲名稱 | 維持 ORBIT SHIFT | 沿用原型 |
 | 自動測試 | 一律跑英文，不讀也不寫玩家的設定檔 | 沿用原型 |
 
@@ -47,7 +49,6 @@
 
 - 結算畫面沒有切換按鈕，回選單後可以切換。
 - 人物頭上的狀態代號（W、Z 等）與人名縮寫不翻譯，和提案 #57 一致。
-- 還沒有用真的滑鼠點過切換按鈕：測試送的是滑鼠事件，實際執行時用鍵盤操作。
 - 截圖用軟體繪圖（OpenGL）拍；遊戲預設是 Forward+。
 
 ## 簽核
@@ -55,4 +56,4 @@
 | 角色 | 簽核 | 誰 | 日期 |
 | --- | --- | --- | --- |
 | 畫面負責人（PO） | [x] 接受翻譯結果，之後有問題再補修正；同意由 AI 代為逐項驗收 | yichieh-chen | 2026-12-25 |
-| 試玩（作者以外） | [ ] 待試玩：真的滑鼠點切換按鈕、漏翻、字被切掉 | anitaaa17 | |
+| 試玩（作者以外） | [x] 在 Windows 用滑鼠試玩：切換、記住選擇、版面、人名都通過；暫停選單漏翻一句與兩個用詞已照 review 修改 | anitaaa17 | 2026-12-25 |
