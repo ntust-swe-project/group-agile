@@ -1,13 +1,13 @@
 # Story 013: 介面支援中文與英文切換
 
 > **Epic**: Orbit Shift（軌道值班）MVP
-> **Status**: Ready
+> **Status**: In Progress
 > **Issue**: #63
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-12-25
 
 ## Context
 
@@ -29,12 +29,12 @@
 
 *From Issue #57:*
 
-- [ ] 預設繁體中文，選單與遊戲中都能切換英文；切換後不用重開局，並記住選擇
-- [ ] 中文字型內建，不靠玩家電腦的字型；來源與授權寫進 `CREDITS.md`
-- [ ] 人名維持英文（Ava、Ben、Cleo）
-- [ ] 有測試檢查每一句顯示文字都有對應翻譯
-- [ ] 只改顯示文字，不改規則與數值
-- [ ] 兩種語言都沒有文字被切掉或超出面板
+- [x] 預設繁體中文，選單與遊戲中都能切換英文；切換後不用重開局，並記住選擇
+- [x] 中文字型內建，不靠玩家電腦的字型；來源與授權寫進 `CREDITS.md`
+- [x] 人名維持英文（Ava、Ben、Cleo）
+- [x] 有測試檢查每一句顯示文字都有對應翻譯
+- [x] 只改顯示文字，不改規則與數值
+- [x] 兩種語言都沒有文字被切掉或超出面板
 
 ---
 
@@ -54,9 +54,11 @@
 
 ## Files
 
-- `src/ui/language.gd`
-- `assets/fonts/`、`CREDITS.md`
-- `tests/unit/core/translation_test.gd`
+- `src/ui/language.gd`（autoload `Language`）、`src/ui/language_button.gd`、`project.godot`
+- `assets/i18n/zh_TW.po`、`assets/fonts/`、`tools/font/subset.py`、`CREDITS.md`
+- `src/ui/start_menu.tscn`、`src/ui/pause_menu.tscn`（切換按鈕）
+- `src/ui/` 其他畫面與 `src/core/station_ops.gd`（文字過 `tr()`）
+- `tests/unit/core/translation_test.gd`、`tests/integration/main/language_test.gd`
 
 ## QA Test Cases
 
@@ -70,7 +72,7 @@
 **Required evidence**:
 - UI: 兩種語言的畫面截圖，保留於 `production/qa/evidence/`，並由負責人簽核
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/story-013-language-evidence.md`（待 PO 簽核）
 
 ---
 
