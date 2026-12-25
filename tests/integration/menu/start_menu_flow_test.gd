@@ -113,6 +113,18 @@ func test_menu_down_from_last_mode_reaches_quit() -> void:
 	assert_object(below).is_same(_scene.get_node("%QuitButton"))
 
 
+func test_menu_language_button_is_reached_with_the_arrow_keys_and_back() -> void:
+	# Arrange
+	_open(SceneFlow.MENU_SCENE)
+	await _next_frame()
+	var card: Button = _scene.get_node("%ModeList").get_child(0)
+	var language: Button = _scene.get_node("%LanguageButton")
+
+	# Assert
+	assert_object(card.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(language)
+	assert_object(language.find_valid_focus_neighbor(SIDE_LEFT)).is_same(card)
+
+
 func test_menu_to_run_and_back_starts_a_fresh_run() -> void:
 	# Arrange — a run with some progress and damage
 	_open(SceneFlow.MENU_SCENE)
