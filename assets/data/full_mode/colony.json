@@ -1,0 +1,116 @@
+{
+	"start": {
+		"food": 5, "parts": 12, "waste": 6, "signal": 60, "quiet_seconds": 25,
+		"machines": [["grow_bed", "garden", 0], ["antenna", "bridge", 0]]
+	},
+	"caps": {"food": 20, "parts": 30, "waste": 40, "signal": 100},
+	"slots_per_room": 2,
+	"core": {"room": "engine", "power": 6, "power_when_down": 3},
+	"refund": 0.5,
+	"crisis_damage": 0.72,
+	"default_priority": ["breach", "malfunction", "grow", "build", "recycle", "uplink", "patch", "salvage"],
+	"jobs": {
+		"breach": {"name": "Breach", "seconds": 6},
+		"malfunction": {"name": "Fault", "seconds": 6},
+		"grow": {"name": "Grow food", "seconds": 12},
+		"build": {"name": "Build", "seconds": 12},
+		"recycle": {"name": "Recycle", "seconds": 10},
+		"uplink": {"name": "Uplink", "seconds": 10},
+		"patch": {"name": "Patch hull", "seconds": 14},
+		"salvage": {"name": "Salvage", "seconds": 18}
+	},
+	"palette": ["recycler", "grow_bed", "burner", "solar", "arm", "antenna", "lounge", "bunk"],
+	"machines": {
+		"grow_bed": {"name": "Grow bed", "home": "garden", "cost": 6, "build_seconds": 12, "power": -2,
+			"cycle_seconds": 26, "job": "grow", "out": {"food": 2, "waste": 1}, "home_out": {"food": 1},
+			"auto": {"stock": "food", "run": "below", "limit": 10, "step": 2, "min": 2, "max": 20},
+			"good": "+2 food per harvest", "bad": "+1 waste, crew work"},
+		"recycler": {"name": "Recycler", "home": "storage", "cost": 6, "build_seconds": 12, "power": -2,
+			"cycle_seconds": 4, "job": "recycle", "in": {"waste": 3}, "out": {"parts": 1}, "home_out": {"parts": 1},
+			"auto": {"stock": "parts", "run": "below", "limit": 20, "step": 2, "min": 2, "max": 30},
+			"good": "3 waste -> 1 part", "bad": "much crew work"},
+		"antenna": {"name": "Antenna", "home": "bridge", "cost": 5, "build_seconds": 10, "power": -1,
+			"cycle_seconds": 20, "job": "uplink", "out": {"signal": 8}, "home_out": {"signal": 4},
+			"auto": {"stock": "signal", "run": "below", "limit": 80, "step": 10, "min": 10, "max": 100},
+			"good": "+8 contact per uplink", "bad": "hurt by solar storms"},
+		"burner": {"name": "Burner", "home": "engine", "cost": 6, "build_seconds": 12, "power": 2, "home_power": 1,
+			"cycle_seconds": 12, "in": {"waste": 1},
+			"auto": {"stock": "waste", "run": "above", "limit": 3, "step": 1, "min": 0, "max": 20},
+			"good": "+2 power", "bad": "burns waste you could recycle"},
+		"solar": {"name": "Solar wing", "home": "engine", "rooms": ["engine", "bridge", "garden"], "cost": 7,
+			"build_seconds": 14, "power": 3, "home_power": 1, "solar": true,
+			"good": "+3 power, no fuel", "bad": "0 in a solar storm"},
+		"arm": {"name": "Service arm", "cost": 8, "build_seconds": 16, "power": -2, "arm_speed": 1.0,
+			"good": "does this room's jobs", "bad": "takes a slot"},
+		"lounge": {"name": "Lounge", "home": "dorm", "rooms": ["dorm"], "cost": 6, "build_seconds": 12, "power": -1,
+			"mood": 15, "good": "mood +15", "bad": "first to lose power"},
+		"bunk": {"name": "Bunk", "home": "dorm", "rooms": ["dorm"], "cost": 5, "build_seconds": 10, "power": 0,
+			"beds": 1, "good": "bed for a newcomer", "bad": "one more to feed"}
+	},
+	"crew": {
+		"base_beds": 3, "max": 5, "meal_every": 60, "first_meal": 15, "meal_stagger": 20,
+		"meal_food": 1, "meal_waste": 2, "hungry_work": 0.7,
+		"mood_start": 70, "mood_base": 60, "mood_per_second": 0.5,
+		"mood": {"hungry": -35, "filthy": -15, "overtime": -20, "no_contact": -15, "crowded": -20,
+			"dorm_damaged": -15, "hull_failing": -10, "well_fed": 5},
+		"hungry_levels": 2, "well_fed_from": 8, "fear_below_hull": 40,
+		"strained_below": 25, "strained_work": 0.8, "inspired_above": 72, "inspired_work": 1.15,
+		"breakdown_at": 15, "breakdown_seconds": 40, "breakdown_mood": 35,
+		"routine_max_fatigue": 70, "idle_rest_from": 30, "crisis_rest_from": 70,
+		"skill_jobs": 6, "skill_step": 0.15, "skill_max": 3
+	},
+	"traits": {
+		"big_eater": {"name": "Big eater", "text": "Eats 2 meals, works 25% faster", "eat": 2, "work": 1.25},
+		"green_thumb": {"name": "Green thumb", "text": "Grows food 60% faster", "kinds": ["grow"], "kind_speed": 1.6},
+		"tinkerer": {"name": "Tinkerer", "text": "Builds and recycles 40% faster", "kinds": ["build", "recycle"], "kind_speed": 1.4},
+		"stargazer": {"name": "Stargazer", "text": "Mood +15 while contact is above 50", "signal_above": 50, "signal_mood": 15},
+		"neat_freak": {"name": "Neat freak", "text": "Patches 60% faster, hates filth", "kinds": ["patch"], "kind_speed": 1.6, "filthy_mood": -15},
+		"deep_sleeper": {"name": "Deep sleeper", "text": "Rests twice as fast", "fatigue_fall": 2.0},
+		"thrill_seeker": {"name": "Thrill seeker", "text": "Overtime does not hurt mood", "overtime_mood": 20}
+	},
+	"newcomers": {
+		"days": [5, 11], "choices": 2, "min_signal": 30, "decline_parts": 6,
+		"people": [
+			{"name": "Dax", "title": "Hull hand", "specialty": "breach", "specialty_speed": 1.4, "sprite": 1, "hue": 0.35},
+			{"name": "Emi", "title": "Botanist", "specialty": "grow", "specialty_speed": 1.4, "sprite": 0, "hue": 0.55},
+			{"name": "Finn", "title": "Mechanic", "specialty": "recycle", "specialty_speed": 1.4, "sprite": 1, "hue": 0.7},
+			{"name": "Gia", "title": "Signaller", "specialty": "uplink", "specialty_speed": 1.4, "sprite": 2, "hue": 0.45}
+		]
+	},
+	"waste": {"per_crisis": 1, "filthy_above": 18, "foul_above": 28, "fault_every": 30, "foul_fault_every": 15},
+	"wear": {"machines_per_fault": 4},
+	"breach": {"parts": 1, "no_parts_speed": 0.5},
+	"patch": {"parts": 3, "integrity": 3, "below": 94, "reserve": 8, "reserve_step": 2, "reserve_max": 28, "first_room": "storage"},
+	"salvage": {"room": "storage", "parts": 1, "waste": 1, "below": 20, "open": 1, "max_fatigue": 35},
+	"signal": {"decay_per_day": 14, "supply_min": 40, "forecast_min": 25, "no_contact_below": 20, "lost_seconds": 90, "supply_parts": 4, "supply_waste": 2},
+	"waves": {
+		"announce_days": 2, "start_second": 20, "breach_gap_seconds": 3, "floor_names": ["Upper floor", "Lower floor"],
+		"names": {"debris": "Debris field", "storm": "Solar storm", "both": "Debris and storm"},
+		"storm_seconds": 30, "antenna_on_loss": 25,
+		"list": [
+			{"day": 3, "type": "debris", "seconds": 21, "pace": 1, "practice": 1.5, "rocks": {"small": 7, "big": 3, "gold": 1}},
+			{"day": 6, "type": "debris", "seconds": 21, "pace": 1.1, "rocks": {"small": 5, "big": 4, "gold": 1}},
+			{"day": 9, "type": "debris", "seconds": 22, "pace": 1.2, "tough": 1, "rocks": {"small": 6, "big": 4, "gold": 1, "capsule": 1}},
+			{"day": 10, "type": "storm"},
+			{"day": 14, "type": "debris", "seconds": 24, "pace": 1.4, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 5, "fast": 2, "gold": 1, "capsule": 1}},
+			{"day": 17, "type": "debris", "seconds": 24, "pace": 1.45, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 5, "fast": 2, "gold": 1, "capsule": 1}},
+			{"day": 18, "type": "storm"},
+			{"day": 22, "type": "debris", "seconds": 26, "pace": 1.5, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 8, "fast": 3, "gold": 2, "capsule": 1}},
+			{"day": 25, "type": "debris", "seconds": 26, "pace": 1.55, "tough": 1, "peak": 3, "rocks": {"small": 5, "big": 7, "fast": 3, "gold": 2, "capsule": 1}},
+			{"day": 26, "type": "storm"},
+			{"day": 30, "type": "both", "seconds": 28, "pace": 1.55, "tough": 1, "peak": 4, "rocks": {"small": 6, "big": 10, "fast": 4, "gold": 2, "capsule": 1}}
+		]
+	},
+	"score": {"win_base": 50, "integrity": 20, "mood": 15, "signal": 10, "crew": 5, "loss_max": 45},
+	"headline": {"hull_below": 40, "worn_below": 60, "food_days": 2, "quiet_seconds": 60, "wave_days": 1, "power_tight": 1},
+	"goals": [
+		{"text": "Click RECYCLER, then the glowing slot in Storage: waste becomes parts", "built": ["recycler"]},
+		{"text": "Build a SERVICE ARM in Storage: it works while the crew sleep", "built": ["arm"]},
+		{"text": "Power is almost full: build a BURNER or SOLAR WING in the Engine", "built": ["burner", "solar"], "when": "power_tight"},
+		{"text": "Build a BUNK in the Dorm: a bed for the next person who wants to join", "built": ["bunk"]},
+		{"text": "Collect spare parts: everything above SAVE FOR BUILDING patches the hull", "patched": 1},
+		{"text": "More mouths to feed: build a second GROW BED in the Garden", "built": ["grow_bed"], "count": 2},
+		{"text": "Build a LOUNGE in the Dorm: people in a good mood work faster", "built": ["lounge"]},
+		{"text": "Fill the free slots: more RECYCLERS and SERVICE ARMS free the crew for the hull", "built": ["recycler", "arm"], "machines": 10}
+	]
+}

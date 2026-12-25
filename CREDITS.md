@@ -34,6 +34,14 @@ code. AI-generated art is listed here too.
 - Story 014 (machines in Colony mode, `assets/art/machines/`): generated with
   gpt-image-2 through Meshy and cut by `tools/machine_art/cut.py`, taken from
   prototype #56. The stock icons are drawn in code.
+- Full colony mode (from prototypes #52, #56 and #58): its room backgrounds
+  (`assets/art/rooms/full_mode/`), crew picture (`assets/art/portraits/crew.webp`),
+  extra machines, gun, rocks and capsule were generated with gpt-image-2 or
+  nano-banana-pro through Meshy and cut by `tools/machine_art/cut.py` and
+  `tools/defence_art/cut.py`. The extra colonist motions
+  (`assets/art/colonists/full_mode/`) come from Meshy's text-to-motion and
+  animation library. Newcomers are recoloured in a shader. Its sound effects are
+  synthesised by `tools/sfx/make_sfx.py`; no samples.
 
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn

@@ -44,6 +44,12 @@ msgstr "經營模式"
 msgid "Build machines that feed, power and repair the station."
 msgstr "蓋機器來供應食物、電力和維修，讓太空站運作。"
 
+msgid "Full colony"
+msgstr "完整經營模式"
+
+msgid "Colony plus moods, newcomers, solar storms and a meteor gun."
+msgstr "再加上心情、新成員、太陽風暴，隕石來時親自操作砲塔。"
+
 msgid "Quit"
 msgstr "離開"
 

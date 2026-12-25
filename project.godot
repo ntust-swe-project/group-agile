@@ -33,7 +33,7 @@ window/stretch/aspect="keep"
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://assets/i18n/zh_TW.po")
+locale/translations=PackedStringArray("res://assets/i18n/zh_TW.po", "res://assets/i18n/full_mode_zh_TW.po")
 locale/fallback="en"
 
 [rendering]

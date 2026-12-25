@@ -15,6 +15,8 @@
 
 放本組的產出：需求分析、設計文件、UML、會議與客戶訪談紀錄、AI 使用紀錄，以及 prototype 程式碼。
 
+> 這份是 `feat/64-colony-economy` 與 `chore/52-playable-prototype` 的合併版，選單裡有三種模式。執行方式與差別見 [docs/combined-build.md](docs/combined-build.md)。
+
 ## 規則重點
 
 - **不要**在本 repo 另存 `VISION.md` 副本。起始文件只有 `project-common` 那一份，定案後要改須經三組同意。

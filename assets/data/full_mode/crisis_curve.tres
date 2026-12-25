@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FullCrisisCurve" format=3]
+
+[ext_resource type="Script" path="res://src/full_mode/core/crisis_curve.gd" id="1_curve"]
+
+[resource]
+script = ExtResource("1_curve")
+base_crises = 2.0
+growth_per_day = 0.35
+min_crises_per_day = 2
+max_crises_per_day = 11
+breach_weight = 1.0
+malfunction_weight = 1.0
+breach_damage_per_second = 0.5
+malfunction_damage_per_second = 0.2
+min_start_delay_seconds = 3.0
+latest_start_day_fraction = 0.8
+first_crisis_latest_seconds = 15.0

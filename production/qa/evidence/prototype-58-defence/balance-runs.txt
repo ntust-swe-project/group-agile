@@ -1,0 +1,12 @@
+# Merged game (colony + meteor defence), simulate.gd, crisis_damage 0.72.
+# Seeds not used for tuning. 'lost {day: runs}', 'big' = share of big rocks stopped.
+C bad_order: 0/24 = 0%  lost {8: 2, 9: 13, 10: 4, 11: 3, 12: 2} big 0.86
+C builder: 0/24 = 0%  lost {14: 1, 15: 1, 17: 1, 18: 2, 20: 2, 21: 1, 22: 5, 25: 6, 26: 1, 27: 2, 29: 1, 30: 1} big 0.77
+C idle: 0/24 = 0%  lost {6: 1, 8: 8, 9: 15} big 0.00
+C no_recycler: 0/24 = 0%  lost {11: 2, 12: 9, 13: 7, 14: 6} big 0.80
+C novice: 20/48 = 42%  lost {23: 2, 25: 2, 26: 3, 27: 1, 28: 2, 29: 4, 30: 14} big 0.73
+C random_cards: 20/36 = 56%  lost {22: 1, 25: 2, 27: 1, 29: 1, 30: 11} big 0.73
+C sensible: 41/48 = 85%  lost {28: 1, 30: 6} big 0.71
+C sensible_auto: 28/36 = 78%  lost {29: 2, 30: 6} big 0.48
+C sensible_noshoot: 0/24 = 0%  lost {12: 1, 14: 10, 16: 4, 17: 2, 21: 1, 22: 6} big 0.00
+C sensible_sharp: 35/36 = 97%  lost {30: 1} big 0.79

@@ -54,15 +54,15 @@ text = "Keep the station alive for 30 days."
 [node name="Column" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 120.0
-offset_top = 350.0
+offset_top = 322.0
 offset_right = 980.0
-offset_bottom = 700.0
-theme_override_constants/separation = 18
+offset_bottom = 672.0
+theme_override_constants/separation = 12
 
 [node name="ModeList" type="VBoxContainer" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Footer" type="HBoxContainer" parent="Column"]
 layout_mode = 2

@@ -13,6 +13,13 @@
 			"description": "Build machines that feed, power and repair the station.",
 			"scene": "res://src/colony.tscn",
 			"available": true
+		},
+		{
+			"id": "full_colony",
+			"name": "Full colony",
+			"description": "Colony plus moods, newcomers, solar storms and a meteor gun.",
+			"scene": "res://src/full_mode/main.tscn",
+			"available": true
 		}
 	]
 }
