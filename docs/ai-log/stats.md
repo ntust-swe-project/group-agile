@@ -43,7 +43,7 @@
 | --- | --- | --- |
 | yichieh-chen（作者名 `EJChen`） | 52 / 72 | 上次之後新增的 4 個都是 merge commit，沒有新的 AI commit |
 | yichieh-chen（作者名 `Claude`） | 31 / 31 | 雲端 session 的 commit。上次之後的 6 個（PR #45、#68）對應第 40、41、55 筆；更早的 25 個沒有逐一比對 |
-| anitaaa17 | 17 / 21 | 上次之後的 9 個（PR #42、#48 與 ai-log）對應第 6～10 筆，其中 3 個見下方待確認 |
+| anitaaa17 | 17 / 21 | 上次之後的 9 個（PR #42、#48 與 ai-log）對應第 6～10 筆，其中 3 個見下方「已由本人確認」 |
 | eden2289 | 37 / 37 | 上次之後的 5 個（PR #40、#55）對應第 22～24 筆 |
 
 - 更正：上次的表漏了作者名是 `Claude` 的 25 個 commit。它們都有 footer，內容是流程工具、骨架與 yichieh-chen 的 ai-log。
@@ -51,12 +51,12 @@
 - 沒有 AI footer 的 commit 是 merge commit 與手動操作（例如 `Merge pull request`），不需要記。
 - 筆數差距大（42／10／24）主要是工作量分配：EJ 兼 PO（拆 story、看板、提案流程、review）。
 
-### 待本人確認
+### 已由本人確認
 
-不一定是漏記：沒用 AI 就不用記，依 review 修改也可以併在原本那筆。
+核對時找到的缺口，本人都已回覆。補記的列在這次的截止點之後才 merge，留到下次統計再算。
 
-- **yichieh-chen**：PR #42 的 review（2026-11-14 退回、2026-12-23 approve）與 PR #48 的 approve 沒有對應列。編號從 41 跳到 55；第 42 筆在還沒 merge 的 PR #50，43～54 在 repo 裡找不到。
-- **anitaaa17**：2026-12-23 依 review 修改 Retro 的 3 個 commit（`8cb67b2`、`68571a7`、`b59dbca`）有 AI footer，最接近的是 2026-11-21 的第 10 筆；PR #45 的 approve（2026-11-19）沒有對應列。
+- **yichieh-chen**：PR #42 的兩次 review（2026-11-15 退回、2026-12-23 approve）與 PR #48 的 approve 是漏記，已補在第 57～59 筆（PR #74）。編號 43～54 是 HW5 Part B 的紀錄，記在作業繳交的那份 ai-log，不屬於這個 repo；PR #50 的第 42 筆會在 merge 前改號。
+- **anitaaa17**：PR #45 的 review（2026-11-19）與 2026-12-23 依 review 修改 Retro 的 3 個 commit（`8cb67b2`、`68571a7`、`b59dbca`）有用 AI，已補在第 13、14 筆（PR #73）。
 
 ## `API`／`INV` 為什麼都是 0
 
