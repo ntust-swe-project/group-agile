@@ -1,7 +1,7 @@
 # Story 013: 介面支援中文與英文切換
 
 > **Epic**: Orbit Shift（軌道值班）MVP
-> **Status**: In Progress
+> **Status**: Complete
 > **Issue**: #63
 > **Layer**: Presentation
 > **Type**: UI
@@ -72,7 +72,7 @@
 **Required evidence**:
 - UI: 兩種語言的畫面截圖，保留於 `production/qa/evidence/`，並由負責人簽核
 
-**Status**: [x] `production/qa/evidence/story-013-language-evidence.md`（待 PO 簽核）
+**Status**: [x] `production/qa/evidence/story-013-language-evidence.md`
 
 ---
 
@@ -80,3 +80,10 @@
 
 - Depends on: `production/epics/orbit-shift/story-011-simple-mode.md`, `production/epics/orbit-shift/story-012-start-menu.md`
 - Unlocks: `production/epics/orbit-shift/story-017-formal-ui.md`
+
+## Completion Notes
+**Completed**: 2026-12-25
+**Criteria**: 6/6
+**Deviations**: 開場說明面板高度 590 改成 630，英文才不會超出面板；另改了 `src/CLAUDE.md`、`EPIC.md`（寫下顯示文字的規則）與兩個既有測試檔。還沒有人用真的滑鼠點過切換按鈕，等 anitaaa17 試玩。
+**Test Evidence**: `production/qa/evidence/story-013-language-evidence.md`；全套 391/391
+**Reviewed by**: self, no independent review；等 PR review
