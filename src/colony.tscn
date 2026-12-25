@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://src/core/day_cycle.gd" id="2_day_cycle"]
+[ext_resource type="Script" path="res://src/core/station_integrity.gd" id="3_integrity"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://src/core/station.gd" id="2_station"]
+[ext_resource type="Script" path="res://src/core/colonists.gd" id="3_colonists"]
+[ext_resource type="Script" path="res://src/core/crisis_director.gd" id="4_crisis_director"]
+[ext_resource type="Script" path="res://src/core/task_board.gd" id="4_task_board"]
+[ext_resource type="PackedScene" path="res://src/ui/result_screen.tscn" id="5_result_screen"]
+[ext_resource type="Script" path="res://src/core/colony.gd" id="5_colony"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="6_pause_menu"]
+[ext_resource type="Script" path="res://src/core/station_ops.gd" id="6_ops"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="DayCycle" type="Node" parent="."]
+script = ExtResource("2_day_cycle")
+
+[node name="StationIntegrity" type="Node" parent="."]
+script = ExtResource("3_integrity")
+
+[node name="Station" type="Node" parent="."]
+script = ExtResource("2_station")
+
+[node name="Colonists" type="Node" parent="."]
+script = ExtResource("3_colonists")
+
+[node name="TaskBoard" type="Node" parent="."]
+script = ExtResource("4_task_board")
+
+[node name="CrisisDirector" type="Node" parent="."]
+script = ExtResource("4_crisis_director")
+curve_path = "res://assets/data/crisis_curve_colony.tres"
+
+[node name="StationOps" type="Node" parent="."]
+script = ExtResource("6_ops")
+
+[node name="ResultScreen" parent="." instance=ExtResource("5_result_screen")]
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
+
+[node name="StatusLabel" type="Label" parent="Hud"]
+offset_left = 24.0
+offset_top = 16.0
+theme_override_font_sizes/font_size = 40
+text = "Day 1 / 30"
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause_menu")]
+
+[node name="Colony" type="Node" parent="."]
+script = ExtResource("5_colony")

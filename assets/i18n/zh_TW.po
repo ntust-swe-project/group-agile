@@ -2,7 +2,7 @@
 # the code, the scenes and the data files, letter for letter; the placeholders
 # (%s, %d) keep their order, because GDScript fills them in order. {names} may move.
 # One word for one thing: integrity 完整度, breach 破洞, fault 故障, crisis 危機,
-# "is down" 停擺, seal 封艙, colonist 殖民者, work order 工作順序. People keep their names.
+# "is down" 停擺, power 電力, parts 零件, waste 廢棄物, machine 機器, seal 封艙, colonist 殖民者, work order 工作順序. People keep their names.
 # tests/unit/core/translation_test.gd lists what is missing here.
 msgid ""
 msgstr ""
@@ -41,8 +41,8 @@ msgstr "安排工作順序，照顧三名殖民者和太空站。"
 msgid "Colony"
 msgstr "經營模式"
 
-msgid "Adds power, food and machines. You fire the gun at meteors."
-msgstr "加入電力、食物和機器，隕石來襲時由你開砲。"
+msgid "Build machines that feed, power and repair the station."
+msgstr "蓋機器來供應食物、電力和維修，讓太空站運作。"
 
 msgid "Quit"
 msgstr "離開"
@@ -424,3 +424,235 @@ msgstr "維修次數：殖民者 %d，模組 %d"
 
 msgid "Play again"
 msgstr "再玩一次"
+
+# --- Machines and goals of Colony mode (assets/data/colony.json)
+msgid "Recycler"
+msgstr "回收機"
+
+msgid "3 waste -> 1 part"
+msgstr "3 廢棄物 → 1 零件"
+
+msgid "Storage: 2 parts"
+msgstr "倉庫：2 零件"
+
+msgid "Needs a lot of crew work"
+msgstr "很花人力"
+
+msgid "Grow bed"
+msgstr "種植櫃"
+
+msgid "+2 food"
+msgstr "+2 食物"
+
+msgid "Garden: +3 food"
+msgstr "溫室：+3 食物"
+
+msgid "Leaves 1 waste"
+msgstr "留下 1 廢棄物"
+
+msgid "Burner"
+msgstr "燃燒爐"
+
+msgid "Burns waste for power"
+msgstr "燒廢棄物發電"
+
+msgid "Engine: +3 power"
+msgstr "引擎室：+3 電力"
+
+msgid "Burns what you could recycle"
+msgstr "燒掉可回收的廢棄物"
+
+msgid "Solar wing"
+msgstr "太陽能板"
+
+msgid "Power without fuel"
+msgstr "發電不用燃料"
+
+msgid "Costs a lot; top floor only"
+msgstr "很貴；只能蓋在上層"
+
+msgid "Service arm"
+msgstr "服務手臂"
+
+msgid "Does the jobs and faults here"
+msgstr "做這間房的工作、修故障"
+
+msgid "Takes a slot; no breaches"
+msgstr "佔一個位置；不修破洞"
+
+msgid "Build a RECYCLER in Storage: it turns waste into parts"
+msgstr "在倉庫蓋一台「回收機」：把廢棄物變成零件"
+
+msgid "Build a SERVICE ARM next to a machine: it works while the crew sleep"
+msgstr "在機器旁邊蓋「服務手臂」：殖民者睡覺時它繼續工作"
+
+msgid "Power is tight: build a BURNER or a SOLAR WING"
+msgstr "電力吃緊：蓋「燃燒爐」或「太陽能板」"
+
+msgid "Three people eat more than one bed grows: build a second GROW BED"
+msgstr "一台種植櫃養不活三個人：再蓋一台「種植櫃」"
+
+msgid "Spare parts patch the hull. Build more only if crew and power keep up"
+msgstr "多的零件會拿去補船體。人力和電力跟得上再多蓋"
+
+# --- Colony mode: stocks, building and machines
+msgid "Power"
+msgstr "電力"
+
+msgid "Food"
+msgstr "食物"
+
+msgid "Parts"
+msgstr "零件"
+
+msgid "Waste"
+msgstr "廢棄物"
+
+msgid "food"
+msgstr "食物"
+
+msgid "parts"
+msgstr "零件"
+
+msgid "waste"
+msgstr "廢棄物"
+
+msgid "%s / day"
+msgstr "每天 %s"
+
+msgid "%d spare"
+msgstr "剩 %d"
+
+msgid "%d short"
+msgstr "缺 %d"
+
+msgid "Engine damaged"
+msgstr "引擎室受損"
+
+msgid "Machines off"
+msgstr "有機器停機"
+
+msgid "Crew is hungry"
+msgstr "殖民者挨餓"
+
+msgid "Can't build"
+msgstr "不夠蓋機器"
+
+msgid "Extra faults"
+msgstr "故障變多"
+
+msgid "%d parts"
+msgstr "%d 零件"
+
+msgid "%+d power"
+msgstr "%+d 電力"
+
+msgid "Goal: %s"
+msgstr "目標：%s"
+
+msgid "Click a framed slot to build: %s. Right click: stop"
+msgstr "點有框的位置來蓋：%s。右鍵：取消"
+
+msgid "Build here"
+msgstr "蓋在這裡"
+
+msgid "Bonus here"
+msgstr "這裡有加成"
+
+msgid "Back to the build list"
+msgstr "回到建造清單"
+
+msgid "Switch off"
+msgstr "關掉"
+
+msgid "Switch on"
+msgstr "打開"
+
+msgid "Take down: %d parts back"
+msgstr "拆除：退回 %d 零件"
+
+msgid "To be built"
+msgstr "等待建造"
+
+msgid "Being built"
+msgstr "建造中"
+
+msgid "Working"
+msgstr "運作中"
+
+msgid "Off"
+msgstr "已關閉"
+
+msgid "Room down"
+msgstr "房間停擺"
+
+msgid "No power"
+msgstr "沒有電"
+
+msgid "Needs waste"
+msgstr "缺廢棄物"
+
+msgid "Store full"
+msgstr "倉庫已滿"
+
+msgid "Needs crew"
+msgstr "等人處理"
+
+msgid "No slot there"
+msgstr "那裡沒有位置"
+
+msgid "Not in this room"
+msgstr "不能蓋在這間房"
+
+msgid "This slot is taken"
+msgstr "這個位置已經有機器"
+
+msgid "Needs %d parts"
+msgstr "需要 %d 零件"
+
+msgid "Grow"
+msgstr "種菜"
+
+msgid "Build"
+msgstr "建造"
+
+msgid "Recycle"
+msgstr "回收"
+
+msgid "Patch"
+msgstr "補船體"
+
+msgid ""
+"Keep the station alive until the last day. You never give a colonist a direct order.\n"
+"\n"
+"The crew eats food and leaves waste. A Recycler turns waste into parts. Parts build machines.\n"
+"Machines need power, and the crew to do their jobs. A Service arm does the jobs in its room.\n"
+"Build: click a machine in the list, then a slot in a room. Click a machine to switch it off.\n"
+"The priority list decides which work comes first, and which machines get power first.\n"
+"More machines and more waste mean more faults. A damaged room stops its machines.\n"
+"\n"
+"Left click a room: priority room. Right click a room: seal it for a while.\n"
+"Every %d days a supply drop brings parts and one of %d upgrades.\n"
+"\n"
+"Space: pause (you can still build)     1 2 3: speed     M: sound\n"
+"Q: overtime     E: take a break"
+msgstr ""
+"撐到最後一天，守住太空站。你不能直接指揮任何一名殖民者。\n"
+"\n"
+"殖民者吃食物，留下廢棄物。回收機把廢棄物變成零件，零件用來蓋機器。\n"
+"機器要電，也要殖民者動手。服務手臂會做它那間房的工作。\n"
+"蓋機器：先點清單裡的機器，再點房間裡的位置。點機器可以關掉它。\n"
+"工作順序決定先做哪種工作，也決定電力先給哪些機器。\n"
+"機器和廢棄物越多，故障越多。房間出事時，裡面的機器會停擺。\n"
+"\n"
+"左鍵點房間：設為優先房間。右鍵點房間：封艙一段時間。\n"
+"每 %d 天會收到補給：一些零件，和 %d 選 1 的升級。\n"
+"\n"
+"空白鍵：暫停（暫停時也能蓋）     1 2 3：速度     M：音效\n"
+"Q：加班     E：休息"
+
+msgid "Repairs: %d by colonists, %d by service arms"
+msgstr "維修次數：殖民者 %d，服務手臂 %d"
+
+msgid "Machines built: %d, hull patched: +%d"
+msgstr "蓋好機器：%d 台，補回船體：+%d"

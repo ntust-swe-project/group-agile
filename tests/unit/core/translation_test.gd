@@ -52,10 +52,10 @@ func test_people_keep_their_names() -> void:
 		assert_str(tr(person)).is_equal(person)
 
 
-# The priority panel makes these names out of the crisis kinds.
-func test_every_crisis_kind_is_translated() -> void:
+# The priority panel makes these names out of the kinds of work.
+func test_every_kind_of_work_is_translated() -> void:
 	var texts: Array[String] = []
-	for kind in CrisisKind.ALL:
+	for kind in JobKind.ALL:
 		texts.append(String(kind).capitalize())
 	_assert_translated(texts)
 
@@ -229,9 +229,9 @@ func _texts_in_all_code() -> Array[Dictionary]:
 	return entries
 
 
-# validate() of a data file returns messages for the log, not for the player.
+# validate() of a data file and its helpers return messages for the log, not for the player.
 func _without_validators(code: String) -> String:
-	return RegEx.create_from_string("(?m)^static func validate\\(.*\\n(?:[\\t#].*\\n|\\n)*").sub(code, "", true)
+	return RegEx.create_from_string("(?m)^static func _?validate\\w*\\(.*\\n(?:[\\t#].*\\n|\\n)*").sub(code, "", true)
 
 
 # True for a text that is not directly inside tr() although no Label will look it

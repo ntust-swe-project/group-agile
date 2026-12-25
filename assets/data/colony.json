@@ -1,0 +1,52 @@
+{
+	"start": {
+		"stocks": {"food": 5, "parts": 12, "waste": 6},
+		"machines": [["grow_bed", "garden", 0]],
+		"quiet_seconds": 25,
+		"quiet_gap": 6
+	},
+	"caps": {"food": 20, "parts": 30, "waste": 40},
+	"slots_per_room": 2,
+	"core": {"room": "engine", "power": 6, "power_when_down": 3},
+	"refund": 0.5,
+	"supply": {"parts": 4, "room": "storage"},
+	"default_priority": ["breach", "malfunction", "grow", "build", "recycle", "patch"],
+	"job_seconds": {"grow": 10, "recycle": 8, "patch": 10},
+	"machines": {
+		"recycler": {
+			"name": "Recycler", "good": "3 waste -> 1 part", "home_good": "Storage: 2 parts", "bad": "Needs a lot of crew work",
+			"cost": 6, "build_seconds": 10, "power": -2, "home": "storage",
+			"cycle_seconds": 5, "job": "recycle", "in": {"waste": 3}, "out": {"parts": 1}, "home_out": {"parts": 1}
+		},
+		"grow_bed": {
+			"name": "Grow bed", "good": "+2 food", "home_good": "Garden: +3 food", "bad": "Leaves 1 waste",
+			"cost": 6, "build_seconds": 10, "power": -2, "home": "garden",
+			"cycle_seconds": 24, "job": "grow", "out": {"food": 2, "waste": 1}, "home_out": {"food": 1}
+		},
+		"burner": {
+			"name": "Burner", "good": "Burns waste for power", "home_good": "Engine: +3 power", "bad": "Burns what you could recycle",
+			"cost": 6, "build_seconds": 10, "power": 2, "home": "engine", "home_power": 1,
+			"cycle_seconds": 12, "in": {"waste": 1}, "keep": {"waste": 3}
+		},
+		"solar": {
+			"name": "Solar wing", "good": "Power without fuel", "home_good": "", "bad": "Costs a lot; top floor only",
+			"cost": 10, "build_seconds": 16, "power": 2, "rooms": ["dorm", "bridge", "engine"]
+		},
+		"arm": {
+			"name": "Service arm", "good": "Does the jobs and faults here", "home_good": "", "bad": "Takes a slot; no breaches",
+			"cost": 8, "build_seconds": 14, "power": -2, "arm_speed": 1.0
+		}
+	},
+	"meals": {"first": 15, "stagger": 15, "food": 1, "waste": 2, "hungry_work": 0.7},
+	"crew": {"routine_max_fatigue": 50, "idle_rest_from": 30},
+	"waste": {"per_repair": 1, "filthy_above": 18, "fault_every": 30},
+	"wear": {"machines_per_fault": 12},
+	"patch": {"parts": 3, "hull": 2, "keep_parts": 10},
+	"goals": [
+		{"text": "Build a RECYCLER in Storage: it turns waste into parts", "types": ["recycler"], "count": 1},
+		{"text": "Build a SERVICE ARM next to a machine: it works while the crew sleep", "types": ["arm"], "count": 1},
+		{"text": "Power is tight: build a BURNER or a SOLAR WING", "types": ["burner", "solar"], "count": 1},
+		{"text": "Three people eat more than one bed grows: build a second GROW BED", "types": ["grow_bed"], "count": 2}
+	],
+	"last_goal": "Spare parts patch the hull. Build more only if crew and power keep up"
+}

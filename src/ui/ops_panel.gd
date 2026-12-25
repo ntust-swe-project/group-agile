@@ -72,6 +72,21 @@ Every %d days you choose one of %d upgrades.
 Space: pause (orders still work)     1 2 3: speed     M: sound
 Q: overtime     E: take a break"""
 
+## The same for Colony mode (story 014).
+const INTRO_TEXT_COLONY := """Keep the station alive until the last day. You never give a colonist a direct order.
+
+The crew eats food and leaves waste. A Recycler turns waste into parts. Parts build machines.
+Machines need power, and the crew to do their jobs. A Service arm does the jobs in its room.
+Build: click a machine in the list, then a slot in a room. Click a machine to switch it off.
+The priority list decides which work comes first, and which machines get power first.
+More machines and more waste mean more faults. A damaged room stops its machines.
+
+Left click a room: priority room. Right click a room: seal it for a while.
+Every %d days a supply drop brings parts and one of %d upgrades.
+
+Space: pause (you can still build)     1 2 3: speed     M: sound
+Q: overtime     E: take a break"""
+
 ## The StationOps node; set by it.
 var ops: StationOps
 
@@ -386,8 +401,9 @@ func _show_intro() -> void:
 	var box := _open_overlay(INTRO_SIZE)
 	box.add_child(_label("ORBIT SHIFT", 48))
 	# A Windows checkout may put \r in the text, which shows as empty lines.
+	var source := INTRO_TEXT if ops.colony == null else INTRO_TEXT_COLONY
 	var intro := _label("", FONT_SIZE, DIM_COLOR)
-	_overlay_texts[intro] = func() -> String: return tr(INTRO_TEXT.replace("\r", "")) % [
+	_overlay_texts[intro] = func() -> String: return tr(source.replace("\r", "")) % [
 		ops.config["upgrade_every_days"], ops.config["upgrade_choices"]]
 	box.add_child(intro)
 	var start := _button("Start the shift", 28)

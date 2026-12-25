@@ -26,6 +26,8 @@ const DOOR_HEIGHT := 136.0
 const FEET_OFFSET_Y := ROOM_SIZE.y / 2.0 - FLOOR_THICKNESS
 ## Colonists in one room are spread along the floor, this far apart.
 const COLONIST_SPACING := 90.0
+## In Colony mode everyone stands this much further right, clear of the machines.
+const COLONIST_SHIFT_COLONY := 115.0
 ## Stairs: x right of the upper room's centre, and half their horizontal run.
 const STAIRS_OFFSET_X := 180.0
 const STAIRS_HALF_RUN := 50.0
@@ -88,9 +90,20 @@ var map: StationMap:
 var colonists: Node
 ## The StationOps node (priority room, seals, room effects); set by Station. Optional.
 var ops: StationOps
+## The Colony node (story 014); set by Station. Without it no machines are drawn.
+var colony: Colony:
+	set(value):
+		if colony == value:
+			return
+		colony = value
+		_machine_layer = MachineLayer.new()
+		_machine_layer.colony = value
+		add_child(_machine_layer)
 
 # Static background, drawn behind this node.
 var _backdrop: StationBackdrop
+# Machine slots of Colony mode, between the rooms and the colonists.
+var _machine_layer: MachineLayer
 # Colonists are drawn on this child, one z level up, so the crisis markers
 # (story 004, drawn later in the tree) never cover a colonist's status.
 var _colonist_layer: Control
@@ -270,6 +283,8 @@ func _update_sprites() -> void:
 func _feet_position(index: int, colonist: Colonist) -> Vector2:
 	var mover := colonist.mover
 	var slot := Vector2(-COLONIST_SPACING + index * COLONIST_SPACING, FEET_OFFSET_Y)
+	if colony != null:
+		slot.x += COLONIST_SHIFT_COLONY
 	var feet := _center(mover.room_id) + slot
 	if mover.is_moving():
 		var to_center := _center(mover.next_room())

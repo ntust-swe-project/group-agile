@@ -54,6 +54,8 @@ var crisis_director: Node
 var day_cycle: Node
 ## Set by Main before the first frame.
 var task_board: Node
+## Set by Main in Colony mode only (story 014); the panel explains that mode then.
+var colony: Node
 ## Where _ready loads [member config] from.
 var config_path: String = CONFIG_PATH
 ## Contents of [member config_path]; empty when the file is broken.
@@ -70,7 +72,8 @@ var upgrades: Dictionary = {}
 var offer: Array[StringName] = []
 ## Colonist index -> repairs finished.
 var repairs: Dictionary = {}
-## Repairs finished by auto-repair modules (story 005).
+## Repairs finished without a colonist: by auto-repair modules (story 005), or by
+## service arms in Colony mode (story 014).
 var module_repairs: int = 0
 ## Picks the upgrade offers; seed it for a repeatable run.
 var rng := RandomNumberGenerator.new()
@@ -198,7 +201,7 @@ func repair_speed(index: int, kind: StringName) -> float:
 ## How far colonist [param index] is with their repair, 0 to 1; -1 without one.
 func work_ratio(index: int) -> float:
 	var task: WorkTask = task_board.task_of(index) if task_board != null else null
-	return clampf(task.progress / task_board.task_work_seconds, 0.0, 1.0) if task != null else -1.0
+	return task.ratio() if task != null else -1.0
 
 
 ## Share of the normal damage a crisis in [param room_id] does right now.
@@ -342,8 +345,12 @@ func choose_upgrade(id: StringName) -> bool:
 	return true
 
 
-## Called by TaskBoard when colonist [param index] finishes a task.
+## Called by TaskBoard when a crisis is repaired by colonist [param index], or by a
+## service arm (-1).
 func record_repair(index: int) -> void:
+	if index < 0:
+		module_repairs += 1
+		return
 	repairs[index] = repairs.get(index, 0) + 1
 
 

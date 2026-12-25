@@ -17,14 +17,18 @@
 extends Node
 
 const CURVE_PATH := "res://assets/data/crisis_curve.tres"
+## Ids of crises from [method add_crisis] start here, far above any
+## [method CrisisScheduler.make_id].
+const EXTRA_ID_BASE := 100000
 const MARKERS := preload("res://src/ui/crisis_markers.gd")
 
 ## Tunables (curve, damage rates, timing); loaded from [member curve_path]
 ## in _ready unless a test already set it.
 var curve: CrisisCurve
-## Where _ready loads [member curve] from. A file that is missing or not a
-## [CrisisCurve] is reported with push_error; the run then has no crises.
-var curve_path: String = CURVE_PATH
+## Where _ready loads [member curve] from; each mode's scene can name its own. A
+## file that is missing or not a [CrisisCurve] is reported with push_error; the run
+## then has no crises.
+@export_file("*.tres") var curve_path: String = CURVE_PATH
 ## Seconds per day when no `day_cycle` supplies one. Same default as DayCycle.
 var day_length: float = 60.0
 ## When true the node ticks itself in _process.
@@ -56,6 +60,7 @@ var _pending: Array = []
 # Crisis id -> clock time up to which damage has been applied.
 var _billed_until: Dictionary = {}
 var _scheduled_days := {}
+var _next_extra_id: int = EXTRA_ID_BASE
 var _ended: bool = false
 
 
@@ -119,6 +124,38 @@ func next_crisis() -> Dictionary:
 	return {"kind": crisis.kind, "room_id": crisis.room_id, "seconds": _pending[0][0] - _clock}
 
 
+## Adds a crisis outside the daily schedule (story 014: worn machines and waste)
+## that fires [param delay] seconds from now, on the next [method tick] at the
+## earliest. The forecast sees it like any other. Returns its id, or -1 once the
+## run has ended.
+func add_crisis(kind: StringName, room_id: StringName, delay: float = 0.0) -> int:
+	if _ended:
+		return -1
+	var id := _next_extra_id
+	_next_extra_id += 1
+	_pending.append([_clock + maxf(delay, 0.0), Crisis.new(id, kind, room_id, 0, delay)])
+	_sort_pending()
+	return id
+
+
+## Moves crises that are due within [param seconds] back to that moment, in the same
+## order and [param gap] seconds apart, so a run can open calmly.
+func hold_until(seconds: float, gap: float) -> void:
+	var earliest := _clock + seconds
+	for entry: Array in _pending:
+		if entry[0] >= earliest:
+			break
+		entry[0] = earliest
+		earliest += gap
+	_sort_pending()
+
+
+# The id breaks ties, so equal times always fire in the same order.
+func _sort_pending() -> void:
+	_pending.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] or (a[0] == b[0] and a[1].id < b[1].id))
+
+
 func _fire(crisis: Crisis, fire_at: float) -> void:
 	active_crises[crisis.id] = crisis
 	_billed_until[crisis.id] = fire_at
@@ -146,7 +183,7 @@ func _on_day_started(day: int) -> void:
 		day_length = float(day_cycle.day_length)
 	for crisis in CrisisScheduler.schedule(day, run_seed, _room_ids, curve, day_length):
 		_pending.append([_clock + crisis.start_seconds, crisis])
-	_pending.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	_sort_pending()
 
 
 func _on_task_completed(_task_id: int, crisis_id: int) -> void:

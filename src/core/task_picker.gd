@@ -29,7 +29,7 @@ static func pick(tasks: Array, priority_order: Array[StringName], from_room: Str
 		if distance < 0:
 			continue
 		# Inside the priority room the kind still decides.
-		var rank := _rank(priority_order, task.kind) - (_FOCUS_BONUS if task.room_id == focus_room else 0)
+		var rank := rank_of(task, priority_order, focus_room)
 		if best == null \
 				or rank < best_rank \
 				or (rank == best_rank and distance < best_distance) \
@@ -38,6 +38,11 @@ static func pick(tasks: Array, priority_order: Array[StringName], from_room: Str
 			best_rank = rank
 			best_distance = distance
 	return best
+
+
+## Place of [param task] in the queue; the lowest is done first.
+static func rank_of(task: WorkTask, priority_order: Array[StringName], focus_room: StringName = &"") -> int:
+	return _rank(priority_order, task.kind) - (_FOCUS_BONUS if task.room_id == focus_room else 0)
 
 
 ## Hops between two rooms; -1 when a room is unknown or there is no route.

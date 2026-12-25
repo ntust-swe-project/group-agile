@@ -38,6 +38,8 @@ var station_integrity: Node
 var colonists: Node
 ## The StationOps node (grade and repairs); set by Main. Optional.
 var ops: Node
+## The Colony node; set by Main in Colony mode only (story 014).
+var colony: Node
 
 var _shown_at_msec: int = 0
 
@@ -123,7 +125,11 @@ func _ops_lines(won: bool) -> PackedStringArray:
 	var by_colonists := 0
 	for count: int in ops.repairs.values():
 		by_colonists += count
-	lines.append(tr("Repairs: %d by colonists, %d by modules") % [by_colonists, ops.module_repairs])
+	if colony == null:
+		lines.append(tr("Repairs: %d by colonists, %d by modules") % [by_colonists, ops.module_repairs])
+	else:
+		lines.append(tr("Repairs: %d by colonists, %d by service arms") % [by_colonists, ops.module_repairs])
+		lines.append(tr("Machines built: %d, hull patched: +%d") % [colony.built_count, colony.hull_patched])
 	return lines
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 
 ## Unique id, assigned by the board.
 var id: int
-## A [CrisisKind] constant.
+## A [JobKind] constant.
 var kind: StringName
 ## Room the work happens in.
 var room_id: StringName
@@ -17,16 +17,28 @@ var progress: float = 0.0
 ## True once the claiming colonist has been seen standing in [member room_id].
 ## Work seconds only count from the board tick after that.
 var in_place: bool = false
+## Work seconds needed to finish it.
+var work_seconds: float
+## Colony machine this job belongs to (story 014), or -1.
+var machine_id: int
 
 
 ## Creates a task; see the member descriptions.
-func _init(p_id: int, p_kind: StringName, p_room_id: StringName, p_crisis_id: int = -1) -> void:
+func _init(p_id: int, p_kind: StringName, p_room_id: StringName, p_crisis_id: int = -1,
+		p_work_seconds: float = 0.0, p_machine_id: int = -1) -> void:
 	id = p_id
 	kind = p_kind
 	room_id = p_room_id
 	crisis_id = p_crisis_id
+	work_seconds = p_work_seconds
+	machine_id = p_machine_id
 
 
 ## True while a colonist holds the task.
 func is_claimed() -> bool:
 	return claimed_by >= 0
+
+
+## How much of the work is done, 0 to 1.
+func ratio() -> float:
+	return clampf(progress / work_seconds, 0.0, 1.0) if work_seconds > 0.0 else 0.0

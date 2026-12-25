@@ -31,6 +31,9 @@ code. AI-generated art is listed here too.
   by Adobe and Google, SIL OFL 1.1 (`assets/fonts/noto_sans_tc_OFL.txt`), from
   https://github.com/google/fonts/tree/main/ofl/notosanstc, cut down to 5897
   characters by `tools/font/subset.py`.
+- Story 014 (machines in Colony mode, `assets/art/machines/`): generated with
+  gpt-image-2 through Meshy and cut by `tools/machine_art/cut.py`, taken from
+  prototype #56. The stock icons are drawn in code.
 
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn

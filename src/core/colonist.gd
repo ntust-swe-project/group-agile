@@ -39,6 +39,10 @@ var move_scale: float = 1.0
 var rise_scale: float = 1.0
 ## Multiplies [member fall_per_sec].
 var fall_scale: float = 1.0
+## While true, reaching [member fatigue_max] does not stop the current work. The
+## TaskBoard sets it for repairs of the dorm in Colony mode (story 014); it ends with
+## the work.
+var holds_on: bool = false
 
 var _dorm_id: StringName
 var _rest_started: bool = false
@@ -79,6 +83,7 @@ func assign_work(room_id: StringName) -> void:
 ## and ends idle instead of returning to the old room.
 func clear_work() -> void:
 	work_room = &""
+	holds_on = false
 	if state == State.WORKING:
 		state = State.IDLE
 
@@ -106,7 +111,7 @@ func tick(delta: float, dorm_has_crisis: bool) -> void:
 		return
 	if state == State.WORKING:
 		fatigue = minf(fatigue_max, fatigue + rise_per_sec * rise_scale * left)
-		if fatigue >= fatigue_max:
+		if fatigue >= fatigue_max and not holds_on:
 			_begin_rest()
 	elif state == State.RESTING:
 		if not _rest_started:
@@ -127,6 +132,7 @@ func tick(delta: float, dorm_has_crisis: bool) -> void:
 
 func _begin_rest() -> void:
 	state = State.RESTING
+	holds_on = false
 	_rest_started = false
 	_rest_to = rest_threshold
 	_blocked_seconds = 0.0

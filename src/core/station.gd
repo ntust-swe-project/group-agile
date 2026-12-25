@@ -13,6 +13,8 @@ var map: StationMap
 var colonists: Node
 ## The StationOps node (priority room, seals, room effects); set by Main. Optional.
 var ops: Node
+## The Colony node (machines in the rooms); set by Main in Colony mode only.
+var colony: Colony
 
 var _view: Control
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_view.colonists = colonists
+	_view.colony = colony if colony != null and not colony.config.is_empty() else null
 	# A broken data file leaves StationOps without a panel; the view then keeps its
 	# own colonist text rows.
 	_view.ops = ops if ops != null and not ops.config.is_empty() else null

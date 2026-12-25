@@ -42,6 +42,7 @@
 - 危機種類 `kind`：`&"breach"`（隕石破洞）、`&"malfunction"`（設備故障）。程式裡用 `CrisisKind.BREACH`、`CrisisKind.MALFUNCTION`（`src/core/crisis_kind.gd`），不要手打字串。
 - 房間 ID 由 002 的資料檔定義，004 與 005 讀同一份。
 - `StationOps`（011）另聽 `day_ended`（升級三選一）、`task_completed`（統計模組修好幾次）與 `game_ended`；其他系統透過注入的 `ops` 問它倍率，沒有它時照原本的數值跑。
+- `Colony`（014）只在 `src/colony.tscn`；有沒有這個節點就是兩種模式的差別，其他系統沒有它時照原本的方式跑。它注入 `COLONY_INJECTIONS`，加故障走 `CrisisDirector.add_crisis`，補完整度走 `StationIntegrity.repair`。
 - 扣完整度：004 呼叫 `StationIntegrity.apply_damage(amount)`（由 `Main` 注入），不透過訊號。
 
 **房間狀態標示**（提案 #24，004、005 照做）

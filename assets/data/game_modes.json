@@ -10,9 +10,9 @@
 		{
 			"id": "colony",
 			"name": "Colony",
-			"description": "Adds power, food and machines. You fire the gun at meteors.",
-			"scene": "",
-			"available": false
+			"description": "Build machines that feed, power and repair the station.",
+			"scene": "res://src/colony.tscn",
+			"available": true
 		}
 	]
 }

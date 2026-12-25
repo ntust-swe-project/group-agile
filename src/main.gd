@@ -1,4 +1,5 @@
-## Root of the main scene (`src/main.tscn`). Holds no game logic.
+## Root of the game scenes: `src/main.tscn` (Simple mode) and `src/colony.tscn`
+## (Colony mode). Holds no game logic.
 ##
 ## Systems never look each other up. When one system must call another's
 ## methods, Main hands it a reference in [method _ready] (EPIC.md 整合約定).
@@ -35,16 +36,31 @@ const INJECTIONS := [
 	[^"ResultScreen", "ops", ^"StationOps"],
 ]
 
+## The same for the Colony node, which only `src/colony.tscn` has (story 014).
+const COLONY_INJECTIONS := [
+	[^"Colony", "colonists", ^"Colonists"],
+	[^"Colony", "task_board", ^"TaskBoard"],
+	[^"Colony", "crisis_director", ^"CrisisDirector"],
+	[^"Colony", "day_cycle", ^"DayCycle"],
+	[^"Colony", "station_integrity", ^"StationIntegrity"],
+	[^"Colony", "ops", ^"StationOps"],
+	[^"TaskBoard", "colony", ^"Colony"],
+	[^"Station", "colony", ^"Colony"],
+	[^"StationOps", "colony", ^"Colony"],
+	[^"ResultScreen", "colony", ^"Colony"],
+]
+
 
 func _ready() -> void:
 	inject_dependencies()
 
 
-## Applies every row of [constant INJECTIONS]. A row is a no-op when either
-## node is missing or the target does not declare the property, so it is safe
-## to call on the bare skeleton and again after scripts change.
+## Applies every row of [constant INJECTIONS] and [constant COLONY_INJECTIONS]. A
+## row is a no-op when either node is missing or the target does not declare the
+## property, so it is safe to call on the bare skeleton and again after scripts
+## change.
 func inject_dependencies() -> void:
-	for row in INJECTIONS:
+	for row: Array in INJECTIONS + COLONY_INJECTIONS:
 		var target := get_node_or_null(row[0])
 		var source := get_node_or_null(row[2])
 		if target == null or source == null:
