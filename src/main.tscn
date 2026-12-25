@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/result_screen.tscn" id="5_result_screen"]
 [ext_resource type="Script" path="res://src/core/auto_repair.gd" id="5_auto_repair"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="6_pause_menu"]
+[ext_resource type="Script" path="res://src/core/station_ops.gd" id="6_ops"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -35,6 +36,9 @@ script = ExtResource("4_crisis_director")
 
 [node name="AutoRepair" type="Node" parent="."]
 script = ExtResource("5_auto_repair")
+
+[node name="StationOps" type="Node" parent="."]
+script = ExtResource("6_ops")
 
 [node name="ResultScreen" parent="." instance=ExtResource("5_result_screen")]
 

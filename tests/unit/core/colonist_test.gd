@@ -132,6 +132,45 @@ func test_mover_retarget_during_hop_finishes_hop_then_reroutes() -> void:
 	assert_str(mover.next_room()).is_equal("a")
 
 
+func test_mover_give_up_on_the_last_hop_turns_round_in_place() -> void:
+	# Arrange: 0.5s into the 2s hop a -> b
+	var mover := Mover.new(_map(), &"a", 2.0)
+	mover.start_move(&"b")
+	mover.step(0.5)
+	# Act
+	mover.give_up(&"b")
+	# Assert: same spot, other direction, and back after the same 0.5s
+	assert_str(mover.next_room()).is_equal("a")
+	assert_float(mover.hop_progress()).is_equal(0.75)
+	mover.step(0.5)
+	assert_str(mover.room_id).is_equal("a")
+	assert_bool(mover.is_moving()).is_false()
+
+
+func test_mover_give_up_further_away_stops_after_the_current_hop() -> void:
+	# Arrange: a -> b -> c
+	var mover := Mover.new(_map(), &"a", 2.0)
+	mover.start_move(&"c")
+	mover.step(0.5)
+	# Act
+	mover.give_up(&"c")
+	mover.step(10.0)
+	# Assert
+	assert_str(mover.room_id).is_equal("b")
+	assert_bool(mover.is_moving()).is_false()
+
+
+func test_mover_give_up_of_another_room_changes_nothing() -> void:
+	# Arrange
+	var mover := Mover.new(_map(), &"a", 2.0)
+	mover.start_move(&"c")
+	# Act
+	mover.give_up(&"b")
+	mover.step(10.0)
+	# Assert
+	assert_str(mover.room_id).is_equal("c")
+
+
 func test_no_work_while_moving() -> void:
 	# Arrange
 	var colonist := _colonist()

@@ -26,12 +26,20 @@ const REASON_TEXT := {
 	DayCycle.REASON_COLONISTS: "All colonists collapsed",
 }
 
+## Key and mouse presses do nothing for this long (real time) after the run ends.
+## Meant for the running game, they would press a button here and skip this screen.
+const INPUT_HOLD_MSEC := 600
+
 ## The DayCycle node; set by Main before the first frame.
 var day_cycle: Node
 ## The StationIntegrity node; set by Main before the first frame.
 var station_integrity: Node
 ## The Colonists node; set by Main before the first frame.
 var colonists: Node
+## The StationOps node (grade and repairs); set by Main. Optional.
+var ops: Node
+
+var _shown_at_msec: int = 0
 
 @onready var _title: Label = %TitleLabel
 @onready var _body: Label = %BodyLabel
@@ -44,6 +52,12 @@ func _ready() -> void:
 	Events.game_ended.connect(_on_game_ended)
 	_play_again.pressed.connect(restart)
 	_to_menu.pressed.connect(func() -> void: SceneFlow.to_menu(get_tree()))
+
+
+func _input(event: InputEvent) -> void:
+	# Presses only: a swallowed mouse release would leave the old button holding the mouse.
+	if visible and event.is_pressed() and Time.get_ticks_msec() - _shown_at_msec < INPUT_HOLD_MSEC:
+		get_viewport().set_input_as_handled()
 
 
 ## Lines of the result screen. Index 0 is the title ("VICTORY" or
@@ -93,13 +107,30 @@ static func _colonist_lines(p_colonists: Node) -> PackedStringArray:
 	return lines
 
 
+# Grade and repairs, so two runs can be compared (story 011).
+func _ops_lines(won: bool) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if ops == null or ops.config.is_empty() or day_cycle == null or station_integrity == null:
+		return lines
+	var survived: int = day_cycle.total_days if won else day_cycle.current_day - 1
+	var points := StationOps.score(won, survived, day_cycle.total_days, station_integrity.current / station_integrity.max_value)
+	lines.append("Grade: %s  (%d / 100)" % [ops.grade(points), points])
+	var by_colonists := 0
+	for count: int in ops.repairs.values():
+		by_colonists += count
+	lines.append("Repairs: %d by colonists, %d by modules" % [by_colonists, ops.module_repairs])
+	return lines
+
+
 # The first result is final: DayCycle emits game_ended once, and a stray later
 # emit must not rewrite the screen the player is reading.
 func _on_game_ended(won: bool, reason: StringName) -> void:
 	if visible:
 		return
 	var lines := summary_lines(won, reason, day_cycle, station_integrity, colonists)
+	lines.append_array(_ops_lines(won))
 	_title.text = lines[0]
 	_body.text = "\n".join(lines.slice(1))
 	visible = true
+	_shown_at_msec = Time.get_ticks_msec()
 	_play_again.grab_focus()

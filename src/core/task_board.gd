@@ -7,11 +7,15 @@
 ## Each [method tick]:
 ## 1. a colonist who went to rest (fatigue) drops its task back to the list,
 ##    progress reset to zero, and forgets its work room so it is idle after rest;
+##    so does one still on the way to a room that was sealed (story 011);
 ## 2. a colonist standing in its task room, working and not moving, adds [param delta]
 ##    work seconds (starting the tick after it was first seen there); at
 ##    [member task_work_seconds] the task is removed and
 ##    [signal Events.task_completed] is emitted;
-## 3. every idle colonist below max fatigue without a task claims one.
+## 3. every idle colonist below max fatigue without a task claims one. When two
+##    want the same task the nearer one gets it. With "work by specialty" on,
+##    specialists claim their own kind of task first;
+## 4. whoever is still without a task waits in the priority room (story 011).
 ##
 ## When a crisis is resolved by someone else (story 005 AutoRepair emits
 ## [signal Events.task_completed] itself), [signal Events.crisis_resolved]
@@ -27,6 +31,8 @@ const PRIORITY_PANEL := preload("res://src/ui/priority_panel.tscn")
 
 ## The Colonists node; set by Main before the first frame.
 var colonists: Node
+## The StationOps node (priority room, specialties, speeds); set by Main. Optional.
+var ops: Node
 ## When true the node ticks itself in _process.
 var auto_tick: bool = true
 ## Open tasks, claimed or not.
@@ -114,7 +120,7 @@ func move_kind_down(kind: StringName) -> void:
 func tick(delta: float) -> void:
 	if _ended:
 		return
-	_release_resting()
+	_release_claims()
 	_do_work(delta)
 	_assign_idle()
 
@@ -129,16 +135,25 @@ func _colonist(index: int) -> Colonist:
 	return colonists.colonists[index]
 
 
-func _release_resting() -> void:
+# A seal keeps new workers out; whoever stands in the room already may work there.
+func _is_shut_out(colonist: Colonist, room_id: StringName) -> bool:
+	var is_inside: bool = colonist.mover.room_id == room_id and not colonist.mover.is_moving()
+	return ops.is_sealed(room_id) and not is_inside
+
+
+func _release_claims() -> void:
 	for task: WorkTask in tasks:
 		if not task.is_claimed():
 			continue
 		var colonist := _colonist(task.claimed_by)
-		if colonist.state == Colonist.State.RESTING:
+		var is_shut_out: bool = ops != null and _is_shut_out(colonist, task.room_id)
+		if colonist.state == Colonist.State.RESTING or is_shut_out:
 			task.claimed_by = -1
 			task.progress = 0.0
 			task.in_place = false
 			colonist.clear_work()
+			if is_shut_out:
+				colonist.mover.give_up(task.room_id)
 
 
 func _do_work(delta: float) -> void:
@@ -153,26 +168,73 @@ func _do_work(delta: float) -> void:
 			task.in_place = false
 			continue
 		if task.in_place:
-			task.progress += delta
+			task.progress += delta * (ops.repair_speed(task.claimed_by, task.kind) if ops != null else 1.0)
 		task.in_place = true
 		if task.progress >= task_work_seconds:
 			tasks.erase(task)
 			colonist.clear_work()
+			if ops != null:
+				ops.record_repair(task.claimed_by)
 			Events.task_completed.emit(task.id, task.crisis_id)
 
 
 func _assign_idle() -> void:
+	var free: Array[int] = []
 	for index in colonists.colonists.size():
 		var colonist := _colonist(index)
-		if colonist.state != Colonist.State.IDLE or colonist.fatigue >= colonist.fatigue_max:
-			continue
-		if task_of(index) != null:
-			continue
-		var task := TaskPicker.pick(tasks, priority_order, colonist.mover.room_id, map)
-		if task == null:
-			continue
-		task.claimed_by = index
-		colonists.command_go_to(index, task.room_id)
+		if colonist.state == Colonist.State.IDLE and colonist.fatigue < colonist.fatigue_max and task_of(index) == null:
+			free.append(index)
+	if ops != null and ops.by_specialty:
+		_claim_tasks(free, true)
+	_claim_tasks(free, false)
+	if ops != null and ops.focus_room != &"":
+		_wait_in_priority_room(free)
+
+
+# Every colonist in [param free] picks a task; removes the ones who got one.
+# [param own_kind_only]: only picks of the colonist's own specialty count.
+func _claim_tasks(free: Array[int], own_kind_only: bool) -> void:
+	while not free.is_empty():
+		var winner := -1
+		var won: WorkTask = null
+		var best_hops := 0
+		for index in free:
+			var colonist := _colonist(index)
+			var task := _pick_for(index, colonist)
+			if task == null or (own_kind_only and task.kind != ops.specialty(index)):
+				continue
+			var hops := TaskPicker.distance_between(map, colonist.mover.room_id, task.room_id)
+			if won == null or hops < best_hops:
+				winner = index
+				won = task
+				best_hops = hops
+		if won == null:
+			return
+		won.claimed_by = winner
+		free.erase(winner)
+		colonists.command_go_to(winner, won.room_id)
+
+
+# Nothing to do: be near the room the player cares about. Not in a sealed one.
+func _wait_in_priority_room(free: Array[int]) -> void:
+	for index in free:
+		if ops.is_sealed(ops.focus_room):
+			_colonist(index).mover.give_up(ops.focus_room)
+		else:
+			_colonist(index).mover.start_move(ops.focus_room)
+
+
+func _pick_for(index: int, colonist: Colonist) -> WorkTask:
+	if ops == null:
+		return TaskPicker.pick(tasks, priority_order, colonist.mover.room_id, map)
+	var order := priority_order
+	var best_at: StringName = ops.specialty(index)
+	if ops.by_specialty and order.has(best_at):
+		order = order.duplicate()
+		order.erase(best_at)
+		order.push_front(best_at)
+	var is_blocked := func(room_id: StringName) -> bool: return _is_shut_out(colonist, room_id)
+	return TaskPicker.pick(tasks, order, colonist.mover.room_id, map, ops.focus_room, is_blocked)
 
 
 func _on_crisis_started(crisis_id: int, kind: StringName, room_id: StringName) -> void:

@@ -9,7 +9,7 @@ const MAIN_SCENE_PATH := "res://src/main.tscn"
 # System nodes under Main, in the order EPIC.md lists them.
 const SYSTEM_NODES := [
 	"DayCycle", "StationIntegrity", "Station", "Colonists",
-	"TaskBoard", "CrisisDirector", "AutoRepair", "ResultScreen",
+	"TaskBoard", "CrisisDirector", "AutoRepair", "StationOps", "ResultScreen",
 ]
 
 

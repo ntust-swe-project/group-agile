@@ -11,6 +11,9 @@ code. AI-generated art is listed here too.
   `tools/colonist_bake/`. The 3D files are not in the repository.
 - Story 010 (room backgrounds, `assets/art/rooms/`): generated with Meshy
   (gpt-image-2 or nano-banana-pro), then muted by `tools/room_art/mute.py`.
+- Story 011 (colonist cards, `assets/art/portraits/`): generated with Meshy
+  (gpt-image-2 or nano-banana-pro). The sound effects (`assets/audio/`) are
+  synthesised by `tools/sfx/make_sfx.py`; no samples.
 
 - Story 012 (start menu background): station hull and rocks
   (`assets/art/defence/`) generated with gpt-image-2 through Meshy, taken from

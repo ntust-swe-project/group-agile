@@ -4,7 +4,8 @@
 ## decides whether it is allowed. Sits at the top, right of the day/integrity
 ## HUD text, so the top-left HUD area stays free. The buttons wrap into rows of
 ## [constant BUTTON_COLUMNS] so even with every room built the panel stays on
-## screen and above the station hull (which starts at y 143).
+## screen and above the station hull (which starts at y 143). Works in a pause,
+## like every other order (story 011).
 extends CanvasLayer
 
 const FONT_SIZE := 24
@@ -19,6 +20,7 @@ var _buttons: Dictionary = {}
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var row := HBoxContainer.new()
 	row.position = PANEL_POSITION
 	row.add_theme_constant_override("separation", 12)
@@ -33,6 +35,8 @@ func _ready() -> void:
 	row.add_child(grid)
 	for room_id in auto_repair.map.room_ids:
 		var button := Button.new()
+		# No keyboard focus, or Space would press it again instead of pausing.
+		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_font_size_override("font_size", FONT_SIZE)
 		button.pressed.connect(auto_repair.build.bind(room_id))
 		grid.add_child(button)
