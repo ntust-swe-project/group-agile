@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/keys/arrow_down.svg" id="k_down"]
 [ext_resource type="Texture2D" path="res://assets/art/keys/enter.svg" id="k_enter"]
 [ext_resource type="Texture2D" path="res://assets/art/keys/escape.svg" id="k_esc"]
+[ext_resource type="Script" path="res://src/ui/language_button.gd" id="5_language"]
 
 [node name="StartMenu" type="Control"]
 layout_mode = 3
@@ -91,3 +92,12 @@ layout_mode = 2
 script = ExtResource("k_hint")
 keys = Array[Texture2D]([ExtResource("k_esc")])
 text = "Quit"
+
+[node name="LanguageButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1736.0
+offset_top = 24.0
+offset_right = 1896.0
+offset_bottom = 84.0
+script = ExtResource("5_language")

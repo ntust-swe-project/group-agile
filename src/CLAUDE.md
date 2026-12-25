@@ -8,6 +8,7 @@
 - 系統之間只透過 autoload `Events`（`src/core/events.gd`）的訊號溝通：通知別人用 `Events.<signal>.emit(...)`，接收用 `Events.<signal>.connect(...)`。不要用 `get_node` 找別的系統，也不要新增或修改訊號；要改請先在 PR 討論並更新 EPIC.md。
 - 真的需要呼叫別的系統的方法時，在 `src/main.gd` 的 `INJECTIONS` 加一列，接收方宣告同名屬性（例如 `var station_integrity: Node`）。注入的參考不能在自己的 `_ready()` 裡用。
 - 危機種類用 `CrisisKind.BREACH`、`CrisisKind.MALFUNCTION`（`src/core/crisis_kind.gd`），不要手打字串。
+- 新增或修改畫面文字：程式與資料檔寫英文，同時在 `assets/i18n/zh_TW.po` 補中文；組合或自己畫的字先過 `tr()`。細節見 EPIC.md「顯示文字」。
 - 邏輯放 `src/core/`，畫面與場景放 `src/ui/`，測試放 `tests/unit/core/`。`tests/unit/core/events_signals_test.gd` 與 `tests/integration/main/` 會檢查上述約定，紅了代表你和約定不一致。
 
 When writing or editing game code in this directory, follow these standards.

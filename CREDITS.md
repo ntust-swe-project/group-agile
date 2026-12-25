@@ -2,7 +2,7 @@
 
 ## External assets
 
-Downloaded assets: one font and one set of key icons. No downloaded audio or
+Downloaded assets: two fonts and one set of key icons. No downloaded audio or
 code. AI-generated art is listed here too.
 
 - Story 009 (colonists, `assets/art/colonists/`): generated with Meshy (paid
@@ -26,6 +26,11 @@ code. AI-generated art is listed here too.
   (`assets/fonts/saira_condensed_semibold.ttf`) by The Saira Project Authors,
   SIL OFL 1.1 (`assets/fonts/saira_condensed_OFL.txt`), from
   https://github.com/google/fonts/tree/main/ofl/sairacondensed.
+
+- Story 013 (Chinese text): Noto Sans TC (`assets/fonts/noto_sans_tc_subset.woff2`)
+  by Adobe and Google, SIL OFL 1.1 (`assets/fonts/noto_sans_tc_OFL.txt`), from
+  https://github.com/google/fonts/tree/main/ofl/notosanstc, cut down to 5897
+  characters by `tools/font/subset.py`.
 
 - Story 008 (side-view station): the background (space, stars, planet limb,
   station hull), the rooms, stairs and the colonist silhouettes are all drawn

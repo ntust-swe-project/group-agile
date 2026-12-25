@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/keys/arrow_down.svg" id="k_down"]
 [ext_resource type="Texture2D" path="res://assets/art/keys/enter.svg" id="k_enter"]
 [ext_resource type="Texture2D" path="res://assets/art/keys/escape.svg" id="k_esc"]
+[ext_resource type="Script" path="res://src/ui/language_button.gd" id="3_language"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -63,12 +64,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Paused"
 
-[node name="Warning" type="Label" parent="Overlay/Center/Panel/Column"]
+[node name="Warning" type="VBoxContainer" parent="Overlay/Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="EndsRun" type="Label" parent="Overlay/Center/Panel/Column/Warning"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.74, 0.8, 0.88, 1)
 theme_override_font_sizes/font_size = 26
-text = "Going back to the menu ends this run.
-There is no saved game."
+text = "Going back to the menu ends this run."
+
+[node name="NoSave" type="Label" parent="Overlay/Center/Panel/Column/Warning"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 26
+text = "There is no saved game."
 
 [node name="ContinueButton" type="Button" parent="Overlay/Center/Panel/Column"]
 unique_name_in_owner = true
@@ -103,3 +113,14 @@ layout_mode = 2
 script = ExtResource("k_hint")
 keys = Array[Texture2D]([ExtResource("k_esc")])
 text = "Continue"
+
+[node name="LanguageButton" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 1776.0
+offset_top = 90.0
+offset_right = 1896.0
+offset_bottom = 136.0
+focus_mode = 0
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 20
+script = ExtResource("3_language")

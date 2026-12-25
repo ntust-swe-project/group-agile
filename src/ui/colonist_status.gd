@@ -43,9 +43,9 @@ static func of(colonist: Colonist) -> Kind:
 	return Kind.IDLE
 
 
-## Text label of [param kind], for example "WORKING".
+## Text label of [param kind] in the language on screen, for example "WORKING".
 static func label(kind: Kind) -> String:
-	return LABELS[kind]
+	return TranslationServer.translate(LABELS[kind])
 
 
 ## One-character symbol of [param kind], for example "W".

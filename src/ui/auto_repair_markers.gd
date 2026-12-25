@@ -61,10 +61,11 @@ func _draw() -> void:
 
 func _draw_label(room: Rect2) -> void:
 	var font := ThemeDB.fallback_font
-	var text_size := font.get_string_size(LABEL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE)
+	var text := tr(LABEL_TEXT)
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE)
 	var plate_size := Vector2(text_size.x + LABEL_PADDING * 2.0, font.get_height(LABEL_FONT_SIZE) + LABEL_PADDING * 2.0)
 	var plate := Rect2(Vector2(room.get_center().x - plate_size.x / 2.0, room.position.y + PLATE_TOP_MARGIN), plate_size)
 	draw_rect(plate, PLATE_COLOR)
 	draw_rect(plate, COLOR, false, 2.0)
 	var baseline := Vector2(plate.position.x + LABEL_PADDING, plate.position.y + LABEL_PADDING + font.get_ascent(LABEL_FONT_SIZE))
-	draw_string(font, baseline, LABEL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, Color.WHITE)
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, Color.WHITE)

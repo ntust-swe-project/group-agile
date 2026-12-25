@@ -18,6 +18,7 @@ func after_test() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	AudioServer.set_bus_mute(0, false)
+	Language.use(Language.SOURCE)
 
 
 func _panel() -> Node:
@@ -281,7 +282,8 @@ func test_broken_data_file_brings_back_the_colonist_status_text() -> void:
 
 # --- layout ---
 
-func test_panels_overlap_neither_each_other_nor_the_station() -> void:
+func test_panels_overlap_neither_each_other_nor_the_station(locale: String, _test_parameters := [["en"], ["zh_TW"]]) -> void:
+	Language.use(locale)
 	# Arrange: the widest texts, every module built, a crisis in sight
 	await _close_intro()
 	var auto_repair := _main.get_node("AutoRepair")
@@ -307,12 +309,13 @@ func test_panels_overlap_neither_each_other_nor_the_station() -> void:
 	rects["priorities"] = Rect2(columns.get_child(0).global_position, columns.get_child(0).get_combined_minimum_size())
 	rects["tasks"] = Rect2(columns.get_child(1).global_position, columns.get_child(1).get_combined_minimum_size())
 	rects["menu button"] = (_main.get_node("PauseMenu").get_node("%MenuButton") as Control).get_global_rect()
+	rects["language button"] = (_main.get_node("PauseMenu").get_node("%LanguageButton") as Control).get_global_rect()
 	for child in _panel().get_children():
 		if child is Control:
 			rects["ops %d" % child.get_index()] = (child as Control).get_global_rect()
 
-	# Assert: 3 cards, orders, forecast, speed and the six from the other systems
-	assert_int(rects.size()).is_equal(12)
+	# Assert: 3 cards, orders, forecast, speed and the seven from the other systems
+	assert_int(rects.size()).is_equal(13)
 	var names := rects.keys()
 	for i in names.size():
 		assert_bool(Rect2(0, 0, 1920, 1080).encloses(rects[names[i]])).override_failure_message(
@@ -322,12 +325,13 @@ func test_panels_overlap_neither_each_other_nor_the_station() -> void:
 				"%s %s overlaps %s %s" % [names[i], rects[names[i]], names[j], rects[names[j]]]).is_false()
 
 
-func test_effect_text_of_every_room_ends_left_of_the_auto_plate() -> void:
+func test_effect_text_of_every_room_ends_left_of_the_auto_plate(locale: String, _test_parameters := [["en"], ["zh_TW"]]) -> void:
+	Language.use(locale)
 	# Arrange
 	var view: Control = _main.get_node("Station").get_child(0)
 	var markers: GDScript = load("res://src/ui/auto_repair_markers.gd")
 	var font := ThemeDB.fallback_font
-	var plate: float = font.get_string_size(markers.LABEL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, markers.LABEL_FONT_SIZE).x + markers.LABEL_PADDING * 2.0
+	var plate: float = font.get_string_size(tr(markers.LABEL_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1, markers.LABEL_FONT_SIZE).x + markers.LABEL_PADDING * 2.0
 	var free_width: float = view.ROOM_SIZE.x / 2.0 - plate / 2.0 - view.ROOM_NAME_OFFSET.x
 	for room_id: StringName in view.map.room_ids:
 		# Act

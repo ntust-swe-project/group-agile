@@ -48,7 +48,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	for rank in _priority_labels.size():
 		_priority_labels[rank].text = "%d. %s" % [rank + 1, _kind_name(board.priority_order[rank])]
-	_task_title.text = "Tasks (%d)" % board.tasks.size()
+	_task_title.text = tr("Tasks (%d)") % board.tasks.size()
 	_task_list.text = _task_lines()
 	# The cards of the StationOps panel show the same, when there is one.
 	_colonist_column.visible = board.ops == null or board.ops.config.is_empty()
@@ -59,12 +59,12 @@ func _task_lines() -> String:
 	var lines: Array[String] = []
 	for task: WorkTask in board.tasks:
 		if lines.size() == MAX_TASK_LINES:
-			lines.append("... +%d more" % (board.tasks.size() - MAX_TASK_LINES))
+			lines.append(tr("... +%d more") % (board.tasks.size() - MAX_TASK_LINES))
 			break
-		var who := "waiting"
+		var who := tr("waiting")
 		if task.is_claimed():
 			who = board.colonists.colonists[task.claimed_by].display_name
-		lines.append("%s @ %s: %s" % [_kind_name(task.kind), _room_name(task.room_id), who])
+		lines.append(tr("%s @ %s: %s") % [_kind_name(task.kind), _room_name(task.room_id), who])
 	return "\n".join(lines)
 
 
@@ -72,7 +72,7 @@ func _colonist_lines() -> String:
 	var lines: Array[String] = []
 	for index in board.colonists.colonists.size():
 		var colonist: Colonist = board.colonists.colonists[index]
-		lines.append("%s: %s" % [colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist))])
+		lines.append(tr("%s: %s") % [colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist))])
 		var detail := _task_detail(index, colonist)
 		if detail != "":
 			lines.append("   " + detail)
@@ -85,15 +85,15 @@ func _task_detail(index: int, colonist: Colonist) -> String:
 	var task: WorkTask = board.task_of(index)
 	if task == null or colonist.state != Colonist.State.WORKING:
 		return ""
-	var where := "%s (%s)" % [_room_name(task.room_id), _kind_name(task.kind)]
+	var where := tr("%s (%s)") % [_room_name(task.room_id), _kind_name(task.kind)]
 	if colonist.mover.is_moving() or colonist.mover.room_id != task.room_id:
-		return "to " + where
+		return tr("to %s") % where
 	return "%s %d%%" % [where, 100.0 * task.progress / board.task_work_seconds]
 
 
 func _kind_name(kind: StringName) -> String:
-	return String(kind).capitalize()
+	return tr(String(kind).capitalize())
 
 
 func _room_name(room_id: StringName) -> String:
-	return board.map.get_room(room_id)["name"]
+	return tr(board.map.get_room(room_id)["name"])

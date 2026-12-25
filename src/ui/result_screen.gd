@@ -62,20 +62,25 @@ func _input(event: InputEvent) -> void:
 
 ## Lines of the result screen. Index 0 is the title ("VICTORY" or
 ## "STATION LOST"); a loss follows with its reason, then days survived,
-## integrity and the colonists. A node that is null shows [constant MISSING].
+## integrity and the colonists, in the language on screen. A node that is null
+## shows [constant MISSING].
 ## Days survived: the whole run when [param won], else the day in progress
 ## did not count. Example: [code]summary_lines(true, &"survived", cycle, null, null)[/code]
 static func summary_lines(won: bool, reason: StringName, p_day_cycle: Node,
 		p_integrity: Node, p_colonists: Node) -> PackedStringArray:
 	var lines := PackedStringArray()
-	lines.append(TITLE_WON if won else TITLE_LOST)
+	lines.append(_t(TITLE_WON if won else TITLE_LOST))
 	if not won:
-		var reason_text: String = REASON_TEXT.get(reason, String(reason))
-		lines.append("Reason: " + reason_text)
-	lines.append("Days survived: " + _days_text(won, p_day_cycle))
-	lines.append("Integrity: " + _integrity_text(p_integrity))
+		lines.append(_t("Reason: ") + _t(REASON_TEXT.get(reason, String(reason))))
+	lines.append(_t("Days survived: ") + _days_text(won, p_day_cycle))
+	lines.append(_t("Integrity: ") + _integrity_text(p_integrity))
 	lines.append_array(_colonist_lines(p_colonists))
 	return lines
+
+
+# tr() for the static functions.
+static func _t(text: String) -> String:
+	return TranslationServer.translate(text)
 
 
 ## Starts a new run of the same mode, from its scene file.
@@ -99,11 +104,11 @@ static func _integrity_text(p_integrity: Node) -> String:
 static func _colonist_lines(p_colonists: Node) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if p_colonists == null or p_colonists.colonists.is_empty():
-		lines.append("Colonists: " + MISSING)
+		lines.append(_t("Colonists: ") + MISSING)
 		return lines
-	lines.append("Colonists:")
+	lines.append(_t("Colonists:"))
 	for colonist: Colonist in p_colonists.colonists:
-		lines.append("  %s: %s" % [colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist))])
+		lines.append(_t("  %s: %s") % [colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist))])
 	return lines
 
 
@@ -114,11 +119,11 @@ func _ops_lines(won: bool) -> PackedStringArray:
 		return lines
 	var survived: int = day_cycle.total_days if won else day_cycle.current_day - 1
 	var points := StationOps.score(won, survived, day_cycle.total_days, station_integrity.current / station_integrity.max_value)
-	lines.append("Grade: %s  (%d / 100)" % [ops.grade(points), points])
+	lines.append(tr("Grade: %s  (%d / 100)") % [ops.grade(points), points])
 	var by_colonists := 0
 	for count: int in ops.repairs.values():
 		by_colonists += count
-	lines.append("Repairs: %d by colonists, %d by modules" % [by_colonists, ops.module_repairs])
+	lines.append(tr("Repairs: %d by colonists, %d by modules") % [by_colonists, ops.module_repairs])
 	return lines
 
 
