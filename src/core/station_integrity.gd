@@ -38,9 +38,11 @@ func configure(new_max_value: float) -> void:
 
 ## Subtracts [param amount] (clamped at 0) and emits
 ## [signal Events.integrity_changed]. Amounts of 0 or less are ignored:
-## integrity is damage-only. Example: [code]integrity.apply_damage(2.5)[/code]
+## integrity is damage-only. Once integrity is 0 there is nothing left to take,
+## so further damage is ignored and the signal is not sent again.
+## Example: [code]integrity.apply_damage(2.5)[/code]
 func apply_damage(amount: float) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or current <= 0.0:
 		return
 	current = maxf(current - amount, 0.0)
 	Events.integrity_changed.emit(current, max_value)
