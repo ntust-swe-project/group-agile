@@ -58,7 +58,7 @@ const UPGRADES_SIZE := Vector2(1080, 300)
 ## Key and mouse presses do nothing for this long (real time) after the upgrade
 ## choice opens: it comes without warning, and a choice cannot be undone.
 const INPUT_HOLD_MSEC := 600
-const INTRO_SIZE := Vector2(1240, 590)
+const INTRO_SIZE := Vector2(1240, 630)
 const INTRO_TEXT := """Keep the station alive until the last day. You never give a colonist a direct order.
 
 Left click a room: free colonists go there first, and wait there for trouble.
@@ -84,6 +84,9 @@ var _specialty_button: Button
 var _focus_label: Label
 var _forecast: Label
 var _overlay: Control
+# Label or Button of the open overlay -> Callable that gives its text, so a change
+# of language rewrites it in place and the selected button stays selected.
+var _overlay_texts: Dictionary = {}
 var _paused_by_player: bool = false
 var _ended: bool = false
 var _choice_opened_msec: int = -INPUT_HOLD_MSEC
@@ -114,6 +117,13 @@ func _ready() -> void:
 	Events.crisis_resolved.connect(func(_id: int) -> void: _play(&"fixed"))
 	Events.game_ended.connect(_on_game_ended)
 	_show_intro.call_deferred()
+
+
+func _notification(what: int) -> void:
+	# Everything else here is written again every frame.
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_sound_button()
+		_refresh_overlay()
 
 
 func _exit_tree() -> void:
@@ -176,7 +186,7 @@ func _room_at(point: Vector2) -> StringName:
 
 
 func _room_name(room_id: StringName) -> String:
-	return _map.get_room(room_id)["name"]
+	return tr(_map.get_room(room_id)["name"])
 
 
 # --- sound --------------------------------------------------------------------
@@ -191,7 +201,7 @@ func _toggle_sound() -> void:
 
 
 func _refresh_sound_button() -> void:
-	_sound_button.text = "[M] Sound: %s" % ("OFF" if AudioServer.is_bus_mute(MASTER_BUS) else "ON")
+	_sound_button.text = tr("[M] Sound: %s") % (tr("OFF") if AudioServer.is_bus_mute(MASTER_BUS) else tr("ON"))
 
 
 # --- colonist cards -------------------------------------------------------------
@@ -212,8 +222,8 @@ func _build_cards() -> void:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", -2)
 		row.add_child(box)
-		box.add_child(_label("%s  %s: %s" % [
-			ops.colonists.colonists[i].display_name, ops.profile(i).get("title", ""), ops.perk_text(i)]))
+		var title := _label("")
+		box.add_child(title)
 		var status := _label("")
 		box.add_child(status)
 		var last := HBoxContainer.new()
@@ -223,7 +233,7 @@ func _build_cards() -> void:
 		last.add_child(fatigue)
 		var detail := _label("", FONT_SIZE, DIM_COLOR)
 		last.add_child(detail)
-		_cards.append({"status": status, "fatigue": fatigue, "detail": detail})
+		_cards.append({"title": title, "status": status, "fatigue": fatigue, "detail": detail})
 
 
 # Neutral greys, as the bar over the colonist (EPIC 房間狀態標示).
@@ -242,6 +252,8 @@ func _fatigue_bar() -> ProgressBar:
 func _refresh_card(index: int) -> void:
 	var colonist: Colonist = ops.colonists.colonists[index]
 	var card := _cards[index]
+	card["title"].text = tr("%s  %s: %s") % [
+		colonist.display_name, tr(ops.profile(index).get("title", "")), ops.perk_text(index)]
 	var status := ColonistStatus.of(colonist)
 	var place := _room_name(colonist.mover.room_id)
 	if colonist.mover.is_moving():
@@ -251,7 +263,7 @@ func _refresh_card(index: int) -> void:
 		text += "  %d%%" % roundi(100.0 * ops.work_ratio(index))
 	card["status"].text = text
 	card["fatigue"].value = 100.0 * ColonistStatus.fatigue_ratio(colonist)
-	card["detail"].text = "Fatigue %d/%d   Repairs %d" % [
+	card["detail"].text = tr("Fatigue %d/%d   Repairs %d") % [
 		colonist.fatigue, colonist.fatigue_max, ops.repairs.get(index, 0)]
 
 
@@ -281,27 +293,27 @@ func _build_orders() -> void:
 
 
 func _refresh_orders() -> void:
-	_focus_label.text = "Priority room: %s" % ("none" if ops.focus_room == &"" else _room_name(ops.focus_room))
-	_specialty_button.text = "Work by specialty: %s" % ("ON" if ops.by_specialty else "OFF")
-	var keys := {StationOps.OVERTIME: "[Q]", StationOps.BREAK: "[E]", StationOps.SEAL: "[Right click]"}
+	_focus_label.text = tr("Priority room: %s") % (tr("none") if ops.focus_room == &"" else _room_name(ops.focus_room))
+	_specialty_button.text = tr("Work by specialty: %s") % (tr("ON") if ops.by_specialty else tr("OFF"))
+	var keys := {StationOps.OVERTIME: "[Q]", StationOps.BREAK: "[E]", StationOps.SEAL: tr("[Right click]")}
 	for order: StringName in _order_buttons:
 		var button: Button = _order_buttons[order]
-		button.text = "%s %s: %s\n%s" % [
-			keys[order], ops.config["orders"][String(order)]["name"], _order_state(order), ops.order_text(order)]
+		button.text = tr("%s %s: %s\n%s") % [
+			keys[order], tr(ops.config["orders"][String(order)]["name"]), _order_state(order), ops.order_text(order)]
 		button.disabled = not ops.can_order(order) or (order == StationOps.SEAL and ops.focus_room == &"")
 
 
 # "ready", or what the player is waiting for.
 func _order_state(order: StringName) -> String:
 	if order == StationOps.OVERTIME and ops.overtime_left() > 0.0:
-		return "ON, %d s left" % ceili(ops.overtime_left())
+		return tr("ON, %d s left") % ceili(ops.overtime_left())
 	if ops.cooldown_left(order) > 0.0:
-		return "Storage is down" if ops.is_down(&"storage") else "in %d s" % ceili(ops.cooldown_left(order))
+		return tr("Storage is down") if ops.is_down(&"storage") else tr("in %d s") % ceili(ops.cooldown_left(order))
 	if not ops.can_order(order):
-		return "Dorm is down" if ops.is_down(&"dorm") else "nobody is tired"
+		return tr("Dorm is down") if ops.is_down(&"dorm") else tr("nobody is tired")
 	if order == StationOps.SEAL and ops.focus_room == &"":
-		return "pick a room"
-	return "ready"
+		return tr("pick a room")
+	return tr("ready")
 
 
 func _build_forecast() -> void:
@@ -319,13 +331,13 @@ func _refresh_forecast() -> void:
 		return
 	var next := ops.forecast()
 	if not next.is_empty():
-		_forecast.text = "%s in %d s: %s\n%s" % [
-			CRISIS_LABELS[next["kind"]], ceili(next["seconds"]), _room_name(next["room_id"]),
+		_forecast.text = tr("%s in %d s: %s\n%s") % [
+			tr(CRISIS_LABELS[next["kind"]]), ceili(next["seconds"]), _room_name(next["room_id"]),
 			ops.effect_text(next["room_id"])]
 	elif ops.crisis_director.next_crisis().is_empty():
 		_forecast.text = "Nothing more today"
 	else:
-		_forecast.text = "Quiet for the next %d s" % int(ops.config["forecast_seconds"])
+		_forecast.text = tr("Quiet for the next %d s") % int(ops.config["forecast_seconds"])
 
 
 # --- speed ------------------------------------------------------------------------
@@ -374,11 +386,14 @@ func _show_intro() -> void:
 	var box := _open_overlay(INTRO_SIZE)
 	box.add_child(_label("ORBIT SHIFT", 48))
 	# A Windows checkout may put \r in the text, which shows as empty lines.
-	var text := INTRO_TEXT.replace("\r", "") % [ops.config["upgrade_every_days"], ops.config["upgrade_choices"]]
-	box.add_child(_label(text, FONT_SIZE, DIM_COLOR))
+	var intro := _label("", FONT_SIZE, DIM_COLOR)
+	_overlay_texts[intro] = func() -> String: return tr(INTRO_TEXT.replace("\r", "")) % [
+		ops.config["upgrade_every_days"], ops.config["upgrade_choices"]]
+	box.add_child(intro)
 	var start := _button("Start the shift", 28)
 	start.pressed.connect(_close_overlay)
 	box.add_child(start)
+	_refresh_overlay()
 	_take_keyboard([start])
 
 
@@ -394,8 +409,10 @@ func _show_upgrades(ids: Array[StringName]) -> void:
 	var choices: Array[Button] = []
 	for id in ids:
 		var upgrade: Dictionary = ops.config["upgrades"][String(id)]
-		var button := _button("%s\n\n%s\n\nLevel %d of %d" % [
-			upgrade["name"], ops.upgrade_text(id), ops.upgrades.get(id, 0) + 1, upgrade["max_level"]])
+		var button := _button("")
+		_overlay_texts[button] = func() -> String: return "%s\n\n%s\n\n%s" % [
+			tr(upgrade["name"]), ops.upgrade_text(id),
+			tr("Level %d of %d") % [ops.upgrades.get(id, 0) + 1, upgrade["max_level"]]]
 		button.custom_minimum_size.x = (UPGRADES_SIZE.x - 80.0) / ids.size()
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -404,7 +421,13 @@ func _show_upgrades(ids: Array[StringName]) -> void:
 			_close_overlay())
 		row.add_child(button)
 		choices.append(button)
+	_refresh_overlay()
 	_take_keyboard(choices)
+
+
+func _refresh_overlay() -> void:
+	for control: Control in _overlay_texts:
+		control.text = _overlay_texts[control].call()
 
 
 # Lets the arrow keys and Enter answer an overlay; the first button starts selected.
@@ -433,6 +456,7 @@ func _open_overlay(size: Vector2) -> VBoxContainer:
 func _close_overlay() -> void:
 	if _overlay == null:
 		return
+	_overlay_texts.clear()
 	_overlay.queue_free()
 	_overlay = null
 	get_tree().paused = _paused_by_player

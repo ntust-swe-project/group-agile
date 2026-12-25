@@ -157,7 +157,7 @@ func _draw_room(font: Font, id: StringName) -> void:
 		_draw_shutter(rect)
 	if ops != null and ops.focus_room == id:
 		_draw_brackets(rect.grow(-FOCUS_INSET))
-	_draw_text(font, name_pos, room["name"])
+	_draw_text(font, name_pos, _room_name(id))
 	if ops == null:
 		return
 	if ops.is_down(id):
@@ -172,9 +172,9 @@ func _draw_room(font: Font, id: StringName) -> void:
 func room_tags(room_id: StringName) -> String:
 	var tags := PackedStringArray()
 	if ops.focus_room == room_id:
-		tags.append("PRIORITY")
+		tags.append(tr("PRIORITY"))
 	if ops.is_sealed(room_id):
-		tags.append("SEALED %d s" % ceili(ops.seal_left(room_id)))
+		tags.append(tr("SEALED %d s") % ceili(ops.seal_left(room_id)))
 	return "  ".join(tags)
 
 
@@ -304,9 +304,9 @@ func _draw_colonist(canvas: CanvasItem, font: Font, index: int, colonist: Coloni
 # One bottom-left text row: name, status, room (or "from > to"), fatigue.
 func _status_line(colonist: Colonist) -> String:
 	var mover := colonist.mover
-	var place := map.get_room(mover.room_id)["name"] as String
+	var place := _room_name(mover.room_id)
 	if mover.is_moving():
-		place = "%s > %s" % [place, map.get_room(mover.next_room())["name"]]
+		place = "%s > %s" % [place, _room_name(mover.next_room())]
 	return "%s  %s  %s  %d/%d" % [
 		colonist.display_name, ColonistStatus.label(ColonistStatus.of(colonist)), place,
 		colonist.fatigue, colonist.fatigue_max,
@@ -335,6 +335,10 @@ func _update_backdrop() -> void:
 		bounds = bounds.merge(Rect2(_center(id) - ROOM_SIZE / 2.0, ROOM_SIZE))
 	_backdrop.hull_rect = bounds.grow(HULL_MARGIN)
 	_backdrop.queue_redraw()
+
+
+func _room_name(room_id: StringName) -> String:
+	return tr(map.get_room(room_id)["name"])
 
 
 func _center(room_id: StringName) -> Vector2:

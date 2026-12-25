@@ -241,7 +241,8 @@ func order_text(order: StringName) -> String:
 	return _fill(values)
 
 
-# Puts the numbers of [param values] into its own text, so the two cannot disagree.
+# Puts the numbers of [param values] into its own text, in the language on
+# screen, so the two cannot disagree.
 static func _fill(values: Dictionary, text_key: String = "text") -> String:
 	var shown := {}
 	for key: String in values:
@@ -253,7 +254,7 @@ static func _fill(values: Dictionary, text_key: String = "text") -> String:
 			shown[key] = "%+d%%" % roundi(values[key] * 100.0)
 		else:
 			shown[key] = str(roundi(values[key]))
-	return String(values.get(text_key, "")).format(shown)
+	return String(TranslationServer.translate(values.get(text_key, ""))).format(shown)
 
 
 # --- priority room and orders -------------------------------------------------

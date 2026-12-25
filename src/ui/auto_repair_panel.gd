@@ -44,9 +44,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_points_label.text = "Build points: %d (module %d)" % [auto_repair.build_points.points, auto_repair.module_cost]
+	_points_label.text = tr("Build points: %d (module %d)") % [auto_repair.build_points.points, auto_repair.module_cost]
 	for room_id: StringName in _buttons:
 		var button: Button = _buttons[room_id]
-		var room_name: String = auto_repair.map.get_room(room_id)["name"]
-		button.text = "AUTO %s%s" % [room_name, " (built)" if auto_repair.modules.has(room_id) else ""]
+		var room_name := tr(auto_repair.map.get_room(room_id)["name"])
+		button.text = tr("AUTO %s%s") % [room_name, tr(" (built)") if auto_repair.modules.has(room_id) else ""]
 		button.disabled = not auto_repair.can_build(room_id)

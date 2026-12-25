@@ -24,6 +24,11 @@ func _ready() -> void:
 	_refresh()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh()
+
+
 func _on_day_started(day: int) -> void:
 	_day = day
 	_refresh()
@@ -36,6 +41,6 @@ func _on_integrity_changed(current: float, max_value: float) -> void:
 
 
 func _refresh() -> void:
-	_label.text = "Day %d / %d\nIntegrity %d / %d" % [
+	_label.text = tr("Day %d / %d\nIntegrity %d / %d") % [
 		_day, _total_days, ceili(_integrity), ceili(_integrity_max)
 	]

@@ -90,7 +90,7 @@ func _draw_marker(center: Vector2, kind: StringName, slot: int) -> void:
 # Plate [param slot] counts down from the room's top-right corner.
 func _draw_label(center: Vector2, kind: StringName, slot: int, color: Color) -> void:
 	var font := ThemeDB.fallback_font
-	var text: String = LABELS.get(kind, "?")
+	var text := tr(LABELS.get(kind, "?"))
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE)
 	var plate_size := Vector2(text_size.x + LABEL_PADDING * 2.0, font.get_height(LABEL_FONT_SIZE) + LABEL_PADDING * 2.0)
 	var room_top_right := center + Vector2(ROOM_SIZE.x / 2.0, -ROOM_SIZE.y / 2.0)

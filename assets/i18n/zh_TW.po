@@ -1,0 +1,423 @@
+# Traditional Chinese (Taiwan) for Orbit Shift. The msgid is the English text in
+# the code, the scenes and the data files, letter for letter; the placeholders
+# (%s, %d) keep their order, because GDScript fills them in order. {names} may move.
+# One word for one thing: integrity 完整度, breach 破洞, fault 故障, crisis 危機,
+# "is down" 停擺, seal 封艙, colonist 船員, work order 工作順序. People keep their names.
+# tests/unit/core/translation_test.gd lists what is missing here.
+msgid ""
+msgstr ""
+"Project-Id-Version: Orbit Shift\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# --- Day and integrity
+msgid "Day 1 / 30"
+msgstr "第 1 / 30 天"
+
+msgid "Day %d / %d\nIntegrity %d / %d"
+msgstr "第 %d / %d 天\n完整度 %d / %d"
+
+# --- Start menu
+msgid "ORBIT SHIFT"
+msgstr "ORBIT SHIFT"
+
+msgid "Keep the station alive for 30 days."
+msgstr "守住太空站，撐過 30 天。"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "How this mode plays."
+msgstr "這個模式怎麼玩。"
+
+msgid "Simple"
+msgstr "簡單模式"
+
+msgid "Set the work order and look after three colonists and the station."
+msgstr "安排工作順序，照顧三名船員和太空站。"
+
+msgid "Colony"
+msgstr "經營模式"
+
+msgid "Adds power, food and machines. You fire the gun at meteors."
+msgstr "加入電力、食物和機器，隕石來襲時由你開砲。"
+
+msgid "Quit"
+msgstr "離開"
+
+msgid "Choose"
+msgstr "選擇"
+
+msgid "Start"
+msgstr "開始"
+
+# --- Pause menu
+msgid "Menu"
+msgstr "選單"
+
+msgid "Paused"
+msgstr "已暫停"
+
+msgid "Going back to the menu ends this run.\nThere is no saved game."
+msgstr "回到選單會結束這一局。\n遊戲沒有存檔。"
+
+msgid "Continue"
+msgstr "繼續"
+
+msgid "Back to menu"
+msgstr "回到選單"
+
+msgid "Select"
+msgstr "確定"
+
+# --- Rooms
+msgid "Dorm"
+msgstr "宿舍"
+
+msgid "Bridge"
+msgstr "艦橋"
+
+msgid "Engine"
+msgstr "引擎室"
+
+msgid "Storage"
+msgstr "倉庫"
+
+msgid "Lab"
+msgstr "實驗室"
+
+msgid "Garden"
+msgstr "溫室"
+
+msgid "PRIORITY"
+msgstr "優先"
+
+msgid "SEALED %d s"
+msgstr "封艙 %d 秒"
+
+msgid "Walking {scale}"
+msgstr "走路速度 {scale}"
+
+msgid "Repairs {scale}"
+msgstr "維修速度 {scale}"
+
+msgid "Fatigue {scale}"
+msgstr "疲勞累積 {scale}"
+
+msgid "No resting"
+msgstr "不能休息"
+
+msgid "No forecast"
+msgstr "沒有預報"
+
+msgid "No recharge"
+msgstr "指令暫停冷卻"
+
+# --- Crises and tasks
+msgid "BREACH"
+msgstr "破洞"
+
+msgid "FAULT"
+msgstr "故障"
+
+msgid "Breach"
+msgstr "破洞"
+
+msgid "Malfunction"
+msgstr "故障"
+
+msgid "Priority (top = first)"
+msgstr "工作順序（上面優先）"
+
+msgid "Up"
+msgstr "上移"
+
+msgid "Down"
+msgstr "下移"
+
+msgid "Tasks"
+msgstr "工作"
+
+msgid "Tasks (%d)"
+msgstr "工作（%d）"
+
+msgid "%s @ %s: %s"
+msgstr "%s（%s）：%s"
+
+msgid "waiting"
+msgstr "等待中"
+
+msgid "... +%d more"
+msgstr "……還有 %d 件"
+
+# --- Auto-repair modules
+msgid "AUTO"
+msgstr "自動"
+
+msgid "AUTO %s%s"
+msgstr "自動 %s%s"
+
+msgid " (built)"
+msgstr "（已建）"
+
+msgid "Build points: %d (module %d)"
+msgstr "建造點：%d（每個模組 %d）"
+
+# --- Colonists
+msgid "Colonists"
+msgstr "船員"
+
+msgid "MOVING"
+msgstr "移動中"
+
+msgid "WORKING"
+msgstr "工作中"
+
+msgid "RESTING"
+msgstr "休息中"
+
+msgid "IDLE"
+msgstr "待命"
+
+msgid "COLLAPSED"
+msgstr "累倒"
+
+msgid "%s: %s"
+msgstr "%s：%s"
+
+msgid "%s (%s)"
+msgstr "%s（%s）"
+
+msgid "to %s"
+msgstr "前往%s"
+
+msgid "%s  %s: %s"
+msgstr "%s  %s：%s"
+
+msgid "Hull engineer"
+msgstr "船體工程師"
+
+msgid "Systems tech"
+msgstr "系統技師"
+
+msgid "Runner"
+msgstr "飛毛腿"
+
+msgid "breach repair {specialty_speed}"
+msgstr "修破洞 {specialty_speed}"
+
+msgid "fault repair {specialty_speed}"
+msgstr "修故障 {specialty_speed}"
+
+msgid "walking {move}, fatigue {fatigue_rise}"
+msgstr "走路 {move}，疲勞 {fatigue_rise}"
+
+msgid "Fatigue %d/%d   Repairs %d"
+msgstr "疲勞 %d/%d   維修 %d 次"
+
+# --- Station orders
+msgid "Priority room: %s"
+msgstr "優先房間：%s"
+
+msgid "none"
+msgstr "無"
+
+msgid "Work by specialty: %s"
+msgstr "依專長工作：%s"
+
+msgid "ON"
+msgstr "開啟"
+
+msgid "OFF"
+msgstr "關閉"
+
+msgid "[Right click]"
+msgstr "[右鍵]"
+
+msgid "%s %s: %s\n%s"
+msgstr "%s %s：%s\n%s"
+
+msgid "Overtime"
+msgstr "加班"
+
+msgid "{duration} s: repairs {repair}, fatigue {fatigue_rise}"
+msgstr "{duration} 秒：維修 {repair}，疲勞 {fatigue_rise}"
+
+msgid "Take a break"
+msgstr "休息"
+
+msgid "Fatigue {min_fatigue}+: drop work, sleep to {rest_to}"
+msgstr "疲勞 {min_fatigue} 以上放下工作，睡到 {rest_to}"
+
+msgid "Seal room"
+msgstr "封艙"
+
+msgid "{duration} s: no damage, no new workers"
+msgstr "{duration} 秒：不受損，也沒有人會再進去"
+
+msgid "ready"
+msgstr "可以使用"
+
+msgid "ON, %d s left"
+msgstr "進行中，剩 %d 秒"
+
+msgid "in %d s"
+msgstr "再 %d 秒"
+
+msgid "Storage is down"
+msgstr "倉庫停擺"
+
+msgid "Dorm is down"
+msgstr "宿舍停擺"
+
+msgid "nobody is tired"
+msgstr "沒有人累"
+
+msgid "pick a room"
+msgstr "先選房間"
+
+# --- Forecast, speed and sound
+msgid "Bridge forecast"
+msgstr "艦橋預報"
+
+msgid "OFFLINE\nRepair the Bridge"
+msgstr "預報中斷\n請先修好艦橋"
+
+msgid "%s in %d s: %s\n%s"
+msgstr "%s：%d 秒後在%s\n%s"
+
+msgid "Nothing more today"
+msgstr "今天不會再有危機"
+
+msgid "Quiet for the next %d s"
+msgstr "接下來 %d 秒沒有危機"
+
+msgid "Pause"
+msgstr "暫停"
+
+msgid "Resume"
+msgstr "繼續"
+
+msgid "[M] Sound: %s"
+msgstr "[M] 音效：%s"
+
+# --- Intro and upgrades
+msgid ""
+"Keep the station alive until the last day. You never give a colonist a direct order.\n"
+"\n"
+"Left click a room: free colonists go there first, and wait there for trouble.\n"
+"Right click a room: seal it. No damage for a while, but no new workers.\n"
+"The Seal button seals the priority room. Whoever is already inside keeps working.\n"
+"A damaged room stops working. The text under its name says what you lose.\n"
+"Tired colonists go to bed. Do not let the Dorm be damaged when they need it.\n"
+"Every day you earn build points for AUTO modules, which repair faults by themselves.\n"
+"Every %d days you choose one of %d upgrades.\n"
+"\n"
+"Space: pause (orders still work)     1 2 3: speed     M: sound\n"
+"Q: overtime     E: take a break"
+msgstr ""
+"守住太空站，撐到最後一天。你不能直接指揮個別船員。\n"
+"\n"
+"左鍵點房間：有空的船員會先去那裡，並在那裡待命。\n"
+"右鍵點房間：封艙。一段時間內不會受損，但也沒有人會再進去。\n"
+"「封艙」按鈕會封住優先房間。已經在裡面的人會繼續工作。\n"
+"受損的房間會停止運作，房間名稱下方會寫出影響。\n"
+"船員累了會自己去睡覺，別讓宿舍在這時候受損。\n"
+"每天會得到建造點，可以蓋「自動」模組，它會自己修好故障。\n"
+"每 %d 天可以從 %d 項升級中選一項。\n"
+"\n"
+"空白鍵：暫停（仍可下指令）     1 2 3：速度     M：音效\n"
+"Q：加班     E：休息"
+
+msgid "Start the shift"
+msgstr "開始值班"
+
+msgid "Supply drop: choose one upgrade"
+msgstr "補給到了：選一項升級"
+
+msgid "Level %d of %d"
+msgstr "等級 %d / %d"
+
+msgid "Better tools"
+msgstr "精良工具"
+
+msgid "Repair speed {per_level}"
+msgstr "維修速度 {per_level}"
+
+msgid "Mag boots"
+msgstr "磁力靴"
+
+msgid "Walking speed {per_level}"
+msgstr "走路速度 {per_level}"
+
+msgid "Soft bunks"
+msgstr "軟床墊"
+
+msgid "Rest speed {per_level}"
+msgstr "休息恢復速度 {per_level}"
+
+msgid "Real coffee"
+msgstr "現煮咖啡"
+
+msgid "Fatigue from work {per_level}"
+msgstr "工作疲勞 {per_level}"
+
+msgid "Hull plating"
+msgstr "船體裝甲"
+
+msgid "Crisis damage {per_level}"
+msgstr "危機傷害 {per_level}"
+
+msgid "Command relay"
+msgstr "指令中繼器"
+
+msgid "Order recharge {per_level}"
+msgstr "指令冷卻速度 {per_level}"
+
+msgid "Blast shutters"
+msgstr "防爆閘門"
+
+msgid "Seal time {per_level}"
+msgstr "封艙時間 {per_level}"
+
+# --- Result screen
+msgid "VICTORY"
+msgstr "任務成功"
+
+msgid "STATION LOST"
+msgstr "太空站失守"
+
+msgid "Reason: "
+msgstr "敗因："
+
+msgid "Integrity depleted"
+msgstr "完整度歸零"
+
+msgid "All colonists collapsed"
+msgstr "所有船員都累倒了"
+
+msgid "Days survived: "
+msgstr "撐過天數："
+
+msgid "Integrity: "
+msgstr "完整度："
+
+msgid "Colonists: "
+msgstr "船員："
+
+msgid "Colonists:"
+msgstr "船員："
+
+msgid "  %s: %s"
+msgstr "  %s：%s"
+
+msgid "Grade: %s  (%d / 100)"
+msgstr "評等：%s（%d / 100）"
+
+msgid "Repairs: %d by colonists, %d by modules"
+msgstr "維修次數：船員 %d，模組 %d"
+
+msgid "Play again"
+msgstr "再玩一次"
